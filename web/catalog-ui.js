@@ -5,7 +5,7 @@
   const node = id => document.getElementById(id);
   const protocols = {chat: 'OpenAI Chat', responses: 'Responses', messages: 'Anthropic Messages', gemini: 'Gemini'};
   const symbols = {'avalon.workspace': 'team-dag', usage_metrics: 'allowances', privacy_guard: 'shield', rate_limit: 'sliders',
-    agent_budget: 'agents', model_rewrite: 'git-branch', header_inject: 'file-check', audit_log: 'activity'};
+    agent_budget: 'agents', model_rewrite: 'git-branch', header_inject: 'file-check', audit_log: 'activity', model_fingerprint: 'activity'};
   const displayName = {usage_metrics: '用量统计', privacy_guard: '隐私脱敏', rate_limit: '请求限流',
     agent_budget: 'Agent 预算', model_rewrite: '模型名改写', header_inject: '请求头标签', audit_log: '审计日志'};
   const iconText = {openai: 'O', anthropic: 'A', gemini: '✦', ollama: 'O', vllm: 'V', 'llama-cpp': 'L',

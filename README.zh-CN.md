@@ -49,6 +49,7 @@ Avalon RelayDesk 是本地优先的多 Agent 协作工作台。你可以用 MCP 
 | --- | --- |
 | 把一项工作交给另一个 Agent | [MCP 交接](docs/avalon-mcp-handoff.md)支持 stdio 和 HTTP。通过圆桌讨论方案、指定执行方，在对应的任务窗口实时纠偏，核对回执。 |
 | 用一个本地入口调用不同模型 | [自托管 LLM 网关](docs/model-gateway.md)提供模型 API 反向代理（反代），按路由接入 OpenAI Chat Completions 和 Responses、Anthropic Messages、Gemini。支持原生 SSE 流式转发、部分协议转换和多上游故障转移。 |
+| 检查反代有没有丢失上下文或推理参数 | 在「观测 → [模型指纹](docs/model-fingerprint.md)」核对请求转换前后保留的参数、上游回报和切换记录。默认被动观测。手动检测使用合成题，可能产生上游费用。 |
 | 为团队的工作流做扩展 | 用 [Python 插件 SDK](docs/PLUGIN_START.md) 写一个只计数、不留存正文的插件，先在本机离线测试。插件在网关进程内执行，只加载你信任的代码。 |
 
 反代使用你自行配置的上游和凭据（BYOK）。Avalon 不托管模型、不提供共享账号，也不绕过订阅限制。请求会发往所选上游，跨协议支持范围见[兼容表](docs/model-gateway.md)。
@@ -89,6 +90,8 @@ python -m desk.handoff_demo
 在 **帮助与反馈 → 提交反馈** 里报告问题、建议功能或提出插件想法。核对预览后，可以复制内容。已接入 GitHub 的工作台还可跳转至仓库，或在授权后以本人的 GitHub 账号确认发布。请把安全问题交给[私密报告渠道](SECURITY.md)。
 
 想写插件，可以先读[响应计数器](packages/avalon-plugin-sdk/examples/response_counter.py)。它只导入 [Avalon 插件 SDK](packages/avalon-plugin-sdk/README.md)，不记录请求内容。运行 `python -m unittest tests.test_plugin_contract` 即可离线检查加载器。外部 Python 插件在网关进程内运行，请只加载审阅过的代码。
+
+没有配置客户端也可以[在 GitHub 提交反馈或插件提案](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)。如果你想和我们一起建设理想乡，欢迎通过[组织主页的联系邮箱](https://github.com/avalon-relaydesk)写信，告诉我们你想改进的一个交接场景。
 
 现阶段欢迎提供能用合成数据复现的问题，暂不接收外部代码。详见[贡献指南](CONTRIBUTING.md)和[支持与维护](SUPPORT.md)。
 

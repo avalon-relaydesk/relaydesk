@@ -638,7 +638,7 @@
   }
 
   const ROUTE_KNOWN_KEYS = new Set([
-    'strategy', 'stays', 'cooldown_seconds', 'retry_statuses',
+    'strategy', 'stays', 'quality_guard', 'cooldown_seconds', 'retry_statuses',
     'paused', 'rules', 'upstreams', 'auto_synthesized',
   ]);
 
@@ -686,6 +686,7 @@
         ...routeExtra,
         strategy: spec.strategy || 'order',
         stays: spec.stays || 'auto',
+        quality_guard: spec.quality_guard || 'observe',
         cooldown_seconds: Number(spec.cooldown_seconds ?? 60),
         retry_statuses: Array.isArray(spec.retry_statuses) ? spec.retry_statuses.map(Number).filter(Number.isFinite) : [429, 500, 502, 503, 504],
         paused: Boolean(spec.paused),
@@ -1088,7 +1089,13 @@
     retryInput.placeholder = '429, 500, 502, 503, 504';
     retryLabel.append(retryInput);
 
-    metaGrid.append(aliasLabel, strategyLabel, staysLabel, cdLabel, retryLabel);
+    const guardLabel = make('label', '请求质量保护');
+    const guardSelect = make('select');
+    guardSelect.id = 'gw-quality-guard';
+    guardSelect.append(new Option('观测 · 记录参数变化', 'observe'), new Option('严格 · 阻止有损转发', 'strict'));
+    guardSelect.value = current.quality_guard || 'observe';
+    guardLabel.append(guardSelect);
+    metaGrid.append(aliasLabel, strategyLabel, staysLabel, guardLabel, cdLabel, retryLabel);
 
     const pauseLine = make('label', '', 'confirm-line');
     const pauseCheck = make('input');
@@ -1291,7 +1298,10 @@
     saveBtn.type = 'submit';
     actions.append(cancelBtn, saveBtn);
 
-    form.append(metaGrid, pauseLine, upHead, upHost, feedback, actions);
+    const guardHint = make('p', '严格保护会在发出前阻止推理参数或上下文丢失。上游回报异常只提示，原回复照常返回。', 'muted gw-step-desc');
+    guardHint.id = 'gw-guard-help';
+    guardSelect.setAttribute('aria-describedby', guardHint.id);
+    form.append(metaGrid, guardHint, pauseLine, upHead, upHost, feedback, actions);
 
     form.addEventListener('submit', async ev => {
       ev.preventDefault();
@@ -1389,6 +1399,7 @@
         const route = {
           strategy: strategySelect.value || 'smart',
           stays: staysSelect.value || 'auto',
+          quality_guard: guardSelect.value,
           cooldown_seconds: Math.max(0, Math.round(Number(cdInput.value || 60))),
           retry_statuses: retries.length ? retries : [429, 500, 502, 503, 504],
           paused: pauseCheck.checked,
@@ -1397,7 +1408,7 @@
         // The bridge merges existing route metadata and rules. Leave unedited
         // fields absent so legacy routes retain their implicit defaults.
         if (isEdit) {
-          for (const key of ['strategy', 'stays', 'cooldown_seconds', 'retry_statuses', 'paused']) {
+          for (const key of ['strategy', 'stays', 'quality_guard', 'cooldown_seconds', 'retry_statuses', 'paused']) {
             if (JSON.stringify(route[key]) === JSON.stringify(current[key])) delete route[key];
           }
         }

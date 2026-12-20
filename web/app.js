@@ -1692,6 +1692,7 @@ async function loadGatewayFeatureModules() {
   if (!window.AvalonCatalogUI) await loadFeatureScript('/catalog-ui.js');
   if (!window.AvalonConnectionPorts) await loadFeatureScript('/connection-ports.js');
   if (!window.AvalonRouteGroups) await loadFeatureScript('/route-groups.js');
+  if (!window.AvalonFingerprint) await loadFeatureScript('/model-fingerprint.js');
   if (typeof window.AvalonGatewayEditor === 'undefined') {
     await loadFeatureScript('/gateway-editor.js');
   }

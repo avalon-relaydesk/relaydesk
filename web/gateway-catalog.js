@@ -273,6 +273,7 @@
     const controls = group('gc-actions');
     if (!view.privacyDemo) {
       controls.append(button('测试路由', () => editor().openTestDialog(view.status, alias, up.protocols[0])),
+        button('模型指纹', () => gateway().openTab('fingerprint', {alias, index: route.upstreams.indexOf(up), model:up.model, protocols:up.protocols})),
         button('接入', () => gateway().openTab('connect', alias)));
       if (!cfg.route_readonly_reason) {
         if (route.upstreams.length > 1) {

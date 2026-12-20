@@ -396,6 +396,7 @@
         ['overview','路由与上游池','模型别名、多节点、故障转移','模型'],
         ['groups','路由组','将多个路由组成一个模型入口，按序选择或轮换','模型'],
         ['activity','用量与日志','调用记录、Token 及请求处理状态','观测'],
+        ['fingerprint','模型指纹','检测模型差异、推理设置与上下文','观测'],
         ['privacy','隐私脱敏','本机识别与隐私策略','观测'],
       ]) add('切换视图', title, sub, label, () => document.querySelector('[data-gateway-tab="' + tab + '"]')?.click(), 'view');
     }

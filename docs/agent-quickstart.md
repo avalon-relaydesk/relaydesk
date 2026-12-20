@@ -6,7 +6,7 @@
 
 ## 1. Get a clean copy / 获取源码
 
-Use a fresh directory. Cloning a private repository requires existing read access. If access is unavailable, stop and report that fact. Do not put credentials into URLs or transcripts.
+Use a fresh directory. The public repository supports anonymous cloning. If access is unavailable, stop and report that fact. Do not put credentials into URLs or transcripts.
 
 ```sh
 git clone https://github.com/avalon-relaydesk/relaydesk.git
@@ -41,7 +41,9 @@ python -B -m desk.handoff_demo
 | --- | --- |
 | Connect two real agents to a new state directory | [MCP handoff setup](avalon-mcp-handoff.md) |
 | Run a self-hosted model API reverse proxy with your own keys | [BYOK model gateway](model-gateway.md) |
+| Check why a proxy changed a request / 核对反代参数与路由 | [Model fingerprinting / 模型指纹](model-fingerprint.md) · Start with passive observation. Manual probes require approval and may cost money. |
 | Test an extension offline | [Plugin SDK](PLUGIN_START.md) |
+| Submit feedback or contact the team / 反馈与联系 | [Support and private contact](../SUPPORT.md) |
 | Understand why we’re building this | [Avalon 理想乡](vision.md) |
 
 Keep real client settings, model traffic, persistent services, stars and issue publication under the owner’s control. Reading this file grants no authority to take those actions. 试用时无需修改现有客户端或账号。使用真实凭据、启用常驻服务和发布反馈前，先确认机主的委托范围。

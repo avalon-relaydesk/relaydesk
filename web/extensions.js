@@ -445,6 +445,9 @@
     if (catalogError) contents.push(note('插件目录暂不可用。' + catalogError));
     if (catalog?.warning) contents.push(note(catalog.warning));
     if (privacy) contents.push(note('隐私演示已开启。已隐藏导入的扩展和运行配置，暂不允许修改或联网。'));
+    const fingerprintMatch = filter === 'builtin' && canUseGateway() && !privacy
+      && matches(term, '模型指纹', '质量保护', '推理', 'fingerprint', '网关', '降智', '上下文');
+    const showFingerprint = fingerprintMatch && (!kind || kind === 'middleware');
     const rows = (catalog?.items || []).filter(x => (filter !== 'builtin' || x.source === 'bundled') && (filter !== 'installed' || x.installed) &&
       (!privacy || x.source !== 'local') && matches(term, x.id, x.name, x.description, x.providers.map(p => p.name),
         (x.types || [x.type]).map(type => kinds[type]), x.id === 'avalon.whale' ? '桌宠 小鲸 大肥鱼 状态' : '',
@@ -460,9 +463,10 @@
       (filter !== 'installed' || (native?.initialized && (r.name === 'usage_metrics' || cfg.plugins.some(p => p.type === r.name))))) : [];
     const ruleKind = r => r.name === 'privacy_guard' ? 'privacy' : 'middleware';
     const tags = [...rows.flatMap(r => r.types || [r.type]), ...visibleRules.map(ruleKind)];
+    if (fingerprintMatch) tags.push('middleware');
     const nextKinds = [];
     for (const [id, label] of Object.entries({'':'全部', ...kinds})) {
-      const total = id ? tags.filter(t => t === id).length : rows.length + visibleRules.length;
+      const total = id ? tags.filter(t => t === id).length : rows.length + visibleRules.length + Number(fingerprintMatch);
       if (id && !total && kind !== id) continue;
       const pick = button(label, () => {
         const previouslyVisible = needsRules();
@@ -498,9 +502,13 @@
     kindsBar.replaceChildren(...nextKinds);
     const listed = rows.filter(item => !kind || (item.types || [item.type]).includes(kind)).sort((a, b) =>
       Number(!!b.update) - Number(!!a.update) || Number(b.type === 'page') - Number(a.type === 'page'));
-    if (listed.length) {
+    if (listed.length || showFingerprint) {
       const title = filter === 'installed' ? '已安装的扩展' : filter === 'builtin' ? 'Avalon 内置扩展' : '工作台插件';
-      contents.push(section(title), group('gc-cards', ...listed.map(item=>extensionCard(cfg, item))));
+      const cards = listed.map(item => extensionCard(cfg, item));
+      if (showFingerprint) cards.unshift(card('model_fingerprint', '模型指纹',
+        '核对上游回报与推理参数，手动测试节点的上下文和能力。', 'Avalon · 网关内置', [tag('被动观测')],
+        group('gc-actions', button('查看模型指纹', () => openGateway('fingerprint')))));
+      contents.push(section(title), group('gc-cards', ...cards));
     }
     const enabledRules = visibleRules.filter(def => !kind || kind === ruleKind(def));
     if (showsRules() && !privacy && !rulesOpen) {
@@ -512,7 +520,7 @@
       contents.push(section('模型请求规则'), group('gc-cards', ...enabledRules.map(def =>
         nativePlugin(cfg, def, cfg.plugins.find(p => p.type === def.name), names.has(def.name)))));
     }
-    if (!listed.length && !enabledRules.length && (catalog || !catalogError) &&
+    if (!showFingerprint && !listed.length && !enabledRules.length && (catalog || !catalogError) &&
         !(useRules && (nativeError || !native))) {
       contents.push(note(!catalog ? '正在读取扩展目录…' : term || kind ? '当前范围内没有匹配的插件。' :
         filter === 'installed' ? '还没有安装工作台插件。可前往「发现」选择。' : '此处暂时没有可用插件。'));

@@ -87,13 +87,17 @@
 
 控制台在状态目录的 `model-profiles` 下维护 `gateway.json`、`gateway-bridge.json`、`secrets.env` 和写锁 `gateway-edit.sqlite`。扩展单独保存在 `extensions/installed.json`，写锁为 `extensions/edit.sqlite`。首次修改时自动承接旧 `model-profiles/gateway-extensions.json`，保留原文件。新记录存在后以新记录为准。不要让旧版与新版同时写同一状态目录。请勿发布状态目录。自定义凭据文件使公开资料无法核验时，搜索、导入或翻译会保守拒绝。
 
+## 模型指纹与质量保护
+
+「观测 → 模型指纹」默认被动记录参数变化、节点切换、请求头处理与上游回报，无需额外模型调用。编辑路由可通过 `quality_guard` 在 `observe` 和 `strict` 之间选择。严格保护在发出前阻止关键参数或上下文丢失，回包差异只提示。机主还可以确认费用后对固定节点做合成题测试。详见[模型指纹与路由质量保护](model-fingerprint.md)。
+
 ## 可以接什么
 
 | 客户端入口 | 上游直接支持时 | 上游只有另一种协议时 |
 | --- | --- | --- |
 | OpenAI Chat Completions（`/v1/chat/completions`，适用于 Hermes 及通用 IDE/CLI） | 原生 JSON 或逐段 SSE，包括原有函数工具 | 可转 Anthropic Messages 或 Gemini，支持文本、系统说明、函数定义、工具调用及工具结果 |
 | Anthropic Messages（`/v1/messages`，适用于 Claude Code 等） | 原生 JSON 或逐段 SSE，保留 beta 查询、版本、能力参数及工具内容。原生支持时可计数 | 可转 OpenAI Chat 的普通文本、函数及工具历史。计数、扩展推理、缓存控制、beta 扩展需要原生协议 |
-| OpenAI Responses（`/v1/responses`，适用于 Codex） | 原生 Responses POST 和 HTTP SSE | 可把兼容的无状态输入转换到 Chat Completions 或 Anthropic Messages。依赖上游会话状态或专有工具时请使用原生协议 |
+| OpenAI Responses（`/v1/responses`，适用于 Codex） | 原生 Responses POST 和 HTTP SSE | 可把兼容的无状态输入转换到 Chat Completions 或 Anthropic Messages。使用推理参数、加密历史、续接 ID 或专有工具时，请接入原生 Responses 上游并开启严格保护。 |
 | Google Gemini（`/v1beta/models/*`） | 原生 JSON / SSE 与 `x-goog-api-key` 鉴权 | 按上游声明的协议路由或转译 |
 
 原生 SSE 收到一段就转发。跨协议时，网关可能先收齐上游响应，再生成客户端要求的事件。若在意首字延迟，请优先使用同协议路由。

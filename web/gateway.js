@@ -566,6 +566,7 @@
     const cooling = countCooling(status);
     const state = node('gw-state');
     if (state) state.hidden = privacyDemo || !state.textContent;
+    window.AvalonFingerprint?.indicator(privacyDemo || !status.running ? [] : lastUsage?.recent);
     const pillEl = node('gw-status-pill');
     if (pillEl) {
       if (status.running && cooling > 0) {
@@ -696,6 +697,7 @@
     if (activeTab !== tab) {
       window.AvalonGatewayCatalog?.leave();
       if (activeTab === 'groups') window.AvalonRouteGroups?.leave();
+      if (activeTab === 'fingerprint') window.AvalonFingerprint?.leave();
     }
     syncTabVisibility(tab);
     renderCatalog();
@@ -982,6 +984,10 @@
       const routeActions = make('div', '', 'gw-pool-actions');
       if (!privacyDemo) routeActions.append(btn('连通测试', () => editor()?.openTestDialog?.(status, alias), 'quiet'));
 
+      if (!privacyDemo) {
+        routeActions.append(btn('模型指纹', () => window.avalonGateway.openTab('fingerprint', alias), 'quiet'));
+        if (route.quality_guard === 'strict') policyInfo.append(make('span', '严格保护', 'pill status-succeeded'));
+      }
       const editable = !privacyDemo && !isAuto && Object.hasOwn(cfgRoutes, alias) && !config.route_readonly_reason;
       if (editable) {
         const editBtn = btn('编辑路由', () => editor()?.openRouteEditor?.(alias), 'quiet');
@@ -1480,7 +1486,11 @@
       const stripped = Array.isArray(row.stripped_fields) ? row.stripped_fields : [];
       const hopCell = make('td');
       hopCell.append(hops > 0 ? make('span', `${hops} 次切换`, 'pill status-decision') : make('span', '直连', 'muted'));
-      if (stripped.length) {
+      if (!privacyDemo && row.quality) {
+        const title = window.AvalonFingerprint?.label(row.quality) || '查看证据';
+        hopCell.append(btn(title, () => window.avalonGateway.openTab('fingerprint', row), 'fp-link quiet'));
+      }
+      if (stripped.length && !privacyDemo) {
         hopCell.append(make('small', `剥离 ${stripped.slice(0, 3).join(', ')}`, 'gw-cell-sub'));
       }
 
@@ -2359,6 +2369,9 @@
   }
 
   function renderCatalog() {
+    if (activeTab === 'fingerprint' && !node('gateway-view').hidden) {
+      window.AvalonFingerprint?.enter(api, privacyDemo, editor()?.getCachedConfig?.()?.revision, lastStatus?.running);
+    }
     if (activeTab === 'groups') window.AvalonRouteGroups?.render({privacyDemo, activeTab});
     window.AvalonRouteGroups?.renderDecisions?.({privacyDemo, activeTab, status: lastStatus});
     window.AvalonGatewayCatalog?.render({
@@ -2450,6 +2463,7 @@
     const refreshBtn = node('gw-refresh');
     if (refreshBtn) {
       refreshBtn.addEventListener('click', () => {
+        if (activeTab === 'fingerprint') window.AvalonFingerprint?.refresh();
         invalidateSnippets();
         window.avalonGateway
           .refresh(typeof generation !== 'undefined' ? generation : 0)
@@ -2549,6 +2563,7 @@
       invalidateSnippets();
       window.AvalonGatewayCatalog?.reset();
       window.AvalonRouteGroups?.leave();
+      window.AvalonFingerprint?.leave();
     }
     if (!node('gateway-view').hidden && (typeof me === 'undefined' || me)) {
       renderAll({skipSubFetch: privacyDemo});
@@ -2567,6 +2582,7 @@
       window.AvalonConnectionPorts?.reset();
       window.AvalonGatewayCatalog?.leave();
       window.AvalonRouteGroups?.leave();
+      window.AvalonFingerprint?.leave();
       for (const b of document.querySelectorAll('button[data-gateway-tab]')) b.setAttribute('aria-pressed','false');
     },
     // Accept the first tab click as soon as navigation makes the gateway visible.
@@ -2659,6 +2675,7 @@
     openTab(tab, alias = '') {
       bindEvents();
       if (tab === 'connect' && alias) connectAlias = alias;
+      if (tab === 'fingerprint') window.AvalonFingerprint?.focus(alias);
       setActiveTab(tab);
       if (tab === 'activity' && alias) window.AvalonRouteGroups?.showDecisions?.(alias);
     },
@@ -2717,6 +2734,7 @@
       providersLoadError = '';
       statusFetchedAt = 0;
       privacyDemo = false;
+      window.AvalonFingerprint?.leave();
       recentFilter = 'all';
       logFilterAgent = '';
       logFilterAlias = '';

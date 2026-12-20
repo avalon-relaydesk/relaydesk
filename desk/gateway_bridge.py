@@ -596,7 +596,8 @@ def sanitize_payload(value, secrets_to_mask=()):
     return value
 
 
-def _gateway_request_raw(port, key, method, path, payload=None, *, timeout=4.0, host=DEFAULT_HOST, extra_headers=None):
+def _gateway_request_raw(port, key, method, path, payload=None, *, timeout=4.0, host=DEFAULT_HOST,
+                         extra_headers=None, expect_sse=False):
     """Issue a direct loopback/local HTTP request to local model_gateway (no proxy, no Origin)."""
     url = f"http://{_format_url_host(host)}:{int(port)}{path}"
     headers = {
@@ -618,6 +619,8 @@ def _gateway_request_raw(port, key, method, path, payload=None, *, timeout=4.0, 
             if len(raw) > MAX_GATEWAY_BODY:
                 raise _GatewayUnavailable("gateway response too large")
             resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+            if expect_sse and resp.headers.get_content_type() == "text/event-stream":
+                return resp.status, resp_headers, raw
             data = json.loads(raw.decode("utf-8")) if raw else {}
             return resp.status, resp_headers, data
     except error.HTTPError as exc:
@@ -1462,6 +1465,7 @@ def _build_sanitized_config(server, environ=None) -> dict:
         sanitized_routes[alias] = {
             "strategy": route.get("strategy", "order"),
             "stays": route.get("stays", "auto"),
+            "quality_guard": route.get("quality_guard", "observe"),
             "cooldown_seconds": route.get("cooldown_seconds", 60),
             "retry_statuses": list(route.get("retry_statuses") or [429, 500, 502, 503, 504]),
             "paused": bool(route.get("paused", False)),
@@ -1915,6 +1919,9 @@ def _normalize_routes_for_save(
         strategy = route.get("strategy", "order")
         if strategy not in STRATEGIES:
             raise Fault(400, f"路由 {alias} 使用了不支持的调度策略：{strategy}")
+        guard = route.get("quality_guard", old_route.get("quality_guard", "observe"))
+        if guard not in ("observe", "strict"):
+            raise Fault(400, "质量保护只能选择观测或严格模式")
         stays = route.get("stays", "auto")
         if stays not in STAYS_MODES:
             raise Fault(400, f"路由 {alias} 使用了不支持的粘性模式：{stays}")
@@ -2099,6 +2106,7 @@ def _normalize_routes_for_save(
         pool_entry: dict = {
             "strategy": strategy,
             "stays": stays,
+            **({"quality_guard": guard} if "quality_guard" in route or "quality_guard" in old_route else {}),
             "cooldown_seconds": cooldown,
             "paused": paused,
             "upstreams": clean_ups,
@@ -3052,7 +3060,7 @@ def get_usage(server, query="", environ=None):
         return fallback_payload(port=port, configured=False, host=host, managed_running=managed_running)
     params = parse.parse_qs(query, keep_blank_values=False)
     forwarded = {}
-    for field in ("limit", "alias", "model", "agent"):
+    for field in ("limit", "alias", "model", "agent", "include_probes"):
         if params.get(field):
             forwarded[field] = params[field][0][:128]
     qs = ("?" + parse.urlencode(forwarded)) if forwarded else ""
@@ -3459,6 +3467,9 @@ def handle(server, actor, method, path, data, query=""):
     if server.worker_only or actor != server.store.owner_id:
         raise Fault(403, "模型网关控制台仅面向本机机主")
 
+    if path.startswith("/api/gateway/fingerprint"):
+        from . import gateway_fingerprint
+        return gateway_fingerprint.handle(server, method, path, data)
     if path == "/api/gateway/status":
         if method != "GET":
             raise Fault(405, "仅支持 GET 查询网关状态")

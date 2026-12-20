@@ -44,7 +44,10 @@ FORBIDDEN_INJECT_HEADERS = frozenset({
     "origin",
     "referer",
     "x-forwarded-for",
+    "forwarded",
+    "cf-connecting-ip",
     "x-real-ip",
+    "x-avalon-probe",
     "x-app",
     "anthropic-beta",
 })

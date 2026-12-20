@@ -87,6 +87,7 @@ class RoutePool:
     rules: tuple[dict, ...] = ()
     paused: bool = False
     auto_synthesized: bool = False
+    quality_guard: str = "observe"
 
 
 @dataclass
@@ -573,6 +574,7 @@ def synthesize_auto_pools(pools, *, strategy="smart"):
                 rules=(),
                 paused=False,
                 auto_synthesized=True,
+                quality_guard="strict" if any(p.quality_guard == "strict" for _, _, p in entries) else "observe",
             )
     return synthesized
 
@@ -984,5 +986,6 @@ class ModelRouter:
                     "upstreams": entries,
                     "auto_synthesized": pool.auto_synthesized,
                     "paused": pool.paused,
+                    "quality_guard": pool.quality_guard,
                 }
             return routes, self._failovers

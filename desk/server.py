@@ -115,6 +115,8 @@ STATIC["/gateway-catalog.js"] = "gateway-catalog.js"
 STATIC["/gateway-catalog.css"] = "gateway-catalog.css"
 STATIC["/route-groups.css"] = "route-groups.css"
 STATIC["/route-groups.js"] = "route-groups.js"
+STATIC["/model-fingerprint.js"] = "model-fingerprint.js"
+STATIC["/model-fingerprint.css"] = "model-fingerprint.css"
 for _asset in (
     "catalog-ui.js", "extensions.js", "extensions.css", "extension-workspace.js", "extension-workspace.css",
     "connection-ports.js", "connection-ports.css", "workspace-data.js", "workspace-data.css", "artifacts.js",
@@ -1892,6 +1894,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/gateway/config" and method == "PUT" and result.get("extension_saved"):
                 self.server.event_bus.publish("extensions.updated", {}, owner_only=True)
             elif method in {"POST", "PUT", "PATCH", "DELETE"} and path not in {
+                "/api/gateway/fingerprint/start", "/api/gateway/fingerprint/cancel",
                 "/api/gateway/test", "/api/gateway/discover", "/api/gateway/manifest", "/api/gateway/translate",
             }:
                 self.server.event_bus.publish("gateway.updated", {"path": path, "method": method}, owner_only=True)

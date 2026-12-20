@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/community.css">
     <link rel="stylesheet" href="/gateway-catalog.css">
     <link rel="stylesheet" href="/route-groups.css">
+    <link rel="stylesheet" href="/model-fingerprint.css">
     <link rel="stylesheet" href="/extensions.css">
     <link rel="stylesheet" href="/extension-workspace.css">
     <link rel="stylesheet" href="/connection-ports.css">
@@ -65,6 +66,7 @@
     <script defer src="/gateway-editor.js"></script>
     <script defer src="/gateway-catalog.js"></script>
     <script defer src="/route-groups.js"></script>
+    <script defer src="/model-fingerprint.js"></script>
     <script defer src="/gateway.js"></script>
   </head>
   <body>
@@ -345,6 +347,7 @@
               <span class="nav-gl">观测</span>
               <div id="gw-insights" role="group" aria-label="模型观测" hidden>
                 <button data-gateway-tab="activity" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-activity" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-activity"></use></svg><span class="nav-label">用量与日志</span></button>
+                <button data-gateway-tab="fingerprint" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 18 0m-18 4v-1m17-1c0 2-.4 4-1 6M6 17c1-2 0-5 1-8a5.5 5.5 0 0 1 10.5 2c0 3-.5 7-2 10M9 20c1-3 1-5 1-8a2 2 0 0 1 4 0c0 3 0 6-1.5 10"/></svg><span class="nav-label">模型指纹</span></button>
                 <button data-gateway-tab="privacy" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-shield" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-shield"></use></svg><span class="nav-label">脱敏</span></button>
               </div>
               <button id="allowances-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-allowances" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-allowances"></use></svg><span class="nav-label">订阅额度</span></button>
@@ -961,6 +964,7 @@
               <button id="gw-tab-keys" type="button" role="tab" data-tab="keys" aria-selected="false" aria-controls="gw-panel-keys" tabindex="-1">密钥与权限</button>
               <button id="gw-tab-connect" type="button" role="tab" data-tab="connect" aria-selected="false" aria-controls="gw-panel-connect" tabindex="-1">接入配置</button>
               <button id="gw-tab-activity" type="button" role="tab" data-tab="activity" aria-selected="false" aria-controls="gw-panel-activity" tabindex="-1">用量与日志</button>
+              <button id="gw-tab-fingerprint" type="button" role="tab" data-tab="fingerprint" aria-selected="false" aria-controls="gw-panel-fingerprint" tabindex="-1">模型指纹</button>
               <button id="gw-tab-privacy" type="button" role="tab" data-tab="privacy" aria-selected="false" aria-controls="gw-panel-privacy" tabindex="-1">脱敏</button>
             </div>
           </div>
@@ -1020,6 +1024,7 @@
               </details>
             </section>
           </div>
+          <div id="gw-panel-fingerprint" role="tabpanel" aria-labelledby="gw-tab-fingerprint" hidden></div>
           <div id="gw-panel-privacy" role="tabpanel" aria-labelledby="gw-tab-privacy" hidden></div>
           <div id="gw-panel-activity" role="tabpanel" aria-labelledby="gw-tab-activity" hidden>
             <section class="desk-work" id="gw-runtime" aria-label="当前请求处理规则">

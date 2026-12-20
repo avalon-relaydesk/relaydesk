@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import math
 from pathlib import Path
+import json
 import sqlite3
 import threading
 
@@ -35,6 +36,11 @@ CREATE TABLE IF NOT EXISTS requests (
     failover_hops INTEGER NOT NULL DEFAULT 0,
     roundtable_id TEXT NOT NULL DEFAULT '',
     handoff_id TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS request_quality (
+    request_id INTEGER PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+    is_probe INTEGER NOT NULL DEFAULT 0,
+    evidence TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_requests_timestamp ON requests(timestamp);
 CREATE INDEX IF NOT EXISTS idx_requests_alias ON requests(alias);
@@ -505,7 +511,7 @@ class UsageLedger:
         self.close()
         return False
 
-    def record(self, entry):
+    def record(self, entry, *, quality=None):
         if isinstance(entry, UsageRecord):
             item = entry.to_dict()
         elif isinstance(entry, dict):
@@ -550,6 +556,10 @@ class UsageLedger:
                 ),
             )
             item["id"] = cur.lastrowid
+            if quality is not None:
+                conn.execute("INSERT INTO request_quality(request_id,is_probe,evidence) VALUES(?,?,?)",
+                             (item["id"], int(bool(quality.get("probe"))),
+                              json.dumps(quality, separators=(",", ":"), allow_nan=False)))
         return item
 
     def summary(self):
@@ -622,7 +632,7 @@ class UsageLedger:
             }
         return out
 
-    def recent(self, limit=50, *, alias=None, model=None, agent=None):
+    def recent(self, limit=50, *, alias=None, model=None, agent=None, include_probes=True):
         bounded = max(1, min(int(limit or 50), 200))
         clauses = []
         params = []
@@ -632,6 +642,8 @@ class UsageLedger:
         if model:
             clauses.append("model = ?")
             params.append(str(model))
+        if not include_probes:
+            clauses.append("COALESCE(q.is_probe, 0) = 0")
         if agent:
             clauses.append("agent = ?")
             params.append(str(agent))
@@ -643,8 +655,8 @@ class UsageLedger:
                 SELECT
                     id, timestamp, alias, model, upstream_name, protocol, agent, status,
                     prompt_tokens, completion_tokens, cached_tokens, estimated_cost_usd,
-                    ttft_ms, tps, latency_ms, failover_hops, roundtable_id, handoff_id
-                FROM requests{where}
+                    ttft_ms, tps, latency_ms, failover_hops, roundtable_id, handoff_id, q.evidence
+                FROM requests LEFT JOIN request_quality q ON q.request_id = requests.id{where}
                 ORDER BY id DESC
                 LIMIT ?
                 """,
@@ -670,15 +682,28 @@ class UsageLedger:
                 "failover_hops": int(r["failover_hops"]),
                 "roundtable_id": r["roundtable_id"],
                 "handoff_id": r["handoff_id"],
+                **self._quality_fields(r["evidence"]),
             }
             for r in rows
         ]
 
-    def report(self, limit=50, *, alias=None, model=None, agent=None):
+    @staticmethod
+    def _quality_fields(evidence):
+        if not evidence:
+            return {}
+        try:
+            obj = json.loads(evidence)
+        except (ValueError, RecursionError):
+            return {}
+        if not isinstance(obj, dict):
+            return {}
+        return {"quality": obj, "stripped_fields": obj.get("stripped", [])}
+
+    def report(self, limit=50, *, alias=None, model=None, agent=None, include_probes=True):
         return {
             "usage_summary": self.summary(),
             "by_alias": self.breakdown("alias"),
             "by_model": self.breakdown("model"),
             "by_agent": self.breakdown("agent"),
-            "recent": self.recent(limit, alias=alias, model=model, agent=agent),
+            "recent": self.recent(limit, alias=alias, model=model, agent=agent, include_probes=include_probes),
         }

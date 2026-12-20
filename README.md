@@ -59,6 +59,7 @@ Use the web console or the 3.5.1 desktop shell. Inspect the source, destination 
 | --- | --- |
 | Hand work to another agent and stay involved | [MCP handoffs](docs/avalon-mcp-handoff.md) over stdio or HTTP. Discuss a plan, name a recipient, add guidance in their task window and check the receipt. |
 | Use one local endpoint for several models | The [LLM gateway](docs/model-gateway.md) is a self-hosted API reverse proxy for OpenAI Chat Completions and Responses, Anthropic Messages and Gemini. It supports native SSE streaming, selected protocol conversions and upstream failover. |
+| Check a model route | [Model fingerprinting and quality controls](docs/model-fingerprint.md) show which parameters survived translation and what the upstream reported. Observation is passive by default. Optional probes use synthetic inputs and may incur provider fees. |
 | Adapt a workflow | Try the [Python plugin SDK](docs/PLUGIN_START.md) offline with a minimal response counter. Plugins run inside the gateway process. Load only trusted code. |
 
 Bring your own keys (BYOK) for the upstreams you configure. Avalon does not host models, offer shared accounts or bypass subscription requirements. Requests go to the selected provider. Check the [compatibility table](docs/model-gateway.md) before switching protocols.
@@ -91,6 +92,8 @@ Sample identities and projects are fictional. Use a fresh local state directory 
 Use **Help & feedback** to draft a bug report, feature suggestion or plugin proposal. Review and copy the text, open the repository when configured, or explicitly confirm publication under your own GitHub account after connecting. Use [private vulnerability reporting](SECURITY.md) for security issues.
 
 For a first plugin, try the [response counter](packages/avalon-plugin-sdk/examples/response_counter.py). It uses the standalone [plugin SDK](packages/avalon-plugin-sdk/README.md) and retains no payloads. Run `python -m unittest tests.test_plugin_contract` to check the real loader offline. External Python plugins execute inside the gateway process. Only load code you trust.
+
+You can [report a problem or propose a plugin on GitHub](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) without configuring the app. Want to help build Avalon? Email us via the [organization profile](https://github.com/avalon-relaydesk) with a handoff you would like to improve.
 
 For now, please share reproducible issues using synthetic examples. External patches are on hold. See [Contributing](CONTRIBUTING.md) and [Support](SUPPORT.md).
 

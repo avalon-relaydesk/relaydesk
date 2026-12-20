@@ -700,6 +700,9 @@ def responses_to_canonical(request, *, compat_mode="strict", stripped=None, stri
         stripped=stripped,
         strip_unrepresentable=strip_unrepresentable,
     )
+    for critical in ("previous_response_id", "reasoning"):
+        if request.get(critical) is not None and compat_mode == "strict":
+            raise Unsupported(critical + " requires a native Responses route")
     if compat_mode == "lenient":
         for meta_key in ("store", "metadata", "previous_response_id", "reasoning"):
             if meta_key in request:
@@ -744,7 +747,8 @@ def responses_to_canonical(request, *, compat_mode="strict", stripped=None, stri
                                "name": "", "content": out_val}],
                 })
             elif itype == "reasoning":
-                # Drop encrypted_content / foreign signature cleanly.
+                require(compat_mode != "strict", "reasoning history requires native Responses")
+                _record_stripped(stripped, "reasoning_history")
                 continue
             else:
                 role = item.get("role", "user")
@@ -821,6 +825,10 @@ def gemini_to_canonical(request, *, compat_mode="strict", stripped=None, strip_u
 
     gen = request.get("generationConfig") or request.get("generation_config") or {}
     require(isinstance(gen, dict), "generationConfig must be an object")
+    for key in ("thinkingConfig", "thinking_config"):
+        if gen.get(key) is not None:
+            require(compat_mode != "strict", "thinkingConfig requires native Gemini")
+            _record_stripped(stripped, "thinkingConfig")
 
     canon = {
         "model": text(request.get("model") or ""),
@@ -1703,7 +1711,9 @@ class _ToolArgumentRun:
 class StreamUsageTracker:
     """Incrementally parse native SSE streams for live token usage, TTFT, and TPS."""
 
-    def __init__(self, protocol, started_at, *, clock=None):
+    def __init__(self, protocol, started_at, *, clock=None, observer=None):
+        self._observer = observer
+        self.terminal = False
         self.protocol = protocol
         self.started_at = started_at
         self._clock = clock or time.monotonic
@@ -1786,6 +1796,13 @@ class StreamUsageTracker:
         if not isinstance(obj, dict):
             return
         etype = obj.get("type")
+        if self._observer is not None:
+            self._observer(obj)
+        if ((self.protocol == "messages" and etype == "message_stop")
+                or (self.protocol == "responses" and etype in ("response.completed", "response.incomplete", "response.failed"))
+                or (self.protocol == "gemini" and isinstance(obj.get("candidates"), list) and any(
+                    isinstance(c, dict) and c.get("finishReason") for c in obj["candidates"]))):
+            self.terminal = True
         if etype in ("error", "response.failed") or obj.get("error"):
             # Keep only the outcome, never the provider's error message.
             self.failed = True
@@ -1838,6 +1855,8 @@ class StreamUsageTracker:
         if not stripped.startswith("data:"):
             return
         payload = stripped[5:].strip()
+        if payload == "[DONE]" and self.protocol == "chat":
+            self.terminal = True
         if not payload or payload == "[DONE]":
             return
         try:

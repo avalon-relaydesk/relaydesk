@@ -70,6 +70,7 @@ FOSS_INCLUDE_ROOT_FILES: tuple[str, ...] = (
     "docs/LICENSE_OVERVIEW.md",
     "docs/LICENSING_FAQ.md",
     "docs/mobile-access.md",
+    "docs/model-fingerprint.md",
     "docs/model-gateway.md",
     "docs/oss-licenses-manifest.md",
     "docs/pairing.md",
@@ -78,9 +79,14 @@ FOSS_INCLUDE_ROOT_FILES: tuple[str, ...] = (
     "docs/service.md",
     "docs/SPONSORS.md",
     "docs/vision.md",
-    # Keep the two offline checks in the agent and plugin quickstarts runnable.
+    # Include the offline checks linked from the quickstarts and model guide.
     "tests/test_handoff_ledger.py",
     "tests/test_plugin_contract.py",
+    "tests/test_gateway_keys_and_compat.py",
+    "tests/test_model_quality.py",
+    "tests/test_gateway_fingerprint.py",
+    "tests_e2e/fingerprint_browser.cjs",
+    "tests_e2e/fingerprint_fixture.py",
     "REUSE.toml",
     *ROOT_READMES,
     "requirements-binding.txt",

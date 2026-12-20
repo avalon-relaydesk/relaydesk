@@ -26,7 +26,7 @@ import time
 from urllib import error, parse, request
 import zlib
 
-from . import route_groups
+from . import model_quality, route_groups
 from .gateway_keys import GatewayKeyStore
 from .model_gateway_protocol import (
     COMPAT_MODES,
@@ -39,6 +39,7 @@ from .model_gateway_protocol import (
     translate_request,
 )
 from .model_plugins import (
+    GatewayPlugin,
     ModelRewritePlugin,
     PluginContext,
     PluginError,
@@ -123,7 +124,7 @@ UPSTREAM_FIELDS = {
     "weight", "context_window", "input_cost_per_mtok", "output_cost_per_mtok", "cached_cost_per_mtok",
     "draining", "quota_limit", "quota_reset_at", "provider", "allow_loopback",
 }
-POOL_FIELDS = {"upstreams", "cooldown_seconds", "retry_statuses", "strategy", "stays", "rules", "paused"}
+POOL_FIELDS = {"upstreams", "cooldown_seconds", "retry_statuses", "strategy", "stays", "rules", "paused", "quality_guard"}
 _CGNAT_NET = ipaddress.ip_network("100.64.0.0/10")
 _IPV6_ULA_NET = ipaddress.ip_network("fc00::/7")
 _CGNAT_NETWORK = ipaddress.ip_network("100.64.0.0/10")
@@ -539,6 +540,7 @@ class Gateway:
         if len(master_key) < 24:
             raise ValueError("RELAYDESK_MODEL_KEY must be at least 24 characters")
         self.digest = hashlib.sha256(master_key.encode()).digest()
+        self.probe_epoch = os.urandom(16).hex()
 
         allow_private_network = config.get("allow_private_network", False)
         if not isinstance(allow_private_network, bool):
@@ -657,7 +659,11 @@ class Gateway:
             if not isinstance(paused, bool):
                 raise ValueError("paused must be a boolean")
 
+            guard = route.get("quality_guard", "observe")
+            if guard not in ("observe", "strict"):
+                raise ValueError("quality_guard must be observe or strict")
             self.pools[alias] = RoutePool(
+                quality_guard=guard,
                 alias=alias,
                 upstreams=targets,
                 cooldown_seconds=float(cooldown),
@@ -684,6 +690,8 @@ class Gateway:
             primary = pool.upstreams[0]
             self.routes[alias] = (primary.model, primary.base, primary.key, list(primary.protocols), primary.limit)
 
+        self._strict_quality = any(p.quality_guard == "strict" for p in self.pools.values())
+        self._quality_secrets = tuple({t.key for p in self.pools.values() for t in p.upstreams if t.key})
         self.usage_ledger = UsageLedger(usage_db)
         self.allowances_engine = allowances_engine
         if allowances_state is not None:
@@ -944,7 +952,8 @@ class Gateway:
 
         native = "messages" if protocol == "count" else protocol
         native_only = (protocol == "count" or (protocol == "messages" and query == "beta=true")
-                       or (self.protocol_compat_mode == "strict" and headers.get("anthropic-beta")))
+                       or (self.protocol_compat_mode == "strict" and (
+                           model_quality.header(headers, "anthropic-beta") or model_quality.header(headers, "openai-beta"))))
         direct, compatible = [], []
         for member in members:
             try:
@@ -1148,8 +1157,8 @@ class Gateway:
     def __exit__(self, *exc):
         self.close()
 
-    def usage_report(self, limit=50, *, alias=None, model=None, agent=None):
-        return self.usage_ledger.report(limit=limit, alias=alias, model=model, agent=agent)
+    def usage_report(self, limit=50, *, alias=None, model=None, agent=None, include_probes=True):
+        return self.usage_ledger.report(limit=limit, alias=alias, model=model, agent=agent, include_probes=include_probes)
 
     def _select_native_protocol(self, protocol, target):
         native = protocol if protocol != "count" else "messages"
@@ -1162,9 +1171,11 @@ class Gateway:
                 return candidate
         raise RequestError(422, "requested protocol requires native support on this model route")
 
-    def prepare_for_target(self, protocol, body, headers, target, query="", ctx=None):
+    def prepare_for_target(self, protocol, body, headers, target, query="", ctx=None, quality=None):
         native = self._select_native_protocol(protocol, target)
         translated = native != protocol and protocol != "count"
+        if quality:
+            quality.prepare(target, native)
         if query:
             if protocol == "gemini":
                 if query != "alt=sse":
@@ -1177,11 +1188,15 @@ class Gateway:
         upstream = body | {"model": target.model}
         stripped_fields = []
         if translated:
-            if headers.get("anthropic-beta"):
+            if model_quality.header(headers, "anthropic-beta"):
                 if self.protocol_compat_mode == "lenient":
                     stripped_fields.append("anthropic-beta")
                 else:
                     raise RequestError(422, "Anthropic beta features require a native Messages route")
+            if model_quality.header(headers, "openai-beta"):
+                if self.protocol_compat_mode == "strict":
+                    raise RequestError(422, "OpenAI beta features require a native route")
+                stripped_fields.append("openai-beta")
             try:
                 upstream = translate_request(
                     protocol,
@@ -1194,6 +1209,8 @@ class Gateway:
                 )
             except (KeyError, TypeError, ValueError, RecursionError) as exc:
                 reason = str(exc) if isinstance(exc, Unsupported) else "invalid protocol fields"
+                if quality:
+                    quality.unsupported(reason)
                 raise RequestError(422, reason) from None
             if stripped_fields:
                 self._record_stripped_fields(stripped_fields)
@@ -1213,8 +1230,8 @@ class Gateway:
             "Via": "1.1 RelayDesk",
             "Accept": "text/event-stream" if stream_upstream else "application/json",
         }
-        if headers.get("User-Agent"):
-            outgoing["User-Agent"] = headers["User-Agent"]
+        if agent := model_quality.header(headers, "user-agent"):
+            outgoing["User-Agent"] = agent
         if target.key:
             if native == "messages":
                 outgoing["x-api-key"] = target.key
@@ -1223,11 +1240,11 @@ class Gateway:
             else:
                 outgoing["Authorization"] = "Bearer " + target.key
         if native == "messages":
-            outgoing["anthropic-version"] = headers.get("anthropic-version", "2023-06-01")
-            if not translated and headers.get("anthropic-beta"):
-                outgoing["anthropic-beta"] = headers["anthropic-beta"]
-        elif native in ("chat", "responses") and not translated and headers.get("OpenAI-Beta"):
-            outgoing["OpenAI-Beta"] = headers["OpenAI-Beta"]
+            outgoing["anthropic-version"] = model_quality.header(headers, "anthropic-version") or "2023-06-01"
+            if not translated and (beta := model_quality.header(headers, "anthropic-beta")):
+                outgoing["anthropic-beta"] = beta
+        elif native in ("chat", "responses") and not translated and (beta := model_quality.header(headers, "openai-beta")):
+            outgoing["OpenAI-Beta"] = beta
 
         if ctx is not None:
             ctx.metadata["target_input_cost_per_mtok"] = target.input_cost_per_mtok
@@ -1243,6 +1260,12 @@ class Gateway:
                 except PluginError as exc:
                     raise RequestError(exc.status, str(exc)) from None
 
+        if quality:
+            # urllib collapses case variants as it builds Request. Compare the actual last value.
+            quality.outgoing(upstream, {k.lower(): v for k, v in outgoing.items()}, stripped_fields)
+            if quality.strict and quality.data["loss"]:
+                quality.data["blocked"] = True
+                raise RequestError(422, "quality guard: cannot preserve " + ", ".join(quality.data["loss"]))
         return request.Request(
             target.base + suffix,
             data=json.dumps(upstream, ensure_ascii=False, allow_nan=False).encode(),
@@ -1253,16 +1276,28 @@ class Gateway:
         if not isinstance(body, dict) or not isinstance(body.get("model"), str):
             raise RequestError(400, "a model alias is required")
         alias = body["model"]
-        if alias in self.route_groups:
+        grouped = alias in self.route_groups
+        prefer = native = quality = None
+        if grouped:
             alias, prefer, native = self._group_member(alias, None, protocol, body, headers, query)
             body = body | {"model": alias}
-            candidates = self._ordered_upstreams(alias, body, headers, prefer_upstream=prefer, native_required=native)
-            if not candidates:
-                raise RequestError(422, "no compatible upstream for the selected group member")
-            return self.prepare_for_target(protocol, body, headers, candidates[0][1], query=query)
         if alias not in self.pools:
             raise RequestError(404, "model alias not configured")
-        return self.prepare_for_target(protocol, body, headers, self.pools[alias].upstreams[0], query=query)
+        pool = self.pools[alias]
+        if pool.quality_guard == "strict":
+            quality = model_quality.Observation(body, headers, protocol, self._quality_secrets, query=query)
+            quality.protect(True)
+            quality.after_mask(body, headers, "off")
+            if quality.native_required():
+                native = "messages" if protocol == "count" else protocol
+        if grouped or native:
+            candidates = self._ordered_upstreams(alias, body, headers, prefer_upstream=prefer, native_required=native)
+            if not candidates:
+                raise RequestError(422, "no compatible upstream for the selected route")
+            target = candidates[0][1]
+        else:
+            target = pool.upstreams[0]
+        return self.prepare_for_target(protocol, body, headers, target, query=query, quality=quality)
 
 
 class _ReloadBusy(RequestError):
@@ -1566,9 +1601,10 @@ class Handler(BaseHTTPRequestHandler):
             output_cost_per_mtok=target.output_cost_per_mtok if target else None,
             cached_cost_per_mtok=target.cached_cost_per_mtok if target else None,
         )
+        requested = (self.quality.data["requested"] or "[redacted]") if getattr(self, "quality", None) else ctx.requested_model
         entry = UsageRecord(
-            alias=ctx.alias or ctx.requested_model,
-            model=target.model if target else ctx.requested_model,
+            alias=ctx.alias or requested,
+            model=target.model if target else requested,
             upstream_name=target.name if target else "",
             protocol=ctx.protocol,
             agent=ctx.agent,
@@ -1584,7 +1620,8 @@ class Handler(BaseHTTPRequestHandler):
             roundtable_id=ctx.roundtable_id,
             handoff_id=ctx.handoff_id,
         )
-        stored = gw.usage_ledger.record(entry)
+        receipt = self.quality.receipt(status) if getattr(self, "quality", None) else None
+        stored = gw.usage_ledger.record(entry, quality=receipt)
         if decision:
             decision.record_usage(stored)
         gw.record_key_tokens(ctx.metadata.get("authenticated_key_id"), prompt_tokens, completion_tokens)
@@ -1684,6 +1721,17 @@ class Handler(BaseHTTPRequestHandler):
                     raise RequestError(403, "master gateway key required for status endpoint")
                 self.body(200, gw.status_snapshot())
                 return
+            if parsed.path == "/v1/gateway/fingerprint":
+                if not auth_info.get("is_master"):
+                    raise RequestError(403, "master gateway key required for diagnostics")
+                self.body(200, {"epoch": gw.probe_epoch, "nodes": [
+                    {"alias": alias, "index": i, "name": target.name, "model": target.model,
+                     "protocols": list(target.protocols), "input_rate": target.input_cost_per_mtok,
+                     "output_rate": target.output_cost_per_mtok, "guard": pool.quality_guard}
+                    for alias, pool in gw.pools.items() if not pool.paused and not pool.auto_synthesized
+                    for i, target in enumerate(pool.upstreams)
+                ]})
+                return
             if parsed.path == "/v1/gateway/usage":
                 if self._admin_routes_disabled():
                     raise RequestError(404, "unknown model gateway route")
@@ -1699,7 +1747,8 @@ class Handler(BaseHTTPRequestHandler):
                 alias_f = (qs.get("alias") or [None])[0]
                 model_f = (qs.get("model") or [None])[0]
                 agent_f = (qs.get("agent") or [None])[0]
-                self.body(200, gw.usage_report(limit=limit, alias=alias_f, model=model_f, agent=agent_f))
+                self.body(200, gw.usage_report(limit=limit, alias=alias_f, model=model_f, agent=agent_f,
+                                               include_probes=qs.get("include_probes") != ["0"]))
                 return
             if parsed.path == "/v1beta/models":
                 aliases = gw.visible_aliases(auth_info, self.headers)
@@ -1766,6 +1815,7 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_post()
 
     def _handle_post(self):
+        self.quality = None
         started = False
         gw = self.server.gateway
         ctx = None
@@ -1852,7 +1902,25 @@ class Handler(BaseHTTPRequestHandler):
             ctx.metadata["key_daily_token_limit"] = auth_info.get("daily_token_limit")
 
             requested = payload["model"]
+            credentials = (*gw._quality_secrets, *_extract_auth_candidates(self.headers))
+            self.quality = model_quality.Observation(payload, self.headers, protocol, credentials, query=path.query)
             is_group = requested in gw.route_groups
+            probe = self.headers.get("X-Avalon-Probe")
+            if probe is not None:
+                if not auth_info.get("is_master"):
+                    raise RequestError(403, "master gateway key required for diagnostics")
+                epoch, _, node = probe.partition(".")
+                if (epoch != gw.probe_epoch or is_group or requested not in gw.pools
+                        or gw.pools[requested].auto_synthesized or not re.fullmatch(r"[0-9]{1,5}", node)):
+                    raise RequestError(409, "diagnostic route has changed")
+                probe_index = int(node)
+                self.quality.data["probe"] = True
+            # Built-in routing hooks only rewrite the model alias. Avoid re-serializing a large
+            # conversation twice unless an extension can actually change the messages.
+            custom_routing = any(getattr(type(p), "before_route", None) not in
+                                 (GatewayPlugin.before_route, ModelRewritePlugin.before_route) for p in gw.plugins)
+            if custom_routing and (gw._strict_quality or probe is not None):
+                self.quality.before_route(payload)
             if is_group:
                 decision = route_groups.Decision(requested, gw.route_groups[requested], protocol,
                                                  payload.get("stream") is True)
@@ -1889,13 +1957,31 @@ class Handler(BaseHTTPRequestHandler):
             if not is_group:
                 gw.check_key_budget(auth_info)
             pool = gw.pools[alias]
-
-            candidates = gw._ordered_upstreams(
-                alias, payload, headers_dict, prefer_upstream=prefer_upstream, native_required=native_required
-            )
+            self.quality.protect(probe is not None or pool.quality_guard == "strict" or
+                                 (requested in gw.pools and gw.pools[requested].quality_guard == "strict"))
+            if custom_routing:
+                self.quality.check_route(payload, self.headers)
+            if self.quality.native_required():
+                native_required = "messages" if protocol == "count" else protocol
+            if probe is not None:
+                # Never rotate a production session or mix a second node into a measurement.
+                if (requested != alias or pool.paused or probe_index >= len(pool.upstreams)
+                        or protocol not in pool.upstreams[probe_index].protocols):
+                    raise RequestError(409, "diagnostic route has changed")
+                candidates = [(probe_index, pool.upstreams[probe_index])]
+            else:
+                try:
+                    candidates = gw._ordered_upstreams(
+                        alias, payload, headers_dict, prefer_upstream=prefer_upstream, native_required=native_required
+                    )
+                except RoutePausedError as exc:
+                    raise RequestError(503, str(exc)) from None
             if native_required and not candidates:
                 if decision:
                     decision.stage = "native_required"
+                if self.quality.strict:
+                    self.quality.block_native()
+                    raise RequestError(422, "quality guard: original protocol required for protected controls or history")
                 raise RequestError(422, "no compatible upstream for the selected group member")
             for plugin in gw.plugins:
                 try:
@@ -1910,7 +1996,18 @@ class Handler(BaseHTTPRequestHandler):
                     candidates = [(i, t) for i, t in candidates if native_required in t.protocols]
                     if not candidates:
                         decision.stage = "native_required"
+                        if self.quality.strict:
+                            self.quality.block_native()
                         raise RequestError(422, "no compatible upstream for the selected group member")
+            if probe is not None and (len(candidates) != 1 or candidates[0][0] != probe_index
+                                      or candidates[0][1] is not pool.upstreams[probe_index]):
+                raise RequestError(409, "diagnostic route has changed")
+            if self.quality.strict:
+                candidates = [(i, t) for i, t in candidates if 0 <= i < len(pool.upstreams)
+                              and pool.upstreams[i] is t and (not native_required or native_required in t.protocols)]
+                if not candidates:
+                    self.quality.block_native()
+                    raise RequestError(422, "quality guard: no lossless upstream")
             if not candidates:
                 raise RequestError(503, "no upstream candidates available")
 
@@ -1930,9 +2027,13 @@ class Handler(BaseHTTPRequestHandler):
             if has_privacy_plugin:
                 ctx.metadata["_gateway_privacy_applied"] = True
 
+            self.quality.after_mask(sanitized_payload, self.headers, next(
+                (p.mode for p in gw.plugins if isinstance(p, PrivacyGuardPlugin)), "off"))
             last_error = None
             failover_deadline = ctx.started_at + FAILOVER_DEADLINE_SECONDS
             for attempt, (idx, target) in enumerate(candidates):
+                if attempt and self.quality.block_nonportable_retry():
+                    raise RequestError(422, "quality guard: history belongs to the previous upstream")
                 if attempt > 0 and time.monotonic() >= failover_deadline:
                     raise RequestError(504, "upstream failover deadline exceeded")
                 last_target = target
@@ -1947,7 +2048,7 @@ class Handler(BaseHTTPRequestHandler):
                 if decision:
                     decision.stage = "prepare"
                 dest, translated = gw.prepare_for_target(
-                    protocol, attempt_payload, self.headers, target, query=path.query, ctx=ctx
+                    protocol, attempt_payload, self.headers, target, query=path.query, ctx=ctx, quality=self.quality
                 )
                 native_proto = ctx.metadata.get("native_protocol")
                 stripped_list = ctx.metadata.get("stripped_fields") or []
@@ -1966,18 +2067,22 @@ class Handler(BaseHTTPRequestHandler):
                         decision.stage = "upstream"
                         decision.attempts += 1
                         decision.native = native_proto if native_proto in SUPPORTED_PROTOCOLS else ""
+                    self.quality.sent(idx)
                     with closing(opener.open(dest, timeout=req_timeout)) as response:
+                        self.quality.data["network"] = model_quality.network_path(dest, local(base_host))
                         gw.record_upstream_headers(target, alias, response.headers)
-                        gw.router.record_success(alias, idx, payload=payload, headers=headers_dict)
+                        if probe is None:
+                            gw.router.record_success(alias, idx, payload=payload, headers=headers_dict)
                         stream = bool(payload.get("stream"))
                         if stream and not translated:
                             if response.headers.get_content_type() != "text/event-stream":
                                 raise RequestError(502, "provider did not return the requested event stream")
                             if decision:
                                 decision.stage = "stream"
-                            tracker = StreamUsageTracker(protocol, ctx.started_at)
+                            tracker = StreamUsageTracker(protocol, ctx.started_at, observer=self.quality.observe)
                             stream_status, started, stream_error = self._relay_native_stream(gw, ctx, response, response_extra_headers, tracker)
                             stats = tracker.finish()
+                            self.quality.data["stream_complete"] = tracker.terminal
                             if stream_status == 499:
                                 if decision:
                                     decision.stage = "disconnected"
@@ -1991,10 +2096,11 @@ class Handler(BaseHTTPRequestHandler):
                                 stream_status = 502
                                 stream_error = "provider reported an error during stream"
                             ctx.status = stream_status
-                            gw.router.record_metrics(
-                                alias, idx,
-                                ttft_ms=stats["ttft_ms"], tps=stats["tps"], latency_ms=stats["latency_ms"],
-                            )
+                            if probe is None:
+                                gw.router.record_metrics(
+                                    alias, idx,
+                                    ttft_ms=stats["ttft_ms"], tps=stats["tps"], latency_ms=stats["latency_ms"],
+                                )
                             if stream_status == 200:
                                 self._notify_success(gw, ctx, {"streamed": True})
                             else:
@@ -2013,6 +2119,7 @@ class Handler(BaseHTTPRequestHandler):
                             raise RequestError(502, "provider response exceeds limit")
                         try:
                             result = read_json(raw)
+                            self.quality.observe(result)
                             if translated:
                                 result = response_for(protocol, payload["model"], result, source_protocol=native_proto)
                         except (ValueError, TypeError, KeyError, IndexError, RecursionError):
@@ -2022,7 +2129,8 @@ class Handler(BaseHTTPRequestHandler):
                         latency_ms = max(0.0, (time.monotonic() - ctx.started_at) * 1000.0)
                         p_tok, c_tok, cached_tok = extract_usage_from_response(protocol, result)
                         tps = (c_tok / max(latency_ms / 1000.0, 0.001)) if c_tok > 0 else 0.0
-                        gw.router.record_metrics(alias, idx, ttft_ms=latency_ms, tps=tps, latency_ms=latency_ms)
+                        if probe is None:
+                            gw.router.record_metrics(alias, idx, ttft_ms=latency_ms, tps=tps, latency_ms=latency_ms)
                         self._record_usage(
                             gw, ctx, target,
                             decision=decision,
@@ -2061,7 +2169,7 @@ class Handler(BaseHTTPRequestHandler):
                     gw.record_upstream_headers(target, alias, err_headers)
                     exc.close()
                     code = exc.code if 400 <= exc.code < 600 else 502
-                    if code in pool.retry_statuses:
+                    if probe is None and code in pool.retry_statuses:
                         gw.mark_cooldown(alias, idx, headers=err_headers)
                     if not started and len(candidates) > 1 and attempt + 1 < len(candidates) and code in pool.retry_statuses:
                         gw.record_failover()
