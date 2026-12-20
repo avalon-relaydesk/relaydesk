@@ -353,23 +353,26 @@ class DesktopSplashMagpieUnificationTests(unittest.TestCase):
         self.assertIn("fn resolve_startup_color_scheme(", lib_rs)
         self.assertIn("fn apply_color_scheme_to_windows(", lib_rs)
 
-        # 5. ADR-05 NSIS .relay preservation guard docs & template + updated ADR log
+        # 5. Exercise the published ADR and both NSIS hooks without the internal log.
         adr05_doc = TAURI_DIR / "ADR-05-NSIS-RELAY-GUARD.md"
         adr05_nsh = TAURI_DIR / "nsis" / "preserve-relay-hooks.nsh"
-        adr_log = REPO_ROOT / "docs" / "audit" / "autonomous-decisions-v3.5.md"
         self.assertTrue(adr05_doc.is_file())
         self.assertTrue(adr05_nsh.is_file())
-        self.assertTrue(adr_log.is_file())
         nsh_text = adr05_nsh.read_text(encoding="utf-8")
         self.assertIn("NSIS_HOOK_PREUNINSTALL", nsh_text)
         self.assertIn("NSIS_HOOK_POSTUNINSTALL", nsh_text)
         self.assertIn(r"$INSTDIR\.relay", nsh_text)
         self.assertIsNone(EMOJI_RE.search(nsh_text))
-        adr_text = adr_log.read_text(encoding="utf-8")
-        self.assertIn("10,800", adr_text)
-        self.assertIn("ADR-05-NSIS-RELAY-GUARD.md", adr_text)
-        self.assertIn("tokens/saber", adr_text)
-        self.assertIn("Wave C", adr_text)
+        adr_text = adr05_doc.read_text(encoding="utf-8")
+        self.assertIn(r"%LOCALAPPDATA%\Avalon\.relay", adr_text)
+        self.assertIn("nsis/preserve-relay-hooks.nsh", adr_text)
+        for stage in ("PREUNINSTALL", "POSTUNINSTALL"):
+            hook = re.search(rf"(?ms)^!macro NSIS_HOOK_{stage}\s+(.*?)^!macroend", nsh_text)
+            self.assertIsNotNone(hook)
+            body = hook.group(1)
+            self.assertIn("IfSilent ", body)
+            self.assertIn(r'IfFileExists "$INSTDIR\.relay\*.*"', body)
+            self.assertNotRegex(body, r"(?im)^\s*(?:Delete|RMDir|Rename)\b")
 
 
 if __name__ == "__main__":

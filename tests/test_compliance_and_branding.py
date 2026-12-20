@@ -136,12 +136,16 @@ class ComplianceDocsAndMetadataTests(unittest.TestCase):
             archive = Path(tmp) / "avalon-foss.zip"
             result = build_foss_bundle.build_foss_bundle(REPO_ROOT, archive)
             self.assertTrue(result["ok"], result)
+            directory = Path(tmp) / "neutral"
+            self.assertTrue(build_foss_bundle.build_foss_bundle(REPO_ROOT, directory)["ok"])
             with zipfile.ZipFile(archive) as bundle:
                 self.assertNotIn(icon, bundle.namelist())
                 self.assertIn("assets/brand/avalon/identity/logo/avalon-star.svg", bundle.namelist())
                 self.assertNotIn("project_icons", json.loads(bundle.read(manifest)))
-                for guide in ("docs/agent-quickstart.md", "docs/vision.md", "docs/model-gateway.md"):
+                for guide in ("docs/agent-quickstart.md", "docs/vision.md", "docs/model-gateway.md",
+                              "tests/test_handoff_ledger.py", "tests/test_plugin_contract.py"):
                     self.assertEqual(bundle.read(guide), (REPO_ROOT / guide).read_bytes())
+                    self.assertEqual((directory / guide).read_bytes(), bundle.read(guide))
                 for name, raw in source_docs.items():
                     self.assertEqual((REPO_ROOT / name).read_bytes(), raw)
                     expected = b"".join(
@@ -150,6 +154,9 @@ class ComplianceDocsAndMetadataTests(unittest.TestCase):
                     )
                     self.assertNotEqual(expected, raw)
                     self.assertEqual(bundle.read(name), expected)
+                    self.assertEqual((directory / name).read_bytes(), expected)
+            (directory / "README.md").write_bytes(source_docs["README.md"])
+            self.assertFalse(build_foss_bundle.verify_foss_bundle(directory)["ok"])
             # Reintroduce one violation at a time to exercise the independent audit.
             neutral = json.dumps({"foss_mode": True})
             for name, payload in (

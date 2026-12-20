@@ -10,6 +10,8 @@ Avalon RelayDesk is a local-first multi-agent workspace. Use MCP to hand work be
 
 [Quickstart for agents](docs/agent-quickstart.md) · [Model API reverse proxy](docs/model-gateway.md) · [Build Avalon with us](docs/vision.md)
 
+[一起建设人与 AI 协作的理想乡](README.zh-CN.md)。看见 Agent 之间的任务交接，进入接手方的执行窗口实时补充信息、纠偏。支持 MCP 和自托管模型 API 反向代理（反代）。
+
 You said, “Keep the API unchanged.” The agent investigating the bug heard you. Did the agent writing the fix get the message? How soon would you notice if it had missed that constraint?
 
 **Avalon lets you inspect an agent-to-agent handoff and step into the receiving agent’s task window while work is underway.** Add missing context, correct course, check who acknowledged the change, and review the evidence before accepting the result.

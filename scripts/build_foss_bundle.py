@@ -78,6 +78,9 @@ FOSS_INCLUDE_ROOT_FILES: tuple[str, ...] = (
     "docs/service.md",
     "docs/SPONSORS.md",
     "docs/vision.md",
+    # Keep the two offline checks in the agent and plugin quickstarts runnable.
+    "tests/test_handoff_ledger.py",
+    "tests/test_plugin_contract.py",
     "REUSE.toml",
     *ROOT_READMES,
     "requirements-binding.txt",
@@ -221,6 +224,10 @@ def verify_foss_bundle(bundle_path: Path) -> dict[str, Any]:
                 violations.append(f"Proprietary brand asset leaked into FOSS bundle: {rel}")
             elif rel == MANIFEST_REL.as_posix():
                 _verify_manifest(item.read_bytes(), violations)
+            elif rel in ROOT_READMES:
+                raw = item.read_bytes()
+                if _without_logo_image(raw) != raw:
+                    violations.append(f"Broken project logo reference in FOSS directory: {rel}")
         if not (target / "LICENSE").is_file():
             violations.append("Missing root LICENSE in FOSS bundle")
         if not (target / MANIFEST_REL).is_file():
@@ -271,7 +278,7 @@ def build_foss_bundle(repo_root: Path, output_path: Path) -> dict[str, Any]:
         src = root / fname
         if src.is_file() and not src.is_symlink():
             raw = src.read_bytes()
-            if fname in ROOT_READMES and out.suffix.lower() == ".zip":
+            if fname in ROOT_READMES:
                 raw = _without_logo_image(raw)
             collected[fname] = raw
 
