@@ -1,21 +1,94 @@
-name: CLA review pending
+name: Community contributions
+
+# Read metadata only. Never interpret the PR body as code, fetch a patch or collect signatures.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   rights-review:
-    name: Contributor rights review required
+    name: Avalon contribution scope
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    permissions:
-      contents: read
     steps:
-      - name: Block acceptance while contributor agreements are drafts
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+      - name: Check eligible paths and contributor disclosures
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            core.setFailed('Contributor agreement intake is closed. Do not post signatures or personal data. See docs/CLA.md and docs/CCLA.md.')
+            const {owner, repo} = context.repo;
+            const pr = context.payload.pull_request;
+            const stop = reason => core.setFailed(reason + ' See CONTRIBUTING.md. Do not post signatures or private data.');
+            if (!pr || pr.base.ref !== 'main' || !/^[a-f0-9]{40}$/.test(pr.head.sha)) {
+              return stop('Use a current pull request against main.');
+            }
+
+            // Consult the live PR rather than relying on an edited event or a partial file list.
+            const request = {owner, repo, pull_number: pr.number};
+            const {data: current} = await github.rest.pulls.get(request);
+            if (current.state !== 'open' || current.head.sha !== pr.head.sha ||
+                current.base.ref !== 'main' || current.base.sha !== pr.base.sha) {
+              return stop('The PR changed. Run the check on the latest revision.');
+            }
+            if (!Number.isInteger(current.changed_files) || current.changed_files < 1 || current.changed_files > 100) {
+              return stop('Split this change into smaller contributions.');
+            }
+            const {data: files} = await github.rest.pulls.listFiles({...request, per_page: 100});
+            if (files.length !== current.changed_files || new Set(files.map(f => f.filename)).size !== files.length) {
+              return stop('The file list could not be verified.');
+            }
+
+            const scope = name => {
+              if (typeof name !== 'string' || !/^[a-zA-Z0-9_./-]+$/.test(name) ||
+                  name.split('/').some(p => !p || p.startsWith('.') || p.endsWith('.'))) return '';
+              if (/^README(?:\.[a-zA-Z-]+)?\.md$/.test(name)) return 'docs';
+              if (/^docs\/(?:[a-z0-9-]+|PLUGIN_START)\.md$/.test(name) &&
+                  !/^docs\/(?:cla|ccla|governance|sponsors|oss-licenses-manifest|open-source)\.md$/i.test(name)) return 'docs';
+              if (/^docs\/(?:guides|translations)\/[A-Za-z0-9_-]+\.md$/.test(name)) return 'docs';
+              if (name === 'tests/community-scope.test.cjs' ||
+                  /^tests\/test_(?:open_source_gates|compliance_and_branding)\.py$/.test(name)) return '';
+              if (/^tests(?:_e2e)?\/(?:test_[a-z0-9_]+\.py|[a-z0-9_-]+\.test\.cjs)$/.test(name)) return 'tests';
+              if (/^packages\/avalon-plugin-sdk\/(?:README\.md|(?:examples|avalon_plugin_sdk)\/[a-zA-Z0-9_]+\.py)$/.test(name)) return 'sdk';
+              return '';
+            };
+            for (const f of files) {
+              const kind = scope(f.filename);
+              if (!kind || !['added', 'modified', 'renamed', 'removed'].includes(f.status) ||
+                  (f.status === 'renamed' && !f.previous_filename) ||
+                  (f.previous_filename && scope(f.previous_filename) !== kind)) {
+                return stop('Only documentation, tests and the standalone plugin SDK and examples are open. Propose other changes in an issue. The drafts in docs/CLA.md and docs/CCLA.md cannot be signed here.');
+              }
+            }
+
+            const body = (current.body || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '');
+            const checked = body.split('\n').filter(line => /^- \[[xX]\] /.test(line)).map(line => line.slice(6));
+            if (checked.filter(line => /^`AI-(None|Assisted|Generated)`(?:\s|$)/.test(line)).length !== 1 ||
+                !checked.some(line => line.startsWith('I have personally read and understood')) ||
+                !checked.some(line => line.startsWith('I can contribute this work under the applicable licenses'))) {
+              return stop('Complete the human review and license checklist and select one AI disclosure.');
+            }
+            if (files.some(f => scope(f.filename) !== 'docs') && !/^(?:Refs|Closes|Fixes|Resolves)\s+#[1-9]\d*\b/im.test(body)) {
+              return stop('Link the agreed issue on a line such as Refs #123.');
+            }
+
+            // A path with a familiar extension can still be a symlink or a submodule.
+            const {data: commit} = await github.rest.git.getCommit({owner, repo, commit_sha: current.head.sha});
+            const {data: tree} = await github.rest.git.getTree({owner, repo, tree_sha: commit.tree.sha, recursive: '1'});
+            if (tree.truncated || commit.sha !== current.head.sha) return stop('The submitted tree could not be verified.');
+            const byPath = new Map(tree.tree.map(entry => [entry.path, entry]));
+            for (const f of files) {
+              const item = byPath.get(f.filename);
+              if (f.status === 'removed' ? item !== undefined :
+                  (!item || item.type !== 'blob' || item.mode !== '100644' || item.sha !== f.sha)) {
+                return stop('Only verified regular non-executable files are eligible.');
+              }
+            }
+            const {data: latest} = await github.rest.pulls.get(request);
+            if (latest.head.sha !== current.head.sha || latest.base.sha !== current.base.sha ||
+                latest.base.ref !== 'main' || latest.body !== current.body || latest.state !== 'open') {
+              return stop('The submission changed during review. Run the check again.');
+            }
+            core.info('Eligible for human review. A maintainer must still review rights, source and test evidence.');

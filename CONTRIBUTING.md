@@ -1,41 +1,57 @@
 # Contributing to Avalon · 参与开发
 
-[Build Avalon with us · 一起建造理想乡](docs/vision.md) — tell us about a handoff you wanted to interrupt. 欢迎在脱敏提案里写下你想长期维护的方向，以及你希望一起验证的第一个问题。
+**We review documentation, regression tests, independent plugin examples and plugin SDK patches.** Start with a small change you can explain and verify. A maintainer makes the merge decision. [中文流程](#中文流程) · [Why Avalon](docs/vision.md) · [Report a problem](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)
 
-Start with a reproducible problem. For example, show how a user corrected a handoff, what the receiving agent saw and whether the receipt matched. Use synthetic actors and sample text. Keep credentials, real conversations, employer details, local paths and device names private.
+## Pick a first contribution
 
-**Source preview** · We welcome reproducible issue reports. Contributor intake and signing are closed. Drafting a patch locally is welcome. External contributions require the published process and verified rights before merging.
+| Idea | Where to work | What a reviewer can verify |
+| --- | --- | --- |
+| Improve a setup step | [Agent quickstart](docs/agent-quickstart.md) or a translated guide under `docs/translations/` | A new user can reproduce the result without credentials. Include the OS and Python version. |
+| Check a handoff | [Handoff tests](tests/test_handoff_ledger.py) or a new `tests/test_*.py` | An instruction reaches the intended agent, a different agent cannot read it and the sender can check the receipt. |
+| Build a small plugin | [Standalone examples](packages/avalon-plugin-sdk/examples/response_counter.py) | Count failed requests without storing prompts or credentials. Check success, failure and disabled behavior with synthetic data. |
+| Clarify a plugin hook | [Plugin SDK](packages/avalon-plugin-sdk/README.md) | Document a hook's inputs, preserve the public contract and add a focused test. |
 
-## Local experiments
+## Submit a patch
 
-- **A handoff regression test** can verify that a second agent cannot see another agent's guidance. Start in [the handoff demo](desk/handoff_demo.py).
-- **A community plugin** can count responses without reading or persisting their contents. Follow the [offline example](packages/avalon-plugin-sdk/examples/response_counter.py) and [plugin checklist](docs/PLUGIN_START.md).
-- **A translation fix** should include the affected screen, a short before and after, and a check that the alternative language still works.
+1. For a documentation fix, open a focused PR against `main`. For a test, plugin or SDK change, [open or find an issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) and agree on scope and expected results with a maintainer first. Link it in the PR description on its own line, such as `Refs #123`. Use the real number.
+2. Work on a branch in your fork. Keep the change easy to review. Aim for one issue, at most five source files and 200 net source lines. Discuss larger changes in advance. The scope check reads at most 100 changed paths per PR.
+3. Use fictional examples. Keep tokens, device names, private conversations, personal paths, identifiable screenshots, employer records and signatures out of submissions. Check your public Git author and email settings before pushing. Report security issues [privately](SECURITY.md).
+4. Run the relevant checks below. Explain the results and remaining risks. For plugins, explain the data read and retained, file and network access, and how to disable the plugin. An external plugin runs with the gateway process's permissions.
+5. Complete the PR template. Choose one AI disclosure and confirm your own review and the right to contribute. A human must understand all changes. No prompt transcripts are needed. A passing metadata check only establishes eligibility for review. A maintainer checks the diff, issue, rights, privacy and tests before any manual merge.
 
-## When code contributions reopen
+## Scope and licensing
 
-When issues open, use the bug, feature or plugin template. Check for an existing report. For a code change, wait for a maintainer to accept the scope, then claim the issue with `/claim`. For a new permission, data path or protocol change, agree on the design and compatibility tests before implementing. The initial review target is one issue per PR with at most five source files and 200 net source lines. Discuss larger changes first.
+| Accepted paths | Contribution terms |
+| --- | --- |
+| `README.md` and its translations, ordinary user guides in `docs/`, `docs/PLUGIN_START.md`, and Markdown files directly under `docs/guides/` or `docs/translations/` | [AGPL-3.0-or-later](LICENSE) |
+| `test_*.py` and `*.test.cjs` directly under `tests/` or `tests_e2e/`, except checks governing publication, licensing and contribution scope | [AGPL-3.0-or-later](LICENSE) |
+| `packages/avalon-plugin-sdk/README.md` and Python files immediately under its `examples/` or `avalon_plugin_sdk/` directories | [Apache-2.0](packages/avalon-plugin-sdk/LICENSE) |
 
-The maintainer reviews and merges changes manually. Disclose whether AI assisted the patch. A human should understand and test every change, including generated code. Explain relevant risks and any tests you could not run. Do not ask for a star, use a signing comment or post personal material.
+Use regular non-executable files. For new guides use short names with letters, numbers and hyphens. Put standalone plugins under `packages/avalon-plugin-sdk/examples/` and use the public SDK without importing core internals. A change spanning two license areas must respect both. Authors retain copyright. By submitting for inclusion, you confirm that you can provide the work under the applicable terms above. Obtain authorization from any other rights holder and identify third-party code, licenses and notices.
+
+**Propose core changes in an issue first.** The core, protocol package, build and release configuration, dependency metadata, brand artwork, governance, legal texts and security policies remain under maintainer review outside this PR process. Describe the need and a synthetic reproduction. Wait for explicit scope and rights clearance before sending core code. The [individual](docs/CLA.md) and [corporate](docs/CCLA.md) agreements remain unsigned drafts. This checklist grants no separate proprietary license or copyright assignment. See the [license map](docs/LICENSE_OVERVIEW.md) and [governance](docs/GOVERNANCE.md).
 
 ## Verify the patch
 
-Use Python 3.12 and Node.js. Run from the repository root in an isolated environment with the required dependencies. The publication check inspects the Git index as well as working files.
+Use Python 3.12 and Node.js in an isolated environment. From the repository root, choose checks relevant to your change. Include the exact commands and any skipped tests in your PR.
 
 ```sh
-python -m unittest tests.test_community tests.test_turn_guidance tests.test_plugin_contract
+python -m unittest tests.test_handoff_ledger tests.test_turn_guidance tests.test_plugin_contract
 python scripts/ci/check_license_boundary.py
 python -m probes.publication_check
 python -m unittest discover -s tests -v
 node --test tests/telemetry-orbit.test.cjs
+node --test tests/community-scope.test.cjs
 ```
 
-Exercise the real page for changes to the user interface. Include the viewport, locale and a sanitized reproduction. Keep scripts local and respect the content security policy. Run the desktop build checks for changes to the native shell. The optional external Python plugin loader runs trusted code in the gateway process.
+The publication scan checks both the working tree and Git index. For documentation, follow the revised steps in a fresh checkout and check links. [Plugin contributors](docs/PLUGIN_START.md) can test the loader offline.
 
-## Ownership and licensing
+## 中文流程
 
-See the [license map](docs/LICENSE_OVERVIEW.md), [individual agreement](docs/CLA.md) and [organization agreement](docs/CCLA.md). The proposed agreements preserve the contributor's copyright and permit three distribution paths, including commercial sublicensing. The final terms and receiving entity must be approved before intake. Submit identity records only to a verified private process. No bot has authority to approve a contribution.
+**现在可以提交文档、回归测试、独立插件示例和插件 SDK 的 PR。** 例如补充一个首次接入步骤，验证纠偏消息只交给指定执行者，或写一个不保存请求内容的错误计数插件。
 
-## 中文速览
-
-当前欢迎问题反馈，暂不接收外部代码或签署贡献协议。请先用合成数据复现问题。插件应写清读写范围、联网行为、默认权限、错误恢复和卸载方式。新功能先确认验收条件，提交时附可重复的测试、界面证据和人工复核说明。个人与企业贡献协议仍在审阅。请勿在 Issue、PR 或代码中提交签字、真实交接记录或凭据。安全问题请看[安全报告流程](SECURITY.md)。
+1. 文档小修可以直接向 `main` 提交 PR。其他开放项请先[登记或查找 Issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)，与维护者确认范围和验收方式。在 PR 正文单独写一行 `Refs #123`，将数字换成实际编号。
+2. 在自己的 Fork 上建分支，尽量一次只解决一个问题。用虚构数据复现，说明实际执行的测试、结果和未覆盖项。插件请列出读取、保留和传输的数据，以及关闭和回退方式。
+3. 只选一项 AI 辅助声明，确认本人读懂全部改动且有权提交。无需公开姓名、签名、合同或聊天原文。检查 Git 提交署名和邮箱。安全问题请走[私密通道](SECURITY.md)。
+4. 文档和测试按 AGPL-3.0-or-later 接收，独立插件 SDK 及其示例按 Apache-2.0 接收。作者保留版权。清单不授予额外的闭源商业再许可权，也不签署 CLA。自动检查通过后，维护者仍须核对来源、授权、隐私和验证结果，人工决定是否合入。
+5. 核心功能和协议变更先提需求，等范围与额外授权确认后再开放代码合入。治理、发布、安全和品牌文件由维护者单独处理。赞助、Star 和组织成员资格不影响评审。

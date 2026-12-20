@@ -1,47 +1,36 @@
-name: Feature Request or RFC Proposal / 功能建议与架构提案
-description: Propose a new feature or architectural enhancement (English or 中文 welcome).
+name: Feature request / 提需求
+description: Describe a task you want Avalon to make easier. 分享一个你希望改进的场景，无需提交代码。
 labels:
   - "triage:new"
 body:
   - type: markdown
     attributes:
       value: |
-        RelayDesk / Avalon follows an **Issue-First** workflow:
-        - Small, well-scoped features require maintainer `status:accepted` + `/claim` before opening a PR.
-        - Architectural or security-sensitive changes require a structured RFC before code changes.
-
+        中文或 English 均可。你只需要说清楚遇到的困难和预期结果。无需加入组织、认领开发任务或提交 PR。
+        Use a fictional example. Omit private chats, identifiers, device paths and credentials.
+        [安全问题请在这里私密报告 / Report security issues privately](https://github.com/avalon-relaydesk/relaydesk/security/advisories/new)
   - type: textarea
     id: problem
     attributes:
-      label: Problem & Motivation / 背景与痛点
-      description: What real workflow problem does this solve?
+      label: What are you trying to do? / 你想完成什么？
+      placeholder: 例如，交给另一个 Agent 后，我想知道它是否已经看到刚刚补充的约束。
     validations:
       required: true
-
   - type: textarea
-    id: proposal
+    id: outcome
     attributes:
-      label: Proposed Solution / 建议方案
-      description: Describe the behavior, API/UI surface, and non-goals.
+      label: What result would help? / 希望看到什么结果？
+      placeholder: 例如，在交接记录中看到接手方确认收悉的时间。
     validations:
       required: true
-
   - type: dropdown
-    id: scope
+    id: area
     attributes:
-      label: Estimated Scope / 预估改动规模
+      label: Area (optional) / 相关功能（选填）
       options:
-        - "Small (docs, i18n, tests, or isolated non-core UI/helper <= 200 lines)"
-        - "Large / Core (gateway, auth, E2EE, desktop shell, or architecture — RFC required)"
-    validations:
-      required: true
-
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Pre-submission Checks / 提交前确认
-      options:
-        - label: I searched existing Issues and Discussions to avoid duplicates.
-          required: true
-        - label: I understand RelayDesk is solo-maintained (UTC+8, ~4–6h/week review windows, no 24/7 SLA).
-          required: true
+        - Handoffs and guidance / 任务交接与纠偏
+        - Model gateway and routing / 模型网关与反代
+        - MCP and agent integrations / Agent 接入
+        - Desktop and devices / 桌面与跨设备
+        - Documentation and tests / 文档与测试
+        - Other or unsure / 其他或暂不确定

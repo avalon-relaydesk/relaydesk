@@ -53,4 +53,4 @@ body:
       label: Participation / 参与意愿
       options:
         - label: I can test an example. 我愿意帮忙测试。
-        - label: I may submit a PR after maintainer acceptance and assignment. 维护者接受并分配后，我愿意提交 PR。
+        - label: I may submit a PR after agreeing on scope. 确认范围后，我愿意提交独立插件 PR。

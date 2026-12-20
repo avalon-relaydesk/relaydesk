@@ -6,11 +6,15 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Try a handoff](#try-it-locally) · [Connect an agent](docs/avalon-mcp-handoff.md) · [Help and feedback](docs/community.md)
 
-Avalon RelayDesk is a local-first multi-agent workspace. Use MCP to hand work between AI assistants, step in while a task is running and connect models through a self-hosted LLM gateway.
+Avalon RelayDesk is a local-first workspace for multi-agent orchestration. Connect Claude Code, Codex, Gemini CLI and OpenCode through MCP. See what one agent handed to the next, open the receiving agent's task and correct it while work is still in progress.
+
+The self-hosted **LLM gateway** provides an OpenAI-compatible API and a reverse proxy for configured model providers. Bring your own keys, route requests, switch models, track usage and inspect failover. The [compatibility table](docs/model-gateway.md) covers OpenAI, Anthropic and Gemini.
 
 [Quickstart for agents](docs/agent-quickstart.md) · [Model API reverse proxy](docs/model-gateway.md) · [Build Avalon with us](docs/vision.md)
 
-[一起建设人与 AI 协作的理想乡](README.zh-CN.md)。看见 Agent 之间的任务交接，进入接手方的执行窗口实时补充信息、纠偏。支持 MCP 和自托管模型 API 反向代理（反代）。
+[中文介绍 · 一起建设人机协作的理想乡](README.zh-CN.md)。在多智能体协作中查看 Agent 交接，进入执行窗口实时补充与纠偏。自托管大模型网关支持 OpenAI 兼容 API 中转（反代）、路由切换与用量统计。
+
+[Open an issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) · [Make a first contribution](CONTRIBUTING.md) · [Discuss sponsorship](docs/SPONSORS.md)
 
 You said, “Keep the API unchanged.” The agent investigating the bug heard you. Did the agent writing the fix get the message? How soon would you notice if it had missed that constraint?
 
@@ -28,7 +32,7 @@ Today, Avalon is a local-first workspace for people working with multiple AI age
 
 We call this place **Avalon**. If you’ve ever copied the same context between two assistants and watched an important constraint disappear, [help us build it](docs/vision.md). Start with the moment you wanted to step in. A small example can teach us where to put the next decision back in a person’s hands.
 
-> **Community source preview** · Source only. There is no official installer for this edition. The project icon has [separate terms](LICENSES/LicenseRef-Avalon-Logo.txt). The FOSS bundle uses neutral icons. In-app GitHub features require separate configuration. External patch intake and contributor signing are paused.
+> **Community source preview** · Source only. There is no official installer for this edition. The project icon has [separate terms](LICENSES/LicenseRef-Avalon-Logo.txt). The FOSS bundle uses neutral icons. In-app GitHub features require separate configuration. [Documentation, tests and standalone plugin contributions](CONTRIBUTING.md) are open for human review.
 
 [Start with a plugin](docs/PLUGIN_START.md) · [Data and privacy](LEGAL_AND_COMPLIANCE.md) · [Contribution status](CONTRIBUTING.md)
 
@@ -95,9 +99,9 @@ For a first plugin, try the [response counter](packages/avalon-plugin-sdk/exampl
 
 You can [report a problem or propose a plugin on GitHub](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) without configuring the app. Want to help build Avalon? Email us via the [organization profile](https://github.com/avalon-relaydesk) with a handoff you would like to improve.
 
-For now, please share reproducible issues using synthetic examples. External patches are on hold. See [Contributing](CONTRIBUTING.md) and [Support](SUPPORT.md).
+**First PR?** Improve a setup step, add a handoff regression test or build a small offline plugin. We also review plugin SDK patches. For changes beyond documentation, agree on an issue first. Core changes begin with a proposal. See [Contributing](CONTRIBUTING.md) and [Support](SUPPORT.md).
 
-If Avalon helped you catch a mistake before it turned into rework, a GitHub star is welcome. We would also like to hear where you needed to step in. See [ways to support the project](docs/SPONSORS.md).
+If Avalon helped you catch a mistake before it turned into rework, a GitHub star is welcome. Tell us where you needed to step in. We welcome [sponsorship and testing credit inquiries](docs/SPONSORS.md) through the organization email. No payment page is active.
 
 ## Licensing
 

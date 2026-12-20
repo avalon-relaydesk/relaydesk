@@ -6,16 +6,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for reporting a bug! Both **English and 中文** are equally welcome.
-        Please redact any API keys, tokens, real hostnames, Tailscale IPs, or personal file paths before submitting.
-        For security vulnerabilities, **do not open a public issue** — use GitHub Private Vulnerability Reporting (see `SECURITY.md`).
+        English and 中文 are welcome. Use a fictional example. 请用合成数据复现，删除真实对话、设备名、地址、个人路径和密钥。
+        [Report security issues privately / 安全问题请走私密通道](https://github.com/avalon-relaydesk/relaydesk/security/advisories/new)
 
   - type: input
     id: version
     attributes:
-      label: RelayDesk / Avalon Version & OS
-      description: Output of `python3 --version` and your OS (Windows 11 / Ubuntu 24.04 / macOS).
-      placeholder: "v3.5.0 / Python 3.12 / Windows 11"
+      label: Version and operating system / 版本与操作系统
+      description: Release or source revision and OS. 填写客户端版本或源码提交号和操作系统，不确定的部分可写未知。
+      placeholder: "3.5.1 / Windows 11"
     validations:
       required: true
 
@@ -49,8 +48,8 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Redacted Logs / Traceback (Optional)
-      description: Paste ONLY redacted text logs (images/screenshots are not processed by automated triage).
+      label: Short error message (optional) / 简短报错（选填）
+      description: Only a sanitized excerpt. 请勿粘贴完整运行日志或配置。
       render: text
     validations:
       required: false

@@ -22,4 +22,10 @@ python -m unittest tests.test_plugin_contract -v
 
 外部 Python 插件能使用网关进程的权限。只安装你已审阅且信任的代码。高权限、文件写入和联网插件应单独讨论隔离方案。请勿在插件中绕过脱敏。协议和 SDK 包的 Apache-2.0 许可范围见[许可说明](LICENSE_OVERVIEW.md)。
 
-Use **Help & feedback → Plugin proposal** to draft the behavior, permissions and rollback procedure. Once issue intake opens, agree on a focused example and acceptance test with a maintainer. Include a license and notices for any third-party code. Plugin proposals do not install anything or grant automatic review priority.
+## 提交独立插件 · Submit an independent plugin
+
+1. 先用[插件提案模板](https://github.com/avalon-relaydesk/relaydesk/issues/new?template=plugin_proposal.yml)确认要解决的问题、需要的钩子、权限和停用方式。写清楚预期结果。
+2. 在 `packages/avalon-plugin-sdk/examples/` 新增一个独立的 Python 文件。只依赖公开的 SDK 和标准库。需要核心改动或其他依赖时先在 Issue 讨论。示例按 SDK 的 [Apache-2.0 条款](../packages/avalon-plugin-sdk/LICENSE) 接收。
+3. 在 `tests/test_*.py` 添加不依赖真实账号的回归测试，覆盖成功、失败和停用。测试目录按项目的 AGPL-3.0-or-later 接收。把实际运行结果和关联 Issue 写进 PR。
+
+Use **Help & feedback → Plugin proposal** to agree on behavior, permissions, rollback and an offline test. Submit an independent Python example under `packages/avalon-plugin-sdk/examples/` with a focused test. Identify third-party material and notices. A maintainer reviews the change. Submitting a plugin never activates it on user machines.

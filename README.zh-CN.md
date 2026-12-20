@@ -6,9 +6,13 @@
 
 [English](README.md) · **简体中文** · [体验一次交接](#在本机亲手试一次) · [接入 Agent](docs/avalon-mcp-handoff.md) · [帮助与反馈](docs/community.md)
 
-Avalon RelayDesk 是本地优先的多 Agent 协作工作台。你可以用 MCP 在助手间交接任务，用自托管的大模型网关连接不同模型，并在执行过程中随时补充信息、纠正方向。
+Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连接 Claude Code、Codex、Gemini CLI 和 OpenCode，查看 Agent 之间的任务交接，直接进入接手方的执行窗口，在它动手时补充上下文、纠正方向。
+
+内置的**自托管大模型网关**支持 OpenAI 兼容 API 中转（反代 / 反向代理）。使用自己的上游凭据，在同一个入口配置模型切换、故障转移和用量统计。[兼容表](docs/model-gateway.md)列出了 OpenAI、Anthropic 和 Gemini 的协议支持范围。
 
 [让 Agent 帮你试用](docs/agent-quickstart.md) · [模型 API 反代](docs/model-gateway.md) · [和我们一起建设理想乡](docs/vision.md)
+
+[提需求或报告问题](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) · [提交第一个 PR](CONTRIBUTING.md#中文流程) · [洽谈赞助与算力合作](docs/SPONSORS.md)
 
 假设你已经说过“接口不能改”。负责排查的 Agent 知道这件事，接手修复的 Agent 呢？如果它理解错了，你能在它动手前发现吗？
 
@@ -26,7 +30,7 @@ Avalon RelayDesk 是本地优先的多 Agent 协作工作台。你可以用 MCP 
 
 我们把这样的协作环境叫作 **Avalon，理想乡**。如果你也曾在两个助手之间来回复制上下文，或者眼看着一句重要的提醒在交接中丢失，欢迎带着那一刻的经历加入我们。把它写成一个可复现的例子，让下一个人能更早发现偏差。[从一次交接开始共建](docs/vision.md)。
 
-> **社区源码预览版**　当前仅提供源码，未发布本版官方安装包。项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置，暂不接收外部代码，贡献协议尚未开放签署。
+> **社区源码预览版**　当前仅提供源码，未发布本版官方安装包。项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎文档、测试、独立插件和插件 SDK 的 PR，由维护者人工评审。
 
 ## 从一次差点改错的接口说起
 
@@ -93,9 +97,9 @@ python -m desk.handoff_demo
 
 没有配置客户端也可以[在 GitHub 提交反馈或插件提案](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)。如果你想和我们一起建设理想乡，欢迎通过[组织主页的联系邮箱](https://github.com/avalon-relaydesk)写信，告诉我们你想改进的一个交接场景。
 
-现阶段欢迎提供能用合成数据复现的问题，暂不接收外部代码。详见[贡献指南](CONTRIBUTING.md)和[支持与维护](SUPPORT.md)。
+**第一次参与？** 可以改一条安装说明、补一个纠偏回执测试，或写一个只统计请求失败次数的独立插件。文档小修可以直接提 PR。测试、独立插件和插件 SDK 的改动先在 Issue 确认范围。核心功能先提需求或建议。详见[贡献指南](CONTRIBUTING.md#中文流程)和[支持与维护](SUPPORT.md)。
 
-如果 Avalon 让你在一次交接中及时避免了返工，欢迎在 GitHub 点个 Star。也欢迎直接告诉我们，你最希望在哪一步介入。了解[社区支持与合作计划](docs/SPONSORS.md)。
+如果 Avalon 让你在一次交接中及时避免了返工，欢迎在 GitHub 点个 Star。也欢迎直接告诉我们，你最希望在哪一步介入。个人支持、企业赞助与算力合作已开放[邮件洽谈](docs/SPONSORS.md)，目前没有官方收款页。
 
 ## 许可
 

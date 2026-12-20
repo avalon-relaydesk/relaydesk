@@ -1,25 +1,24 @@
-## Summary / 变更概述
+## What changed? / 改动与原因
 
-<!-- Describe what this PR changes and why. Keep code PRs focused (<= 5 source files, <= 200 net source lines unless backed by an approved RFC). -->
+<!-- State the problem, the change and how a reviewer can check it. No private logs or screenshots. -->
+<!-- For tests, independent plugins or SDK code, replace the next number with an agreed issue. A documentation-only PR can omit it. -->
+Refs #
 
-## Linked Issue / 关联 Issue
+## How did you verify it? / 验证过程
 
-<!-- Code PRs must link a maintainer-accepted (`status:accepted`) or RFC-approved (`rfc:approved`) issue that you have claimed via `/claim`. -->
-Closes #
+<!-- List the commands, results, known limitations, and any third-party notices. For a plugin, include permissions, data retention, network access and how to disable it. -->
 
-## AI Assistance Disclosure (Required) / AI 辅助披露（必填）
+## AI assistance / AI 辅助
 
-Select **one** and replace `[ ]` with `[x]`:
-- [ ] `AI-None`: Written entirely by hand without AI coding assistants.
-- [ ] `AI-Assisted`: Human-designed with AI assistance; I reviewed, understood, and tested every line.
-- [ ] `AI-Generated`: Generated primarily by an AI coding agent; I audited every line and verified all behaviors locally.
+Select one. 请选择一项。
 
-Tool / Model used (if any):
+- [ ] `AI-None` I did not use AI to prepare this patch. 全部由本人完成。
+- [ ] `AI-Assisted` I used AI as an assistant. AI 辅助完成。
+- [ ] `AI-Generated` An AI generated most of the change. 主要由 AI 生成。
 
-## Human Verification & Testing Checklist (Required) / 人类实测核验（必填）
+## Human review / 人工确认
 
-- [ ] I have personally read and understood **every single line** in this diff and take full responsibility for it.
-- [ ] I ran `python3 -m desk.ops pr-check` (or `python3 -I probes/publication_check.py` + `unittest`) locally and all relevant tests pass.
-- [ ] If modifying `web/`, I verified zero Strict-CSP violations (no inline `<script>`, `onclick=`, `style=`, or untrusted `innerHTML`) and ran `node --check`.
-- [ ] I confirmed no personal tokens, real hostnames, private IPv4/IPv6 addresses, or local paths are included.
-- [ ] I have checked ownership and third-party notices. Contributor agreements are drafts. No signatures, names or contact details belong in this PR.
+- [ ] I have personally read and understood the entire change, checked the result and removed private data. 我已读懂全部改动、核实结果并移除私人信息。
+- [ ] I can contribute this work under the applicable licenses and have identified third-party material. 我有权按对应许可提交，已说明第三方内容。
+
+See [Contributing](https://github.com/avalon-relaydesk/relaydesk/blob/main/CONTRIBUTING.md) for eligible files and licenses. Do not post signatures, personal contact details, credentials or employer records. 无需在 PR 内签署 CLA 或填写真实姓名。

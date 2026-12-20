@@ -1,2 +1,8 @@
-# Enable verified contact links only after confirming the final repository and its features.
 blank_issues_enabled: false
+contact_links:
+  - name: Private vulnerability report / 私密漏洞报告
+    url: https://github.com/avalon-relaydesk/relaydesk/security/advisories/new
+    about: Keep sensitive details out of public issues. 请勿公开漏洞细节或密钥。
+  - name: Sponsorship inquiries / 赞助与算力合作
+    url: https://github.com/avalon-relaydesk/relaydesk/blob/main/docs/SPONSORS.md
+    about: Contact the maintainer by email. 通过组织主页的邮箱洽谈，暂不收款。

@@ -18,7 +18,7 @@
 
 有仓库访问权限时，可以从[帮助与反馈](community.md)整理建议，检查后由你决定是否发到 Issues。请用合成数据，删掉对话原文、密钥、设备名和本机路径。安全问题走[私密报告渠道](../SECURITY.md)。
 
-我们希望长期一起工作。你可以在提案中写下愿意持续维护的方向。当前接受问题和提案，外部代码合并与贡献协议签署尚未开放。[贡献指南](../CONTRIBUTING.md)记录最新安排。参与讨论不自动授予组织席位或仓库权限。
+我们希望长期一起工作。你可以在提案中写下愿意持续维护的方向。文档、回归测试、独立插件及插件 SDK 已开放人工合入，核心功能请先提需求。读一读[贡献指南](../CONTRIBUTING.md#中文流程)，也可以[支持兼容性测试](SPONSORS.md)。参与讨论不自动授予组织席位或仓库权限。
 
 ---
 
@@ -32,6 +32,6 @@ We call that place Avalon. We want people to be free to change assistants and st
 
 **If that’s a future you want to build, bring us a moment when you wanted to interrupt.** Describe a missed constraint with fictional data. Try the [local demo](agent-quickstart.md) and tell us if the receipt felt like a promise of completion. Or build a [local plugin](PLUGIN_START.md) and explain which event you need and which data it should never see.
 
-With repository access, use [Help & feedback](community.md) to draft an issue. Review it before sharing. Leave out real chats, credentials, device names and local paths. Report [security issues privately](../SECURITY.md). Tell us what you’d like to maintain over time. We welcome reports and proposals. External patches and contributor signing are on hold. Participation does not grant organization or repository access. See [Contributing](../CONTRIBUTING.md).
+Use [Help & feedback](community.md) to draft an issue. Review it before sharing. Leave out real chats, credentials, device names and local paths. Report [security issues privately](../SECURITY.md). Tell us what you’d like to maintain over time. We welcome documentation, tests, independent plugins and plugin SDK patches. Propose core changes first. Participation does not grant organization or repository access. See [Contributing](../CONTRIBUTING.md).
 
 [返回中文首页](../README.zh-CN.md) · [Read the English overview](../README.md)
