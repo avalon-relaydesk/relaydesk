@@ -242,7 +242,7 @@ class WindowsTauriBundleAndHygieneTests(unittest.TestCase):
         self.assertIn('OsStr::new("resources")', relay_rs)
         self.assertIn("LOCALAPPDATA", relay_rs)
         self.assertIn("relay_island_url_with_dock", relay_rs)
-        self.assertIn('assert_eq!(info.version, "3.5.1");', relay_rs)
+        self.assertIn('assert_eq!(info.version, "3.5.2");', relay_rs)
         self.assertIsNone(EMOJI_RE.search(relay_rs))
 
     def test_ci_workflows_and_run_icons_windows_fixes(self):
@@ -301,7 +301,7 @@ class WindowsTauriBundleAndHygieneTests(unittest.TestCase):
         from saber_agent import runtime_protocol as saber_runtime_protocol
 
         expected = saber_runtime_protocol.SABER_VERSION
-        self.assertEqual(expected, "3.5.1")
+        self.assertEqual(expected, "3.5.2")
         major_minor = ".".join(expected.split(".")[:2])
         self.assertEqual(avalon_native.APP_VERSION, expected)
         self.assertEqual(tauri_conf["version"], expected)

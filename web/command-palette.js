@@ -118,6 +118,9 @@
     if (full && window.AvalonExtensions?.allowed()) {
       add('扩展', '已安装插件', '调整工作台页面、侧栏组件和供应商模板', '插件', () => window.AvalonExtensions.open('installed'));
     }
+    if (full && profile.is_owner && window.avalonPartnerships) {
+      add('社区', '合作与赞助', '品牌展示、广告赞助与技术合作 · Partnerships', '邮件', () => window.avalonPartnerships.open());
+    }
     const q = String(query || '').trim().toLowerCase();
     return items.filter(item => [item.title, item.subtitle, item.tag, item.group].join(' ').toLowerCase().includes(q));
   }
@@ -223,6 +226,9 @@
 
     // > Executable quick actions
     add('快捷动作', '工作台设置', '查找当前可用的设置入口', '设置', openSettings, 'action');
+    if (!rtOnly && curMe?.is_owner && window.avalonPartnerships) {
+      add('社区', '合作与赞助', '品牌展示、广告赞助与技术合作 · Partnerships', '邮件', () => window.avalonPartnerships.open(), 'action');
+    }
     if (curMe?.is_owner) {
       add('快捷动作', '3 秒网络诊断 · 体检 Tailscale / 防火墙 / 节点延迟', '调用 /api/nodes/diagnostics 输出一句话中文归因与链路健康评分', '诊断', async () => {
         const ops = await b.ensureMeshOpsLoaded?.();

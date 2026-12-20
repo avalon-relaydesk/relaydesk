@@ -6,7 +6,7 @@
 
 [English](README.md) · **简体中文** · [体验一次交接](#在本机亲手试一次) · [接入 Agent](docs/avalon-mcp-handoff.md) · [帮助与反馈](docs/community.md)
 
-Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连接 Claude Code、Codex、Gemini CLI 和 OpenCode，查看 Agent 之间的任务交接，直接进入接手方的执行窗口，在它动手时补充上下文、纠正方向。
+Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连接 Codex、Claude Code、Google Antigravity（反重力 / agy）、OpenCode 和 Gemini CLI，查看 Agent 之间的任务交接，直接进入接手方的执行窗口，在它动手时补充上下文、纠正方向。
 
 内置的**自托管大模型网关**支持 OpenAI 兼容 API 中转（反代 / 反向代理）。使用自己的上游凭据，在同一个入口配置模型切换、故障转移和用量统计。[兼容表](docs/model-gateway.md)列出了 OpenAI、Anthropic 和 Gemini 的协议支持范围。
 
@@ -60,7 +60,7 @@ Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连�
 
 ## 桌面与数据范围
 
-可以从网页控制台或 3.5.1 桌面端进入任务。交接记录会显示发起方、执行方和验收条件。进入对应执行 Agent 的任务窗口即可补充背景或纠偏。模型网关支持路由组、单次运行预算和工具参数脱敏。详见[网关配置](docs/model-gateway.md)、[社区设置](docs/community.md)和[许可说明](docs/LICENSE_OVERVIEW.md)。
+可以从网页控制台或 3.5.2 桌面端进入任务。交接记录会显示发起方、执行方和验收条件。进入对应执行 Agent 的任务窗口即可补充背景或纠偏。模型网关支持路由组、单次运行预算和工具参数脱敏。详见[网关配置](docs/model-gateway.md)、[社区设置](docs/community.md)和[许可说明](docs/LICENSE_OVERVIEW.md)。
 
 模型凭据由使用者自行配置（BYOK）。发送至远程模型的请求受对应服务商的服务条款（ToS）约束。本机额度读取器默认读取受支持的 CLI 用量文件，设置 `local_scan_enabled` 为 `false` 可关闭。设置 `AVALON_BRAND_ASSETS=minimal` 可使用精简界面。OpenAI、Anthropic、Google、Cursor 和 GitHub 均为第三方名称，仅用于说明兼容性或展示示例。
 
@@ -81,6 +81,16 @@ python -m desk.handoff_demo
 示例成员和项目均为虚构。首次试用请使用演示生成的临时目录。要配置自己的执行方，请按[本机服务说明](docs/service.md)新建独立环境，避免混用旧版的身份、令牌和日志。
 
 ## 接入自己的 Agent
+
+| 你在使用 | 可以先做的事 |
+| --- | --- |
+| Google Antigravity（反重力 / `agy`）与 Codex | [分别生成 MCP 配置](docs/avalon-mcp-handoff.md)，让两位执行方只看到同一演示项目。提交交接后，核对接手方、边界和回执。 |
+| OpenCode | 在「Agent 接入」预览 `opencode.json` 的远程 MCP 配置。需要换模型时，再单独配置 OpenAI 兼容网关。 |
+| Claude Code、Gemini CLI、Goose、Hermes Agent、OpenClaw | 查看[适配表](docs/agent-ecosystem.md)，按各自的配置格式接入。Aider 使用 CLI 桥接。 |
+
+工作台里可以即时发送补充与纠偏。看到「执行方已收悉」才表示对应执行方已确认，实际改动还要看结果和测试。
+
+[3.5.2 更新说明](docs/RELEASE_3_5_2.md) · [品牌展示、技术合作与个人支持](docs/SPONSORS.md) · 机主可在「设置 → 合作与赞助」复制邮件模板。
 
 - [配置 MCP 交接](docs/avalon-mcp-handoff.md)。执行窗口在 Avalon 里，按交接单与接手方定位。在线订阅方可接收变更通知，其他客户端在执行检查点重新读取。支持当前回合提醒的 Codex 可选配本机适配器。已发出的工具操作不会因收到指引自动撤销。
 - [组织项目讨论](docs/architecture.md)。用圆桌比较方案、确认分歧，再把结论交给明确的执行方。通过[客户端接入](docs/agent-ecosystem.md)和[跨机交接](docs/cloud-handoff.md)了解不同助手与设备的边界。

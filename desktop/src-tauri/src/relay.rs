@@ -17,7 +17,7 @@ pub const DEFAULT_MODEL_GATEWAY_PORT: u16 = 8771;
 pub const DEFAULT_MCP_PORT: u16 = 8775;
 pub const DEFAULT_PEER_PORT: u16 = 8768;
 pub const DEFAULT_SABER_PORT: u16 = 8779;
-pub const APP_VERSION: &str = "3.5.1";
+pub const APP_VERSION: &str = "3.5.2";
 pub const PROBE_TIMEOUT_MS: u64 = 1500;
 pub const DESKTOP_PREFS_FILENAME: &str = "desktop-prefs.json";
 pub const DESKTOP_PREFS_SCHEMA_VERSION: u32 = 2;
@@ -2186,7 +2186,7 @@ mod tests {
         assert!(!should_auto_hide_island_on_restore(true, false, true));
 
         let info = build_desktop_info(8765, false);
-        assert_eq!(info.version, "3.5.1");
+        assert_eq!(info.version, "3.5.2");
         assert!(!info.frameless);
         assert!(info.island_supported);
         assert!(info.pet_supported);

@@ -140,6 +140,8 @@ STATIC["/saber-showcase.css"] = "saber-showcase.css"
 STATIC["/saber-showcase.js"] = "saber-showcase.js"
 STATIC["/dynamic-island.js"] = "dynamic-island.js"
 STATIC["/allowances.js"] = "allowances.js"
+STATIC["/partnerships.js"] = "partnerships.js"
+STATIC["/partnerships.css"] = "partnerships.css"
 STATIC["/agents.js"] = "agents.js"
 STATIC["/v35-ui.css"] = "v35-ui.css"
 STATIC["/v35-mascot.css"] = "v35-mascot.css"
@@ -1694,6 +1696,15 @@ class Handler(BaseHTTPRequestHandler):
             if method != "GET":
                 raise Fault(405, "仅支持 GET 订阅实时事件流")
             return self.stream_events(actor, url.query)
+        if path == "/api/partnerships":
+            self._require_node_privilege(actor, owner_only=True, label="合作与赞助")
+            if method != "GET":
+                raise Fault(405, "仅支持 GET 查看公开合作信息")
+            from . import partnerships
+            from . import model_presets
+
+            prefs = model_presets.load_gateway_prefs(self.server.state)
+            return self.reply(200, partnerships.snapshot(hide=prefs["hide_sponsors"]))
         if path == "/api/allowances" or path.startswith("/api/allowances/"):
             return self.reply(200, allowances.handle(self.server, actor, method, path, data, url.query))
         if path == "/api/telemetry/live" or path == "/api/telemetry/budgets":

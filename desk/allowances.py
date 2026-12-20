@@ -1160,7 +1160,9 @@ class AllowancesEngine:
                     continue
                 if not isinstance(rl.get("primary"), dict) and not isinstance(rl.get("secondary"), dict):
                     continue
-                ev_ts = _norm_epoch(obj.get("timestamp")) or (mtime_ns / 1e9)
+                # An append or a manual rescan must not make an old reading look new.
+                reported_at = _norm_epoch(obj.get("timestamp"))
+                ev_ts = reported_at or (mtime_ns / 1e9)
                 # Strip to strictly safe numeric/enum fields only.
                 safe_rl = {}
                 for slot in ("primary", "secondary"):
@@ -1185,6 +1187,8 @@ class AllowancesEngine:
                         "unlimited": bool(raw_credits.get("unlimited")),
                         "balance": _parse_float(raw_credits.get("balance")),
                     }
+                if reported_at and 0 < reported_at < 253402300800:
+                    safe_rl["reported_at"] = int(reported_at)
                 result = (ev_ts, safe_rl)
                 break
         except OSError:
@@ -1315,6 +1319,7 @@ class AllowancesEngine:
                     "expired": expired,
                 })
             out["rate_limits"] = rl_windows
+            out["rate_limit_reported_at"] = best_rl.get("reported_at")
             out["rate_limit_expired"] = bool(rl_windows and all(w["expired"] for w in rl_windows))
             out["plan_type"] = best_rl.get("plan_type")
             out["credits"] = best_rl.get("credits")
@@ -2480,6 +2485,9 @@ class AllowancesEngine:
                 sub_payload["conversations_total"] = conversations_total
                 sub_payload["conversations_7d"] = conversations_7d
                 sub_payload["conversations_running"] = conversations_running
+            if (sub_id == "codex" and telemetry_source == "local_rate_limit"
+                    and any(w["label"] not in plan_windows for w in active_local_rl)):
+                sub_payload["rate_limit_reported_at"] = local_rec.get("rate_limit_reported_at")
             subscriptions.append(sub_payload)
 
         return {
@@ -2557,6 +2565,9 @@ def handle(server, actor, method, path, data, query=""):
         if method != "POST":
             raise Fault(405, "仅支持 POST 刷新订阅额度")
         snap = engine.snapshot()
+        collector = getattr(server, "live_telemetry", None)
+        if collector is not None:
+            collector.invalidate_allowances()
         _emit_allowance_event(server, "allowance.updated", {
             "source": "refresh",
             "summary": snap["summary"],

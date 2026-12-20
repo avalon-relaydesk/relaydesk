@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="/extensions.css">
     <link rel="stylesheet" href="/extension-workspace.css">
     <link rel="stylesheet" href="/connection-ports.css">
+    <link rel="stylesheet" href="/partnerships.css">
     <link rel="stylesheet" href="/link-status.css">
     <link rel="stylesheet" href="/nav-preferences.css">
     <link rel="stylesheet" href="/workspace-data.css">
@@ -61,6 +62,7 @@
     <script defer src="/extensions.js"></script>
     <script defer src="/extension-workspace.js"></script>
     <script defer src="/connection-ports.js"></script>
+    <script defer src="/partnerships.js"></script>
     <script defer src="/link-status.js"></script>
     <script defer src="/nav-preferences.js"></script>
     <script defer src="/gateway-editor.js"></script>
@@ -986,6 +988,7 @@
             </div>
             <p class="gc-feedback" role="status"></p>
             <div id="gw-provider-list"></div>
+            <aside id="partner-slot" aria-label="Avalon · 合作与赞助" hidden></aside>
           </div>
           <div id="gw-panel-groups" class="gw-catalog" role="tabpanel" aria-labelledby="gw-tab-groups" hidden>
             <div id="gw-groups"></div>
@@ -1915,7 +1918,7 @@
       <footer class="cmd-palette-foot">
         <span data-i18n="palette.foot_select">↑↓ 选择</span>
         <span data-i18n="palette.foot_run">Enter 执行</span>
-        <span data-i18n="palette.foot_prefix">&gt; 动作 · @ 节点成员</span>
+        <span id="cmd-palette-hint" data-i18n="palette.foot_prefix">&gt; 动作 · @ 节点成员</span>
         <span data-i18n="palette.foot_shortcut">Ctrl+K 随时唤出</span>
       </footer>
     </dialog>
@@ -2052,6 +2055,7 @@
         </div>
         <h3 data-i18n="community.invite">愿意给 Avalon 一颗 Star 吗？</h3>
         <p data-i18n="community.reason">如果跨 Agent 交接帮你省下了重复解释的时间，欢迎在 GitHub 收藏项目。跳过也能使用全部功能。</p>
+        <button type="button" class="quiet" id="community-partners" hidden>合作与赞助 · Partnerships</button>
       </section>
       <form id="community-form" autocomplete="off" hidden>
         <label><span data-i18n="community.kind">反馈类型</span>

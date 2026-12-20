@@ -486,6 +486,14 @@
 
       card.append(head, winBox);
 
+      if (sub.id === 'codex' && Object.hasOwn(sub, 'rate_limit_reported_at')) {
+        const ts = sub.rate_limit_reported_at;
+        const reported = Number.isSafeInteger(ts) && ts > 0
+          ? new Date(ts * 1000).toLocaleString() : '时间未知';
+        card.append(make('p', 'Codex 最近上报 · ' + reported +
+          '。刷新只重读本机记录。重置后，等 Codex 写入新用量再查看。', 'allow-report-note'));
+      }
+
       if (Array.isArray(sub.alerts) && sub.alerts.length) {
         const alertList = make('ul', '', 'allow-alert-list');
         for (const msg of sub.alerts) alertList.append(make('li', msg));
@@ -1001,7 +1009,7 @@
           renderSummary(allowRes);
           renderSubscriptions(allowRes);
           renderContextAnatomy(ctxRes);
-          statusLine('allow-state', '探针已刷新。');
+          statusLine('allow-state', '已重读本机记录。额度以最近上报为准。');
           if (typeof syncSaberStatus === 'function') syncSaberStatus();
           if (typeof updateDynamicIsland === 'function') updateDynamicIsland();
           window.avalonV35Runtime?.refreshAmbientTelemetry?.();

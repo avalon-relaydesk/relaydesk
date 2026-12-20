@@ -2004,7 +2004,7 @@ class EdgeHub:
 
 
 class EdgeRelayHandler(BaseHTTPRequestHandler):
-    server_version = "AvalonEdgeRelay/3.5.1"
+    server_version = "AvalonEdgeRelay/3.5.2"
     timeout = 30
 
     def log_message(self, fmt, *args):

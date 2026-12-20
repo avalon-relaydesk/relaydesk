@@ -1855,7 +1855,14 @@
           info.append(headRow);
           if (badgesNode) info.append(badgesNode);
           if (detailNode) info.append(detailNode);
-          info.append(el('small', subLine, 'di-quota-sub'));
+          const sourceNote = el('small', subLine, 'di-quota-sub');
+          if (sub.id === 'codex' && Object.hasOwn(sub, 'rate_limit_reported_at')) {
+            const ts = sub.rate_limit_reported_at;
+            const stamp = Number.isSafeInteger(ts) && ts > 0 ? new Date(ts * 1000).toLocaleString() : '时间未知';
+            sourceNote.title = '本机记录 · Codex 最近上报 ' + stamp + '。重置后需等待新记录。';
+            sourceNote.textContent += ' · 本机快照';
+          }
+          info.append(sourceNote);
 
           card.append(ringNode, info);
           grid.append(card);

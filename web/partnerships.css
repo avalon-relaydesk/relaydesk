@@ -1,0 +1,51 @@
+/* A single quiet placement. Keep it apart from route controls and provider order. */
+#partner-slot[hidden] { display: none; }
+#partner-slot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px 16px; margin: 14px 0 2px; padding: 14px 2px 0; border-top: 1px solid var(--line);
+  color: var(--fg-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere;
+}
+#partner-slot strong { color: var(--fg); }
+.partners-body, .partners-actions, .partners-field {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0;
+}
+.partners-body { flex: 1 1 17rem; }
+.partners-body span:not(.partners-mark) { min-width: 0; }
+.partners-mark {
+  padding: 1px 7px; font-size: 12px; font-weight: 650; color: var(--fg);
+  border: 1px solid var(--muted); border-radius: 4px; white-space: nowrap;
+}
+.partners-link { font-size: 13px; color: var(--accent); text-underline-offset: 3px; }
+.partners-link:hover, .partners-link:focus-visible { text-decoration: underline; }
+dialog.partners-dialog {
+  box-sizing: border-box; width: min(520px, calc(100vw - 24px)); max-width: none;
+  max-height: calc(100dvh - 32px); margin: auto; padding: 22px 24px 18px;
+  border-radius: 15px; border: 1px solid var(--line); color: var(--fg);
+  background: var(--pane); box-shadow: 0 18px 65px rgba(0, 0, 0, .3);
+  font-size: 14px; line-height: 1.65; overflow-y: auto; overscroll-behavior: contain;
+}
+dialog.partners-dialog::backdrop { background: rgba(6, 9, 18, .51); }
+dialog.partners-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+dialog.partners-dialog h2 { margin: 0; font-size: 20px; font-weight: 620; letter-spacing: .01em; }
+dialog.partners-dialog p { margin: 10px 0 16px; color: var(--fg-2); font-size: 13px; }
+dialog.partners-dialog .partners-field { justify-content: space-between; }
+dialog.partners-dialog select { width: auto; max-width: 100%; font-size: 13px; }
+#partners-template {
+  display: block; box-sizing: border-box; resize: vertical; width: 100%; height: 158px;
+  min-height: 112px; padding: 12px 14px; margin: 10px 0 14px; color: var(--fg);
+  font: inherit; font-size: 13px; line-height: 1.65; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap;
+}
+dialog.partners-dialog footer { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 14px; }
+dialog.partners-dialog footer label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+#partners-hide { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent); }
+dialog.partners-dialog footer p { margin: 6px 0 0; font-size: 12px; }
+dialog.partners-dialog .partners-status:empty { display: none; }
+dialog.partners-dialog .partners-status { color: var(--fg); margin: 8px 0 0; }
+#community-partners { margin-top: 8px; }
+.allow-card .allow-report-note { color: var(--fg-2); margin: 8px 0 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 530px) {
+  dialog.partners-dialog { padding: 16px; }
+  dialog.partners-dialog .partners-actions { gap: 10px 12px; }
+  #partners-template { height: 182px; }
+}

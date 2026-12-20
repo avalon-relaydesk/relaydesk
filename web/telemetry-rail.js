@@ -1347,7 +1347,10 @@
       'p',
       'tr-note',
       agent.quota_mode === 'verified'
-        ? '已读取订阅额度比例'
+        ? (agent.id === 'codex' && Object.hasOwn(agent, 'rate_limit_reported_at')
+          ? 'Codex 最近上报 · ' + (Number.isSafeInteger(agent.rate_limit_reported_at) && agent.rate_limit_reported_at > 0
+            ? new Date(agent.rate_limit_reported_at * 1000).toLocaleString() : '时间未知') + '。重置后需等新记录。'
+          : '已读取订阅额度比例')
         : (agent.quota_mode === 'user_budget'
           ? `按你设定的 5h 上限 ${formatTokensShort(agent.budget_5h_tokens)} 计算余量`
           : '仅显示用量。设定 5 小时预算后，虚线环显示自设预算余量。'),

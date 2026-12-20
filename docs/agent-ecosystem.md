@@ -11,12 +11,21 @@ Avalon / RelayDesk connects heterogeneous local coding agents, personal AI assis
 
 Avalon provides a unified read-only detection, snippet generator, and atomic backup-first config sync layer across local coding CLIs, personal agents, and bridges.
 
-### Supported Agents & Verified Adapter Matrix
+### Connect Google Antigravity and OpenCode
+
+**反重力与 OpenCode 怎么接入**　先用独立的演示项目。机主打开「Agent 接入」，选择客户端，预览将要变更的文件。为各执行方分别授权，核对角色和项目范围。完成一条最小交接并看到执行方确认后，再考虑配置模型路由。
+
+- **Google Antigravity (反重力, `agy`)** · Follow the [Codex and Antigravity handoff](avalon-mcp-handoff.md). The adapter recognizes `agy` and `antigravity`. Check which MCP config file the client actually reads. The optional Gemini gateway configuration uses environment variables.
+- **OpenCode** · Preview the remote `mcp` entry for `opencode.json`, confirm the relay endpoint and the intended identity, then reload the client. Check the MCP tool list and read a handoff for the assigned project. Use a separate credential if you also opt into the model gateway.
+
+These are adapter capabilities. Client releases, OS permissions and connection methods vary. A detected binary or a generated snippet alone does not prove a live handoff.
+
+### Supported agents and adapter formats
 
 | Agent ID | Name | Category | Default Config Path (Masked) | MCP Transport | Model Gateway | Sync Format |
 | --- | --- | --- | --- | --- | --- | --- |
 | `codex` | Codex CLI | `coding` | `~/.codex/config.toml` | Streamable HTTP (`[mcp_servers.*]`) | OpenAI Responses (`/v1`) | TOML (`tomllib`-validated) |
-| `antigravity` | Antigravity (`agy`) | `coding` | `~/.gemini/config/mcp_config.json` | Streamable HTTP (`mcpServers.*.serverUrl`) | Gemini `/v1beta` (env) | JSON |
+| `antigravity` | Google Antigravity / 反重力 (`agy`) | `coding` | `~/.gemini/config/mcp_config.json` | Streamable HTTP (`mcpServers.*.serverUrl`) | Gemini `/v1beta` (env) | JSON |
 | `claude` | Claude Code | `coding` | `~/.claude/settings.json` | Streamable HTTP (`mcpServers.*`) | Anthropic Messages | JSON |
 | `hermes` | Hermes Agent | `personal` | `~/.hermes/config.yaml` | Streamable HTTP (`mcp_servers`) | OpenAI Chat (`/v1`) | YAML managed block |
 | `opencode` | OpenCode | `coding` | `~/.config/opencode/opencode.json` | Remote MCP (`mcp.*`) | OpenAI Chat (`/v1`) | JSON |

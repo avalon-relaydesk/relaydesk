@@ -247,6 +247,7 @@ class LiveTelemetryCollector:
         self._file_cache: dict[tuple[str, str], tuple[int, int, dict[str, Any]]] = {}
         self._history: dict[str, list[tuple[float, float]]] = {}
         self._allowances_cache: tuple[float, dict[str, dict[str, Any]]] = (0.0, {})
+        self._allowances_generation = 0
 
     def _home(self) -> Path:
         return self._home_override if self._home_override is not None else Path.home()
@@ -607,8 +608,15 @@ class LiveTelemetryCollector:
                     }
         return results
 
+    def invalidate_allowances(self) -> None:
+        """Drop the floating panel cache, even if a previous read is in flight."""
+        with self._lock:
+            self._allowances_cache = (0.0, {})
+            self._allowances_generation += 1
+
     def _read_allowances_map(self, now_epoch: float) -> dict[str, dict[str, Any]]:
         with self._lock:
+            generation = self._allowances_generation
             cached_ts, cached_map = self._allowances_cache
             if cached_map and (now_epoch - cached_ts) < 12.0:
                 return dict(cached_map)
@@ -637,7 +645,8 @@ class LiveTelemetryCollector:
                 out = {}
 
         with self._lock:
-            self._allowances_cache = (now_epoch, dict(out))
+            if generation == self._allowances_generation:
+                self._allowances_cache = (now_epoch, dict(out))
         return out
 
     def _record_sparkline(self, aid: str, now_epoch: float, tps: float) -> list[float]:
@@ -763,6 +772,8 @@ class LiveTelemetryCollector:
                 "remaining_pct": remaining_pct,
                 "used_pct": used_pct,
                 "quota_mode": quota_mode,
+                **({"rate_limit_reported_at": sub["rate_limit_reported_at"]}
+                   if aid == "codex" and quota_mode == "verified" and "rate_limit_reported_at" in sub else {}),
                 "budget_5h_tokens": user_budget,
                 "used_5h_tokens": used_5h,
                 "used_7d_tokens": used_7d,

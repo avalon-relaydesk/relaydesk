@@ -1226,7 +1226,7 @@ class TestA2AProtocolStateAndSignedAgentCard(unittest.TestCase):
                     self.assertEqual(st, 200, card)
                     self.assertEqual(card["engine_mode"], "native-lite")
                     self.assertEqual(card["avalon"]["engine_mode"], "native-lite")
-                    self.assertEqual(card["version"], "3.5.1")
+                    self.assertEqual(card["version"], "3.5.2")
                     self.assertIn("mesh-diag", card["skill_tags"])
                     self.assertIn("tailscale", card["skill_tags"])
                     self.assertIn("create_and_dispatch_plan", card["supported_tools"])

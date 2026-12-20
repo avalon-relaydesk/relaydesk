@@ -6,13 +6,13 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Try a handoff](#try-it-locally) · [Connect an agent](docs/avalon-mcp-handoff.md) · [Help and feedback](docs/community.md)
 
-Avalon RelayDesk is a local-first workspace for multi-agent orchestration. Connect Claude Code, Codex, Gemini CLI and OpenCode through MCP. See what one agent handed to the next, open the receiving agent's task and correct it while work is still in progress.
+Avalon RelayDesk is a local-first workspace for multi-agent orchestration. Connect Codex, Claude Code, Google Antigravity (agy), OpenCode and Gemini CLI through MCP. See what one agent handed to the next, open the receiving agent's task and correct it while work is still in progress.
 
 The self-hosted **LLM gateway** provides an OpenAI-compatible API and a reverse proxy for configured model providers. Bring your own keys, route requests, switch models, track usage and inspect failover. The [compatibility table](docs/model-gateway.md) covers OpenAI, Anthropic and Gemini.
 
 [Quickstart for agents](docs/agent-quickstart.md) · [Model API reverse proxy](docs/model-gateway.md) · [Build Avalon with us](docs/vision.md)
 
-[中文介绍 · 一起建设人机协作的理想乡](README.zh-CN.md)。在多智能体协作中查看 Agent 交接，进入执行窗口实时补充与纠偏。自托管大模型网关支持 OpenAI 兼容 API 中转（反代）、路由切换与用量统计。
+[中文介绍 · 一起建设人机协作的理想乡](README.zh-CN.md)。用反重力（Antigravity）、OpenCode 等客户端协作，查看 Agent 交接，进入执行窗口实时补充与纠偏。自托管大模型网关支持 OpenAI 兼容 API 中转（反代）、路由切换与用量统计。
 
 [Open an issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) · [Make a first contribution](CONTRIBUTING.md) · [Discuss sponsorship](docs/SPONSORS.md)
 
@@ -53,7 +53,7 @@ The owner and designated recipient can read guidance. The shared thread records 
 
 ## Run it on your terms
 
-Use the web console or the 3.5.1 desktop shell. Inspect the source, destination and acceptance criteria of a handoff, follow receipts, and open the active agent's task window to send a correction. Local gateway controls include routing groups, per-run budgets, opt-in external integrations and masking for tool arguments. See [model gateway configuration](docs/model-gateway.md), [community setup](docs/community.md) and the [license map](docs/LICENSE_OVERVIEW.md).
+Use the web console or the 3.5.2 desktop shell. Inspect the source, destination and acceptance criteria of a handoff, follow receipts, and open the active agent's task window to send a correction. Local gateway controls include routing groups, per-run budgets, opt-in external integrations and masking for tool arguments. See [model gateway configuration](docs/model-gateway.md), [community setup](docs/community.md) and the [license map](docs/LICENSE_OVERVIEW.md).
 
 **Data boundaries.** Bring your own provider credentials (BYOK). Check each provider's ToS before use. Remote models receive the requests you route to them. The local quota reader scans supported CLI usage files by default. Set `local_scan_enabled` to `false` to turn off this reader. Use `AVALON_BRAND_ASSETS=minimal` for the minimal visual mode. OpenAI, Anthropic, Google, Cursor and GitHub are third-party names. Their inclusion indicates compatibility or examples only.
 
@@ -85,6 +85,16 @@ The walkthrough uses temporary identities and a simulated recipient that acknowl
 Sample identities and projects are fictional. Use a fresh local state directory when [configuring workers](docs/service.md). Keep existing tokens and journals separate.
 
 ## Connect your own agents
+
+| Your setup | First step |
+| --- | --- |
+| Google Antigravity (`agy`) and Codex | [Create two scoped MCP identities](docs/avalon-mcp-handoff.md) for a sample project. Check the recipient, constraints and receipt. |
+| OpenCode | Preview the remote MCP entry for `opencode.json` under Agent connections. Model routing via the OpenAI-compatible gateway is optional. |
+| Claude Code, Gemini CLI, Goose, Hermes Agent and OpenClaw | Follow the [adapter matrix](docs/agent-ecosystem.md) for each client. Aider uses a CLI bridge. |
+
+An acknowledgment confirms receipt. Check the actual diff and tests to verify the correction.
+
+[What's new in 3.5.2](docs/RELEASE_3_5_2.md) · [Brand placements, engineering partnerships and individual support](docs/SPONSORS.md). Owners can copy an email template in Settings → Partnerships.
 
 - [Set up MCP handoffs](docs/avalon-mcp-handoff.md). The task window is inside Avalon. Subscribed clients can receive live notifications. Other clients should re-read the handoff at checkpoints. A local adapter is available for a bound, active Codex turn. Guidance cannot automatically undo tool calls that have already run.
 - [Explore the architecture](docs/architecture.md). Use roundtables to weigh competing plans and assign a decision to one recipient. See [agent integrations](docs/agent-ecosystem.md) and [cross-device handoffs](docs/cloud-handoff.md).

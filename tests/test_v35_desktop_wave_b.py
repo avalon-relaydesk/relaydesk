@@ -280,7 +280,7 @@ class DesktopSplashMagpieUnificationTests(unittest.TestCase):
         self.assertIn("@media (prefers-color-scheme: light)", self.css)
         self.assertIn("<title>Avalon</title>", self.html)
         self.assertNotIn('data-color-scheme="dark"', self.html)
-        self.assertIn("Avalon v3.5.1", self.html)
+        self.assertIn("Avalon v3.5.2", self.html)
 
     def test_splash_strict_csp_and_node_syntax(self) -> None:
         # Strict CSP guardrails across desktop/dist
