@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Avalon
+GenericName=Multi-Agent Collaboration Console
+Comment=Avalon · Together, Further. Native RelayDesk & Round Table Console
+Exec=@PYTHON_BIN@ "@REPO_ROOT@/desktop/avalon_native.py"
+Path=@REPO_ROOT@
+Icon=@ICON_PATH@
+Terminal=false
+Categories=Development;Network;Utility;
+Keywords=Avalon;RelayDesk;Agent;RoundTable;Gateway;
+StartupNotify=true
+StartupWMClass=avalon-desktop

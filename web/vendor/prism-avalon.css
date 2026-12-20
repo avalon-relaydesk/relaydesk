@@ -1,0 +1,117 @@
+/* Avalon PrismJS Token Theme (MIT)
+ * Pure static CSS using Avalon Magpie CSS custom properties.
+ * Designed for Prism.tokenize() span output under strict CSP.
+ */
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: var(--fg, #ededf1);
+  font-family: var(--mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  direction: ltr;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  tab-size: 2;
+  hyphens: none;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--muted, #9c9ca6);
+  font-style: italic;
+}
+
+.token.punctuation {
+  color: var(--fg-2, #b9b9c1);
+}
+
+.token.namespace {
+  opacity: 0.78;
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol {
+  color: var(--amber, #f2b544);
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin {
+  color: var(--green, #6fd99b);
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string,
+.token.variable {
+  color: var(--ed-gold, #d4b26a);
+}
+
+.token.atrule,
+.token.attr-value,
+.token.function,
+.token.class-name {
+  color: var(--accent, #6E9BFF);
+}
+
+.token.keyword {
+  color: var(--accent-hover, #8FB3FF);
+  font-weight: 500;
+}
+
+.token.regex,
+.token.important {
+  color: var(--ed-gold-ink, #ecd6a2);
+}
+
+.token.important,
+.token.bold {
+  font-weight: 600;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.entity {
+  cursor: help;
+}
+
+.token.inserted {
+  color: var(--green, #6fd99b);
+  background: var(--green-soft, #1e3a2b);
+}
+
+.token.deleted {
+  color: var(--red, #f28b82);
+  background: var(--red-soft, #45272a);
+}
+
+html[data-color-scheme="light"] .token.keyword {
+  color: var(--accent, #2E58B8);
+}
+
+html[data-color-scheme="light"] .token.operator,
+html[data-color-scheme="light"] .token.entity,
+html[data-color-scheme="light"] .token.url,
+html[data-color-scheme="light"] .language-css .token.string,
+html[data-color-scheme="light"] .style .token.string,
+html[data-color-scheme="light"] .token.variable {
+  color: var(--amber, #b45309);
+}
+
+html[data-color-scheme="light"] .token.regex,
+html[data-color-scheme="light"] .token.important {
+  color: var(--red, #dc2626);
+}

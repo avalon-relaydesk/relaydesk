@@ -1,0 +1,5 @@
+{
+  "document": "合成客户端接口约定",
+  "project": "relay-sample",
+  "minimum_server_version": "0.2.0"
+}

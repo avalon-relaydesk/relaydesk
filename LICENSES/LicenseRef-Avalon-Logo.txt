@@ -1,0 +1,15 @@
+Avalon project logo
+All rights reserved.
+
+This notice applies to the artwork in
+assets/brand/avalon/identity/logo/avalon.png.
+
+The project supplies this image as the Avalon application icon. The
+repository's software and font licenses do not cover this artwork.
+This notice grants no permission to copy, modify, or redistribute the
+logo, including as a resized or converted application icon. It grants
+no trademark rights and makes no claim of trademark registration.
+
+Existing permissions and rights under applicable law are unaffected.
+For a build containing only free and open-source assets, omit this
+image and icons derived from it and use the neutral fallback artwork.

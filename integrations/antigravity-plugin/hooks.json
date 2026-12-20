@@ -1,0 +1,25 @@
+{
+  "avalon-desktop-bridge": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python scripts/avalon_hook.py",
+        "timeout": 3
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python scripts/avalon_hook.py",
+        "timeout": 3
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python scripts/avalon_hook.py",
+        "timeout": 3
+      }
+    ]
+  }
+}

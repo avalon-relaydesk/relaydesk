@@ -1,0 +1,47 @@
+name: Feature Request or RFC Proposal / 功能建议与架构提案
+description: Propose a new feature or architectural enhancement (English or 中文 welcome).
+labels:
+  - "triage:new"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        RelayDesk / Avalon follows an **Issue-First** workflow:
+        - Small, well-scoped features require maintainer `status:accepted` + `/claim` before opening a PR.
+        - Architectural or security-sensitive changes require a structured RFC before code changes.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem & Motivation / 背景与痛点
+      description: What real workflow problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 建议方案
+      description: Describe the behavior, API/UI surface, and non-goals.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Estimated Scope / 预估改动规模
+      options:
+        - "Small (docs, i18n, tests, or isolated non-core UI/helper <= 200 lines)"
+        - "Large / Core (gateway, auth, E2EE, desktop shell, or architecture — RFC required)"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission Checks / 提交前确认
+      options:
+        - label: I searched existing Issues and Discussions to avoid duplicates.
+          required: true
+        - label: I understand RelayDesk is solo-maintained (UTC+8, ~4–6h/week review windows, no 24/7 SLA).
+          required: true

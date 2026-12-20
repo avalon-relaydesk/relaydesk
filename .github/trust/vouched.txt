@@ -1,0 +1,10 @@
+# RelayDesk / Avalon Voluntary Positive Vouched Contributors List
+#
+# Policy:
+# - Positive-only, opt-in list of trusted repeat contributors who may claim accepted issues
+#   regardless of GitHub account age.
+# - This repository NEVER maintains a public "denounced" or shame list; abusive accounts are
+#   handled silently via native GitHub Organization/User Block.
+# - Any listed contributor may request immediate removal at any time via PR or maintainer contact.
+#
+# Format: one lowercase GitHub username per line (lines starting with # are comments).

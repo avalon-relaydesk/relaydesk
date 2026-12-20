@@ -1,0 +1,79 @@
+# Inactive routing template. Replace OWNER/TEAM with a verified team and enable only after review.
+# *                                       @OWNER/TEAM
+
+# 1. CI/CD, security gates, probes, scripts, packages, and integrations
+# /.github/                               @OWNER/TEAM
+# /.coderabbit.yaml                       @OWNER/TEAM
+# /probes/                                @OWNER/TEAM
+# /scripts/                               @OWNER/TEAM
+# /integrations/                          @OWNER/TEAM
+# /packages/                              @OWNER/TEAM
+
+# 2. Legal, licensing, CLA, governance, sponsors, roadmap, and brand IP assets
+# /LICENSE                                @OWNER/TEAM
+# /NOTICE                                 @OWNER/TEAM
+# /REUSE.toml                             @OWNER/TEAM
+# /SECURITY.md                            @OWNER/TEAM
+# /SUPPORT.md                             @OWNER/TEAM
+# /CONTRIBUTING.md                        @OWNER/TEAM
+# /TRADEMARKS.md                          @OWNER/TEAM
+# /docs/CLA.md                            @OWNER/TEAM
+# /docs/CCLA.md                           @OWNER/TEAM
+# /docs/GOVERNANCE.md                     @OWNER/TEAM
+# /docs/COMMERCIAL_LICENSE.md             @OWNER/TEAM
+# /docs/LICENSE_ROADMAP.md                @OWNER/TEAM
+# /docs/oss-licenses-manifest.md          @OWNER/TEAM
+# /docs/SPONSORS.md                       @OWNER/TEAM
+# /docs/SPONSORS_CHANGELOG.md             @OWNER/TEAM
+# /docs/OPEN_SOURCE_LAUNCH_RUNBOOK.md     @OWNER/TEAM
+# /docs/assets/avalon-maturity-roadmap.svg @OWNER/TEAM
+# /assets/brand/avalon/                   @OWNER/TEAM
+# /saber/                                 @OWNER/TEAM
+
+# 3. Core backend security, auth, state, MCP, federation, and model gateway stack
+# /desk/server*.py                        @OWNER/TEAM
+# /desk/mobile.py                         @OWNER/TEAM
+# /desk/store.py                          @OWNER/TEAM
+# /desk/admin.py                          @OWNER/TEAM
+# /desk/owner.py                          @OWNER/TEAM
+# /desk/enrollment.py                     @OWNER/TEAM
+# /desk/handoff_mcp.py                    @OWNER/TEAM
+# /desk/tailscale_auto.py                 @OWNER/TEAM
+# /desk/agent_adapters.py                 @OWNER/TEAM
+# /desk/e2ee.py                           @OWNER/TEAM
+# /desk/vault*.py                         @OWNER/TEAM
+# /desk/pair*.py                          @OWNER/TEAM
+# /desk/binding_proof.py                  @OWNER/TEAM
+# /desk/trusted_device.py                 @OWNER/TEAM
+# /desk/allowances.py                     @OWNER/TEAM
+# /desk/mandate.py                        @OWNER/TEAM
+# /desk/windows_*.py                      @OWNER/TEAM
+# /desk/federation_*.py                   @OWNER/TEAM
+# /desk/peer_transport.py                 @OWNER/TEAM
+# /desk/edge_*.py                         @OWNER/TEAM
+# /desk/cloud_github.py                   @OWNER/TEAM
+# /desk/service.py                        @OWNER/TEAM
+# /desk/runtime.py                        @OWNER/TEAM
+# /desk/fs_compat.py                      @OWNER/TEAM
+# /desk/worker.py                         @OWNER/TEAM
+# /desk/public_text.py                    @OWNER/TEAM
+# /desk/secret_patterns.py                @OWNER/TEAM
+# /desk/ops.py                            @OWNER/TEAM
+# /desk/model_*.py                        @OWNER/TEAM
+# /desk/gateway_bridge.py                 @OWNER/TEAM
+# /desk/magpie_binding.py                 @OWNER/TEAM
+# /desk/provider_catalog.json             @OWNER/TEAM
+
+# 4. Saber Agent directory, core Web UI / CSP / IPC bridge, desktop shell, containers & lockfiles
+# /saber_agent/                           @OWNER/TEAM
+# /web/index.html                         @OWNER/TEAM
+# /web/app.js                             @OWNER/TEAM
+# /web/gateway.js                         @OWNER/TEAM
+# /web/markdown.js                        @OWNER/TEAM
+# /web/native-bridge.js                   @OWNER/TEAM
+# /web/vendor/                            @OWNER/TEAM
+# /desktop/                               @OWNER/TEAM
+# /Dockerfile                             @OWNER/TEAM
+# /docker-compose.yml                     @OWNER/TEAM
+# /requirements*.txt                      @OWNER/TEAM
+# /requirements*.lock                     @OWNER/TEAM

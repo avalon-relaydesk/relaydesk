@@ -1,0 +1,45 @@
+# Self-hostable Avalon Rendezvous & E2EE Blind Relay Server
+# Place behind a TLS reverse proxy (Caddy / Nginx) or mount --tls-cert / --tls-key.
+# Example placeholder public endpoint uses RFC 2606 / RFC 5737 conventions.
+services:
+  avalon-rendezvous:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: avalon-rendezvous-relay:3.5
+    container_name: avalon-rendezvous
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    mem_limit: 256m
+    pids_limit: 64
+    ports:
+      # Bind to loopback behind a TLS proxy, or 0.0.0.0:8790 when terminating TLS directly.
+      - "8790:8790"
+    environment:
+      # Replace with your own public HTTPS origin (RFC 2606 placeholder shown below).
+      AVALON_PUBLIC_URL: "https://rendezvous.example.invalid"
+      PYTHONDONTWRITEBYTECODE: "1"
+      # Optional: set AVALON_EDGE_SECRET only if you also use legacy HMAC /edge/poll + /mcp tunneling.
+      # AVALON_EDGE_SECRET: "replace-with-random-secret"
+    volumes:
+      - avalon_rendezvous_data:/data
+      # Optional direct TLS termination (uncomment and add --tls-cert / --tls-key command flags):
+      # - ./certs/fullchain.pem:/certs/fullchain.pem:ro
+      # - ./certs/privkey.pem:/certs/privkey.pem:ro
+    # Optional extra flags (appended to Dockerfile ENTRYPOINT):
+    # command: ["--public-url", "https://rendezvous.example.invalid"]
+    healthcheck:
+      test: ["CMD", "python3", "-I", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  avalon_rendezvous_data:

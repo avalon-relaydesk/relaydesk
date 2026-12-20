@@ -1,0 +1,254 @@
+name: PR Intake & Policy Guard
+
+# STRICTLY ZERO checkout steps — runs exclusively via pinned actions/github-script against REST API.
+# Eliminates pull_request_target Pwn Request risks while enforcing intake freeze, weekly caps,
+# 72h Claim Lock, diff limits, Timeline-verified protected labels, and 14-day repeated-module alerts.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-intake-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-intake-guard:
+    if: vars.AVALON_INTAKE_ACTIVE == 'true' && vars.AVALON_REPOSITORY == github.repository
+    name: PR Intake & Policy Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+
+    steps:
+      - name: Harden Runner (GitHub API only)
+        uses: step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde # v2.9.1
+        with:
+          egress-policy: block
+          disable-sudo: true
+          allowed-endpoints: >
+            api.github.com:443
+
+      - name: Enforce PR Intake, Freeze Valve, Claim Lock, Diff Caps & Timeline Auth
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          PR_INTAKE_FREEZE: ${{ vars.PR_INTAKE_FREEZE || 'false' }}
+          MAINTAINER_USER_ID: ${{ vars.MAINTAINER_USER_ID || '' }}
+          PR_BOT_USER_ID: ${{ vars.PR_BOT_USER_ID || '' }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            if (!pr) return;
+
+            const authorId = String(pr.user?.id || '');
+            const maintainerId = String(process.env.MAINTAINER_USER_ID || '').trim();
+            const prBotId = String(process.env.PR_BOT_USER_ID || '').trim();
+            const isMaintainer = maintainerId && authorId === maintainerId;
+            const isOfficialPrBot = prBotId && authorId === prBotId;
+            const isDependabot = pr.user?.login === 'dependabot[bot]';
+
+            if (isMaintainer || isDependabot) {
+              core.info('Maintainer or Dependabot PR: intake policy guard passed.');
+              return;
+            }
+
+            const failures = [];
+            const warnings = [];
+
+            // 1. Emergency 7-day PR Intake Freeze valve (Trending / Show HN backpressure)
+            if (String(process.env.PR_INTAKE_FREEZE).toLowerCase() === 'true' && !isOfficialPrBot) {
+              failures.push('PR_INTAKE_FREEZE is active: external PR intake is temporarily paused (7-day backpressure valve).');
+            }
+
+            // 2. Prior changed_files guard BEFORE pagination (blocks >10-file non-RFC PRs early)
+            const body = pr.body || '';
+            const prLabels = (pr.labels || []).map(l => l.name);
+            const hasRfcLabel = prLabels.includes('rfc:approved');
+            const changedFilesCount = Number(pr.changed_files || 0);
+            if (!hasRfcLabel && changedFilesCount > 10) {
+              failures.push(`PR touches ${changedFilesCount} files (>10 pre-pagination cap for non-RFC PRs).`);
+            }
+
+            // Paginate PR files safely (full pagination for RFC PRs, capped page for non-RFC)
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+
+            // 3. Classify docs-only vs code PR and check diff caps
+            const isDocsOnly = files.length > 0 && files.every(f =>
+              /^(README(\.[A-Za-z-]+)?\.md|docs\/.*\.md)$/.test(f.filename)
+            );
+            let sourceFiles = 0;
+            let sourceChanges = 0;
+            let testChanges = 0;
+            const touchedDirs = new Set();
+
+            for (const f of files) {
+              const name = f.filename || '';
+              const dir = name.includes('/') ? name.split('/').slice(0, -1).join('/') : '.';
+              touchedDirs.add(dir);
+              if (name.startsWith('tests/')) {
+                testChanges += (f.additions || 0) + (f.deletions || 0);
+              } else {
+                sourceFiles += 1;
+                sourceChanges += (f.additions || 0) + (f.deletions || 0);
+              }
+            }
+
+            if (isDocsOnly) {
+              if (sourceChanges > 30) {
+                failures.push(`Docs-only PR exceeds 30-line cap (${sourceChanges} changed lines).`);
+              }
+              const openPrs = await github.rest.pulls.list({ owner, repo, state: 'open', per_page: 100 });
+              const userOpenDocs = openPrs.data.filter(
+                p => p.number !== pr.number && String(p.user?.id) === authorId
+              );
+              if (userOpenDocs.length >= 1) {
+                failures.push('Each external contributor may have at most 1 open unmerged docs PR at a time.');
+              }
+            } else if (!hasRfcLabel) {
+              if (sourceFiles > 5) {
+                failures.push(`Non-RFC PR modifies ${sourceFiles} non-test files (max 5).`);
+              }
+              if (sourceChanges > 200) {
+                failures.push(`Non-RFC PR modifies ${sourceChanges} non-test lines (max 200).`);
+              }
+              if (testChanges > 300) {
+                failures.push(`Non-RFC PR modifies ${testChanges} test lines (max 300).`);
+              }
+            }
+
+            // 4. Weekly active feature PR throughput cap <= 5
+            if (!isDocsOnly) {
+              const openPrs = await github.rest.pulls.list({ owner, repo, state: 'open', per_page: 100 });
+              const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+              const activeWeeklyFeaturePrs = openPrs.data.filter(p => {
+                if (p.number === pr.number) return false;
+                if (String(p.user?.id) === maintainerId || p.user?.login === 'dependabot[bot]') return false;
+                const created = Date.parse(p.created_at || '');
+                const lbs = (p.labels || []).map(l => l.name);
+                return created >= weekAgo && !lbs.includes('queue:weekly-cap-paused');
+              });
+              if (activeWeeklyFeaturePrs.length >= 5) {
+                failures.push('Weekly active feature PR cap (<= 5) reached; marked queue:weekly-cap-paused.');
+                await github.rest.issues.addLabels({
+                  owner, repo, issue_number: pr.number, labels: ['queue:weekly-cap-paused'],
+                }).catch(() => {});
+              }
+            }
+
+            // 5. Mandatory AI disclosure & human verification checkboxes
+            const hasAiDisclosure = /-\s*\[x\]\s*`AI-(None|Assisted|Generated)`/i.test(body);
+            const hasHumanVerified = /-\s*\[x\]\s*I have personally read and understood/i.test(body);
+            if (!isOfficialPrBot && !hasAiDisclosure) {
+              failures.push('Missing required AI Assistance Disclosure checkbox (`AI-None` / `AI-Assisted` / `AI-Generated`).');
+            }
+            if (!isOfficialPrBot && !hasHumanVerified) {
+              failures.push('Missing required human line-by-line review & verification checkbox.');
+            }
+
+            // 6. Helper: verify protected 🔐 label via Timeline API (`actor.id == MAINTAINER_USER_ID`)
+            async function verifyMaintainerLabel(issueNumber, labelName) {
+              if (!maintainerId) return false;
+              const events = await github.paginate(github.rest.issues.listEventsForTimeline, {
+                owner, repo, issue_number: issueNumber, per_page: 100,
+              });
+              let latestActor = null;
+              for (const ev of events) {
+                if (ev.event === 'labeled' && ev.label?.name === labelName) {
+                  latestActor = String(ev.actor?.id || '');
+                } else if (ev.event === 'unlabeled' && ev.label?.name === labelName) {
+                  latestActor = null;
+                }
+              }
+              return latestActor === maintainerId;
+            }
+
+            // 7. Issue-First + Timeline API protected label verification + 72h Claim Lock
+            if (!isDocsOnly) {
+              const refMatch = body.match(/(?:Closes|Fixes|Resolves)\s+#(\d+)/i);
+              if (!refMatch) {
+                failures.push('Code PRs must link an accepted Issue (`Closes #<number>`).');
+              } else {
+                const issueNum = Number(refMatch[1]);
+                const acceptedByMaintainer = await verifyMaintainerLabel(issueNum, 'status:accepted');
+                const rfcByMaintainer = await verifyMaintainerLabel(issueNum, 'rfc:approved');
+                if (!acceptedByMaintainer && !rfcByMaintainer) {
+                  failures.push(`Linked issue #${issueNum} lacks a Timeline-verified maintainer 'status:accepted' or 'rfc:approved' label.`);
+                }
+                // Check 72h Claim Lock for external contributors
+                if (!isOfficialPrBot) {
+                  const comments = await github.paginate(github.rest.issues.listComments, {
+                    owner, repo, issue_number: issueNum, per_page: 100,
+                  });
+                  const nowMs = Date.now();
+                  let activeClaimUserId = null;
+                  let activeClaimLogin = null;
+                  for (const c of comments) {
+                    if (/^\s*\/claim\b/i.test(c.body || '')) {
+                      const cTime = Date.parse(c.created_at || '');
+                      if (nowMs - cTime <= 72 * 3600 * 1000) {
+                        if (!activeClaimUserId) {
+                          activeClaimUserId = String(c.user?.id || '');
+                          activeClaimLogin = c.user?.login || '';
+                        }
+                      }
+                    }
+                  }
+                  if (activeClaimUserId && activeClaimUserId !== authorId) {
+                    failures.push(`Issue #${issueNum} is currently claimed by @${activeClaimLogin} within active 72h Claim Lock.`);
+                    await github.rest.issues.addLabels({
+                      owner, repo, issue_number: pr.number, labels: ['queue:already-claimed'],
+                    }).catch(() => {});
+                  }
+                }
+              }
+            }
+
+            // 8. 14-day Repeated Module Touch alert (anti-incremental-smurfing)
+            const fourteenDaysAgo = Date.now() - 14 * 24 * 3600 * 1000;
+            const recentPrs = await github.rest.pulls.list({
+              owner, repo, state: 'closed', sort: 'updated', direction: 'desc', per_page: 30,
+            });
+            const dirTouchCounts = new Map();
+            for (const rp of recentPrs.data) {
+              if (!rp.merged_at || Date.parse(rp.merged_at) < fourteenDaysAgo) continue;
+              const isAiMerged = String(rp.user?.id) === prBotId || (rp.head?.ref || '').startsWith('ai-fix/');
+              if (!isAiMerged) continue;
+              const rFiles = await github.rest.pulls.listFiles({ owner, repo, pull_number: rp.number, per_page: 30 });
+              const seenInPr = new Set();
+              for (const rf of rFiles.data) {
+                const d = rf.filename.includes('/') ? rf.filename.split('/').slice(0, -1).join('/') : '.';
+                if (!seenInPr.has(d)) {
+                  seenInPr.add(d);
+                  dirTouchCounts.set(d, (dirTouchCounts.get(d) || 0) + 1);
+                }
+              }
+            }
+            const repeatedDirs = [...touchedDirs].filter(d => (dirTouchCounts.get(d) || 0) >= 2);
+            if (repeatedDirs.length > 0) {
+              warnings.push(`⚠️ REPEATED MODULE TOUCH — CHECK CUMULATIVE SECURITY IMPACT: ${repeatedDirs.join(', ')}`);
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: `> [!WARNING]\n> **⚠️ REPEATED MODULE TOUCH — CHECK CUMULATIVE SECURITY IMPACT**\n>\n> Directory(ies) modified >= 2 times by AI PRs in the last 14 days: \`${repeatedDirs.join('`, `')}\`. Fast-track squash disabled; manual line-by-line review required.`,
+              }).catch(() => {});
+            }
+
+            for (const w of warnings) core.warning(w);
+            if (failures.length > 0) {
+              const msg = failures.map(f => `- ${f}`).join('\n');
+              core.setFailed(`PR Intake & Policy Guard failed:\n${msg}`);
+            } else {
+              core.info('PR Intake & Policy Guard passed.');
+            }

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Avalon</title>
+    <link rel="stylesheet" href="./splash.css">
+    <script src="./splash.js" defer></script>
+  </head>
+  <body>
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="star-layer star-layer-a"></div>
+    </div>
+
+    <main class="sanctuary-shell">
+      <section class="sanctuary-card" aria-labelledby="avalon-title">
+        <header class="brand-head">
+          <div class="emblem" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52">
+              <rect width="64" height="64" fill="#17283c"/>
+              <path d="M17 23h29" stroke="#68d7cb" stroke-width="6" stroke-linecap="round"/>
+              <path d="M18 41h29" stroke="#edf6ff" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="46" cy="23" r="7" fill="#68d7cb"/>
+              <circle cx="18" cy="41" r="7" fill="#edf6ff"/>
+            </svg>
+            <img id="launch-icon" alt="" width="52" height="52" hidden>
+          </div>
+          <div class="brand-copy">
+            <p class="kicker">多 Agent 协作与模型网关</p>
+            <h1 id="avalon-title">Avalon RelayDesk</h1>
+            <p class="tagline">看见 Agent 之间的任务交接，在执行窗口随时补充信息、纠正方向。</p>
+          </div>
+        </header>
+
+        <div class="status-band" aria-live="polite">
+          <div class="status-row">
+            <span id="status-dot" class="status-dot state-checking" aria-hidden="true"></span>
+            <strong id="status-title">正在探测本机 Avalon 中继服务…</strong>
+            <span id="status-badge" class="status-badge">检查中</span>
+          </div>
+          <p id="status-detail" class="status-detail">目标地址：http://127.0.0.1:8765</p>
+          <p id="runtime-meta" class="runtime-meta"></p>
+        </div>
+
+        <div class="actions">
+          <button id="start-relay-btn" class="btn btn-primary" type="button">一键启动本机 Avalon 服务</button>
+          <button id="retry-btn" class="btn btn-secondary" type="button">立即重试连接</button>
+          <button id="open-main-btn" class="btn btn-ghost" type="button" hidden>打开完整工作台</button>
+        </div>
+
+        <form id="port-form" class="port-form" autocomplete="off">
+          <label for="port-input">本机回环端口（仅限 127.0.0.1）</label>
+          <div class="port-controls">
+            <span class="loopback-prefix">http://127.0.0.1:</span>
+            <input id="port-input" name="port" type="number" min="1" max="65535" step="1" value="8765" inputmode="numeric" required>
+            <button id="save-port-btn" class="btn btn-secondary btn-compact" type="submit">应用端口</button>
+          </div>
+        </form>
+
+        <section class="recovery-guide" aria-label="手动启动指引">
+          <p id="guide-title" class="guide-title">离线手动启动命令（macOS / Linux / 通用）</p>
+          <pre class="cmd-block"><code id="guide-code"># macOS（launchd 常驻服务）
+launchctl kickstart -k gui/$(id -u)/org.avalon.relaydesk
+# Linux（systemd 用户服务）
+systemctl --user start relaydesk.service
+# 通用（在 Avalon 目录直接运行）
+python3 -m desk.server --host 127.0.0.1 --port 8765</code></pre>
+        </section>
+
+        <footer class="card-foot">
+          <span id="poll-note">服务上线后将自动进入工作台</span>
+          <span class="version-pill">Avalon v3.5.1</span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

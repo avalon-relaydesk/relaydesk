@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "id": "local.team-check",
+  "name": "开工清单",
+  "version": "1.0.0",
+  "description": "查看可协作的成员数量，按需进入调度台或成员授权。",
+  "page": {
+    "title": "开始今天的协作",
+    "intro": "先确认有哪些成员可以参与，再到调度台查看任务。看不到数量时，可在权限设置里单独开启。",
+    "metrics": ["members"],
+    "links": ["grants", "desk"]
+  },
+  "widget": {"label": "成员速查", "metric": "members"}
+}

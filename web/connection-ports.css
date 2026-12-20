@@ -1,0 +1,24 @@
+#connection-ports { container-type: inline-size; min-width: 0; margin-bottom: 16px; }
+#connection-ports:empty, #connection-ports .cp-message:empty { display: none; }
+#connection-ports :is(.cp-head, .cp-row strong, .cp-row button) { display: flex; align-items: center; gap: 7px; }
+#connection-ports .cp-head { justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+#connection-ports .cp-head h2 { margin: 0; font-size: var(--text-lg); font-weight: 600; color: var(--fg); }
+#connection-ports button { font-size: 12px; min-height: 32px; padding: 5px 10px; white-space: nowrap; }
+#connection-ports .cp-row { display: grid; grid-template-columns: 114px minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+#connection-ports .cp-row strong { font-size: 13px; font-weight: 600; color: var(--fg); }
+#connection-ports .glyph { width: 16px; height: 16px; flex: none; }
+#connection-ports strong .glyph { color: var(--accent); }
+#connection-ports .cp-address { min-width: 0; overflow-wrap: anywhere; }
+#connection-ports code { padding: 0; border: 0; background: transparent; font: 500 13px/1.5 var(--mono, monospace); color: var(--fg); user-select: all; white-space: normal; }
+#connection-ports :is(.cp-address small, .cp-message, .cp-help) { display: block; margin: 0; font-size: 12px; line-height: 1.55; color: var(--fg-2); }
+#connection-ports :is(.cp-message, .cp-help) { margin-top: 8px; }
+#connection-ports .cp-status { justify-self: end; font-size: 12px; padding: 3px 8px; color: var(--fg-2); border-radius: 6px; background: var(--pill); }
+#connection-ports [data-state="verified"] { color: var(--ed-ok-ink); background: var(--green-soft); }
+#connection-ports :is([data-state="mismatch"], [data-state="invalid"]) { color: var(--red); }
+
+@container (max-width: 580px) {
+  #connection-ports .cp-row { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; }
+  #connection-ports .cp-status { grid-row: 1; grid-column: 2; }
+  #connection-ports .cp-row button { justify-self: end; min-height: 36px; }
+  #connection-ports code { font-size: 12px; }
+}

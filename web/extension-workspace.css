@@ -1,0 +1,42 @@
+/* The page can be narrow even on a wide display when side panels are open. */
+#workspace-extension-view { container: workspace / inline-size; }
+#workspace-extension-view .section-head, .work-summary-actions, .work-summary-actions button, .work-summary-link, .work-summary-metrics h2 { display: flex; align-items: center; gap: 7px; }
+#workspace-extension-view .section-head { flex-wrap: wrap; }
+.work-summary-actions { color: var(--muted); gap: 12px; font-size: var(--text-xs); }
+.work-summary-actions button .glyph { width: 14px; height: 14px; }
+.work-summary { color: var(--fg); font-variant-numeric: tabular-nums; }
+.work-summary h2 { margin: 0; color: var(--fg); font-size: var(--text-base); font-weight: 550; }
+.work-summary-metrics, .work-summary-queue ul, .work-summary-message { border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: var(--shadow-card); }
+.work-summary-metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.work-summary-metrics section { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: 6px; padding: 20px clamp(16px, 3cqi, 34px) 14px; }
+.work-summary-metrics section + section { border-inline-start: 1px solid var(--line); }
+.work-summary-metrics h2 .glyph { color: var(--accent); width: 18px; height: 18px; }
+.work-summary-metrics p { margin: 6px 0 0; font-size: var(--text-sm); color: var(--fg-2); }
+.work-summary-metrics p strong { font-size: 30px; line-height: 1.1; font-weight: 550; color: var(--fg); margin-inline-end: 6px; }
+.work-summary-metrics section > span { color: var(--muted); font-size: var(--text-sm); }
+.work-summary-link { gap: 3px; align-self: end; margin-inline-start: -7px; padding: 7px; background: transparent; color: var(--accent); font-weight: 500; }
+.work-summary-link .glyph { width: 14px; height: 14px; }
+.work-summary-link:hover { background: var(--accent-soft); color: var(--accent-hover); }
+.work-summary-queue { margin-top: 26px; }
+.work-summary-queue ul { padding: 0 16px; list-style: none; margin: 12px 0; }
+.work-summary-queue li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: clamp(12px, 4cqi, 40px); padding: 10px 0; font-size: var(--text-sm); }
+.work-summary-queue li + li { border-top: 1px solid var(--line); }
+.work-summary-queue li strong { color: var(--fg-2); font-weight: 550; }
+.work-summary-message { display: flex; align-items: center; gap: 14px; margin-block: 12px; padding: 22px; }
+.work-summary-message .glyph { width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.work-summary-message strong { color: var(--fg); font-weight: 550; font-size: var(--text-base); }
+.work-summary-message p { margin: 4px 0 0; color: var(--muted); font-size: var(--text-sm); }
+@container workspace (max-width: 580px) {
+  .work-summary-metrics { grid-auto-flow: row; }
+  .work-summary-metrics section { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 4px 8px; padding: 14px 16px; }
+  .work-summary-metrics section + section { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .work-summary-metrics p { justify-self: end; margin: 0; }
+  .work-summary-metrics p strong { font-size: var(--text-kpi); }
+  .work-summary-metrics .work-summary-link { justify-self: end; margin-inline-end: -7px; }
+  .work-summary-message { gap: 10px; padding: 16px; }
+  .work-summary-queue { margin-top: 20px; }
+}
+@media (max-width: 600px) {
+  #workspace-extension-view { padding-bottom: max(84px, env(safe-area-inset-bottom)); }
+  #workspace-extension-view .section-head button:not(.primary) { height: 36px; }
+}

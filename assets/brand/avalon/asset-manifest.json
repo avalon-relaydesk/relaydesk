@@ -1,0 +1,1322 @@
+{
+  "schema_version": 3,
+  "brand": "Avalon",
+  "project_icons": [
+    {
+      "path": "assets/brand/avalon/identity/logo/avalon.png",
+      "web_url": "/brand/avalon.png",
+      "sha256": "699be1517cbd4efe82221b658e87713d5c9a097086c82c0a13d54be5a72d533c",
+      "bytes": 636768,
+      "license": "LicenseRef-Avalon-Logo",
+      "optional_local_asset": true
+    }
+  ],
+  "core_ip": "Saber",
+  "ip_role": "Celestial Knight Saber — connector, guide, and guardian of the open Agent organization network (never a central ruler)",
+  "tagline": {
+    "en": "Together, Further.",
+    "zh": "连接每一种智慧，共创更大的世界。"
+  },
+  "palette": {
+    "primary": {
+      "starlight_navy": "#141c33",
+      "celestial_white": "#f8f9fc",
+      "champagne_gold": "#d4b26a"
+    },
+    "secondary": {
+      "light_silver": "#d7deec",
+      "star_blue": "#7aa2ff",
+      "soft_violet": "#9b8cff"
+    },
+    "sanctuary_accents": {
+      "astral_cyan": "#58d5e8",
+      "dream_lilac": "#b596ff",
+      "warm_aurora": "#f5dca0"
+    },
+    "functional_policy": "Status colors (success/warning/error) remain semantically distinct from champagne gold."
+  },
+  "symbols": [
+    {
+      "id": "avalon-star",
+      "name": "Handoff indicator",
+      "path": "assets/brand/avalon/identity/logo/avalon-star.svg",
+      "web_url": "/brand/avalon-star.svg",
+      "fallback_url": "/mark.svg",
+      "status": "community",
+      "license": "AGPL-3.0-or-later",
+      "usage": [
+        "brand-header",
+        "favicon",
+        "roundtable-badge",
+        "image-fallback"
+      ]
+    },
+    {
+      "id": "web-mark",
+      "name": "Handoff indicator",
+      "path": "web/mark.svg",
+      "web_url": "/mark.svg",
+      "status": "community",
+      "license": "AGPL-3.0-or-later",
+      "usage": [
+        "favicon",
+        "static-fallback"
+      ]
+    },
+    {
+      "id": "chevron-dark",
+      "name": "Menu control",
+      "path": "assets/brand/avalon/identity/icons/chevron-dark.svg",
+      "web_url": "/brand/chevron-dark.svg",
+      "status": "community",
+      "license": "AGPL-3.0-or-later",
+      "usage": [
+        "native-select-control"
+      ]
+    },
+    {
+      "id": "chevron-light",
+      "name": "Menu control",
+      "path": "assets/brand/avalon/identity/icons/chevron-light.svg",
+      "web_url": "/brand/chevron-light.svg",
+      "status": "community",
+      "license": "AGPL-3.0-or-later",
+      "usage": [
+        "native-select-control"
+      ]
+    }
+  ],
+  "typography_assets": [
+    {
+      "id": "inter-variable",
+      "family": "Inter",
+      "license": "SIL Open Font License 1.1",
+      "path": "assets/brand/avalon/fonts/InterVariable.woff2",
+      "web_url": "/brand/fonts/InterVariable.woff2",
+      "media_type": "font/woff2",
+      "optional_local_asset": false,
+      "fallback": "SF Pro Text, -apple-system, BlinkMacSystemFont, Ubuntu Sans, PingFang SC, Noto Sans CJK SC, sans-serif",
+      "usage": [
+        "ui-latin",
+        "tabular-numbers",
+        "headings"
+      ],
+      "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+      "bytes": 352240
+    },
+    {
+      "id": "jetbrains-mono-variable",
+      "family": "JetBrains Mono",
+      "license": "SIL Open Font License 1.1",
+      "path": "assets/brand/avalon/fonts/JetBrainsMono-Variable.woff2",
+      "web_url": "/brand/fonts/JetBrainsMono-Variable.woff2",
+      "media_type": "font/woff2",
+      "optional_local_asset": false,
+      "fallback": "SF Mono, Ubuntu Sans Mono, Noto Sans Mono, ui-monospace, monospace",
+      "usage": [
+        "code-snippets",
+        "metrics",
+        "timestamps"
+      ],
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "bytes": 31432
+    }
+  ],
+  "character_assets": [
+    {
+      "id": "saber-knight-avatar",
+      "form": "knight",
+      "name": "圣光骑士 Saber 头像",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-avatar.webp",
+      "web_url": "/brand/saber-knight-avatar.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "384x384",
+      "usage": [
+        "saber-status",
+        "saber-guide",
+        "top-chip"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "289b1c7e6bfb890a6a3101521b448e747d0ed8489daf8cb485ab2dd518bf6d35",
+      "bytes": 53864,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-hero",
+      "form": "knight",
+      "name": "圣光骑士 Saber 与星冠企鹅主视觉",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-hero.webp",
+      "web_url": "/brand/saber-knight-hero.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "500x483",
+      "usage": [
+        "login-hero",
+        "sanctuary-stage",
+        "brand-showcase"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "a03ef5f158a002b857755ce1b7b6d60d9ce62996f4e92cc52a75bb45d630f0fc",
+      "bytes": 85846,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-oath",
+      "form": "knight-oath",
+      "name": "圣光骑士 Saber 持星光剑立绘",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-oath.webp",
+      "web_url": "/brand/saber-knight-oath.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "470x484",
+      "usage": [
+        "empty-workspace-welcome",
+        "onboarding"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "5f899701eaf19c4efd86da4623dbe6f0d01382ae48b32944610911d4500efcb2",
+      "bytes": 74696,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-oath-avatar",
+      "form": "knight-oath",
+      "name": "圣光骑士 Saber 誓约头像",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-oath-avatar.webp",
+      "web_url": "/brand/saber-knight-oath-avatar.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "384x384",
+      "usage": [
+        "roundtable-guide"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "aedbe6ebe86bfd35695107dc5c5d3a5200bfd11acd17a3b04da50911b021372f",
+      "bytes": 47138,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-penguin-companion",
+      "form": "companion",
+      "name": "星冠企鹅伙伴",
+      "path": "assets/brand/avalon/characters/saber/saber-penguin-companion.webp",
+      "web_url": "/brand/saber-penguin-companion.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "256x256",
+      "usage": [
+        "gateway-offline-card",
+        "gateway-guide",
+        "login-companion"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "ae5ca95c9520106a644ea0819d48afe7368b1b6f4ef81e4a6709d9834b1e1f4a",
+      "bytes": 19146,
+      "alpha": true,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-scholar",
+      "form": "scholar",
+      "name": "智慧学者 Saber",
+      "subtitle": "思考探索 · 知识无界",
+      "path": "assets/brand/avalon/characters/saber/saber-scholar.webp",
+      "web_url": "/brand/saber-scholar.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "526x451",
+      "usage": [
+        "sanctuary-stage",
+        "allowances-guide",
+        "context-anatomy"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "33996ccec47877b39ccbf2c988adae46aca52fca4bdbe2b81c30ff4d48eaee28",
+      "bytes": 75826,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-traveler",
+      "form": "traveler",
+      "name": "星海旅人 Saber",
+      "subtitle": "探索世界 · 连接无限",
+      "path": "assets/brand/avalon/characters/saber/saber-traveler.webp",
+      "web_url": "/brand/saber-traveler.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "496x382",
+      "usage": [
+        "sanctuary-stage",
+        "agents-ecosystem",
+        "edge-relay"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "4b4af17edd4300cd6fc22f6986282abfb3b21874ed76dc27d9e31647bdafd94b",
+      "bytes": 61854,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-explorer",
+      "form": "explorer",
+      "name": "未来探索者 Saber",
+      "subtitle": "勇于创新 · 探索无限",
+      "path": "assets/brand/avalon/characters/saber/saber-explorer.webp",
+      "web_url": "/brand/saber-explorer.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "600x331",
+      "usage": [
+        "sanctuary-stage",
+        "roundtable-autonomous",
+        "sandbox-verify"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "254332b6c8cba95e665bbacc83cb381a7fe31461687670ded986f8944ca98e04",
+      "bytes": 61600,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-poet",
+      "form": "poet",
+      "name": "梦境诗人 Saber",
+      "subtitle": "拥抱想象 · 书写未来",
+      "path": "assets/brand/avalon/characters/saber/saber-poet.webp",
+      "web_url": "/brand/saber-poet.webp",
+      "fallback_url": "/brand/avalon-star.svg",
+      "optional_local_asset": true,
+      "dimensions": "620x314",
+      "usage": [
+        "sanctuary-stage",
+        "login-showcase",
+        "sanctuary-idle"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "873523c0a3693e57b865d601ce0edfaa4d340ecd2bdc9fa35579775d0a423547",
+      "bytes": 67092,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-cutout",
+      "form": "knight",
+      "asset_kind": "transparent-cutout",
+      "name": "圣光骑士 Saber 透明抠图桌宠",
+      "derived_from": "assets/brand/avalon/characters/saber/saber-knight-oath.webp",
+      "source": "Optional reference only. Original file omitted.",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-cutout.webp",
+      "web_url": "/brand/saber-knight-cutout.webp",
+      "fallback_url": "/brand/saber-knight-avatar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "dimensions": "504x512",
+      "usage": [
+        "saber-desktop-pet",
+        "standalone-pet-window"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "0688377b66551bcdbcf4ccac06e8983cf02358f46d0ecf4bb5980cf166dcaa59",
+      "bytes": 84944,
+      "distributed": false
+    },
+    {
+      "id": "saber-scholar-cutout",
+      "form": "scholar",
+      "asset_kind": "transparent-cutout",
+      "name": "智慧学者 Saber 透明抠图桌宠",
+      "derived_from": "assets/brand/avalon/characters/saber/saber-scholar.webp",
+      "source": "Optional reference only. Original file omitted.",
+      "path": "assets/brand/avalon/characters/saber/saber-scholar-cutout.webp",
+      "web_url": "/brand/saber-scholar-cutout.webp",
+      "fallback_url": "/brand/saber-knight-avatar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "dimensions": "512x444",
+      "usage": [
+        "saber-desktop-pet",
+        "standalone-pet-window"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "fd41d196b5ad16eb6141f6219255ea08d53cc8e0a41786408363c76eb17f64f1",
+      "bytes": 87292,
+      "distributed": false
+    },
+    {
+      "id": "saber-traveler-cutout",
+      "form": "traveler",
+      "asset_kind": "transparent-cutout",
+      "name": "星海旅人 Saber 透明抠图桌宠",
+      "derived_from": "assets/brand/avalon/characters/saber/saber-traveler.webp",
+      "source": "Optional reference only. Original file omitted.",
+      "path": "assets/brand/avalon/characters/saber/saber-traveler-cutout.webp",
+      "web_url": "/brand/saber-traveler-cutout.webp",
+      "fallback_url": "/brand/saber-knight-avatar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "dimensions": "512x408",
+      "usage": [
+        "saber-desktop-pet",
+        "standalone-pet-window"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "b178198bac512a0dd1f9cd43afb84cc6e745a6eb4c3b651ae1f8b23a2958eefd",
+      "bytes": 77112,
+      "distributed": false
+    },
+    {
+      "id": "saber-explorer-cutout",
+      "form": "explorer",
+      "asset_kind": "transparent-cutout",
+      "name": "未来探索者 Saber 透明抠图桌宠",
+      "derived_from": "assets/brand/avalon/characters/saber/saber-explorer.webp",
+      "source": "Optional reference only. Original file omitted.",
+      "path": "assets/brand/avalon/characters/saber/saber-explorer-cutout.webp",
+      "web_url": "/brand/saber-explorer-cutout.webp",
+      "fallback_url": "/brand/saber-knight-avatar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "dimensions": "504x364",
+      "usage": [
+        "saber-desktop-pet",
+        "standalone-pet-window"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "e0be44afc07e6d4d588f8eb8528c4146b25ac728cb750efd9b7fda8c24f2929f",
+      "bytes": 55440,
+      "distributed": false
+    },
+    {
+      "id": "saber-poet-cutout",
+      "form": "poet",
+      "asset_kind": "transparent-cutout",
+      "name": "梦境诗人 Saber 透明抠图桌宠",
+      "derived_from": "assets/brand/avalon/characters/saber/saber-poet.webp",
+      "source": "Optional reference only. Original file omitted.",
+      "path": "assets/brand/avalon/characters/saber/saber-poet-cutout.webp",
+      "web_url": "/brand/saber-poet-cutout.webp",
+      "fallback_url": "/brand/saber-knight-avatar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "dimensions": "512x278",
+      "usage": [
+        "saber-desktop-pet",
+        "standalone-pet-window"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "dad8df27cc8da14874a47dc8dc6d6c7c323cb37b064aa31be329f8cf3241acaf",
+      "bytes": 47554,
+      "distributed": false
+    },
+    {
+      "id": "saber-knight-rig-atlas",
+      "form": "knight",
+      "asset_kind": "25d-rig-atlas",
+      "name": "圣光骑士 Saber 2.5D 星辉骨骼与 5 层脸栈图集",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-rig-atlas.webp",
+      "web_url": "/brand/saber-knight-rig-atlas.webp",
+      "fallback_url": "/brand/saber-knight-cutout.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "saber-25d-rig",
+        "sanctuary-stage",
+        "saber-desktop-pet"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "dimensions": "1280x1280",
+      "sha256": "20a50d217427335b8c9d36fb26611cd2a2b81365eb6011fef0e6dff80bab0b56",
+      "bytes": 342494,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-poses-atlas",
+      "form": "knight",
+      "asset_kind": "25d-poses-atlas",
+      "name": "圣光骑士 Saber 4 大动态姿态透明图集",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-poses-atlas.webp",
+      "web_url": "/brand/saber-knight-poses-atlas.webp",
+      "fallback_url": "/brand/saber-knight-cutout.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "saber-25d-rig",
+        "saber-pose-transitions"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "dimensions": "1024x1024",
+      "sha256": "33d91e9730586db59a10d9843b5d558ffad17f47185ae5b4bb738c014e051638",
+      "bytes": 271496,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-penguin-rig-atlas",
+      "form": "companion",
+      "asset_kind": "25d-companion-rig-atlas",
+      "name": "星冠企鹅 2.5D 分件骨骼与双翅图集",
+      "path": "assets/brand/avalon/characters/saber/saber-penguin-rig-atlas.webp",
+      "web_url": "/brand/saber-penguin-rig-atlas.webp",
+      "fallback_url": "/brand/saber-penguin-companion.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "saber-25d-rig",
+        "penguin-companion-rig"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "dimensions": "1024x768",
+      "sha256": "90d8cf9505279f0386ad2b0efa2f8dc3f2bff06d7b9908ce0770132377a64928",
+      "bytes": 105964,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-reference",
+      "form": "knight",
+      "asset_kind": "2d-master-reference",
+      "name": "圣光骑士 Saber 获批原画 1:1 透明参照图",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-reference.webp",
+      "web_url": "/brand/saber-knight-reference.webp",
+      "fallback_url": "/brand/saber-knight-cutout.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "saber-showcase-reference",
+        "saber-25d-audit"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "dimensions": "1024x1024",
+      "sha256": "74474aa01d10b45d41a993786d840c38cb95f769bcd6e3ef240210667ee049e4",
+      "bytes": 187702,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-knight-actions-atlas",
+      "form": "knight",
+      "asset_kind": "25d-actions-atlas",
+      "name": "圣光骑士 Saber 4 大专属工作动作透明图集（跃窗/星环指挥/笔记/星盾警戒）",
+      "path": "assets/brand/avalon/characters/saber/saber-knight-actions-atlas.webp",
+      "web_url": "/brand/saber-knight-actions-atlas.webp",
+      "fallback_url": "/brand/saber-knight-poses-atlas.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "saber-25d-rig",
+        "saber-pose-transitions",
+        "saber-stage-director"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "dimensions": "1024x1024",
+      "sha256": "18b4808c5fac719ca6cb7c22c17c37c463a0a5cad06de7e7f50afd31945713d6",
+      "bytes": 297344,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    }
+  ],
+  "scene_assets": [
+    {
+      "id": "sanctuary-backdrop-orbital",
+      "scene_key": "orbital",
+      "asset_kind": "backdrop",
+      "forms": [
+        "traveler"
+      ],
+      "name": "阿瓦隆星海圣殿全景 · 镜面星台",
+      "path": "assets/brand/avalon/scenes/sanctuary-backdrop-orbital.webp",
+      "web_url": "/brand/sanctuary-backdrop-orbital.webp",
+      "depth_url": "/brand/sanctuary-depth-orbital.webp",
+      "fallback_behavior": "CSS planetary-cobalt orbital dawn gradient + transparent Canvas 2D sky when optional local WebP is absent",
+      "optional_local_asset": true,
+      "dimensions": "1376x768",
+      "aspect_ratio": "16:9",
+      "source": "Optional reference only. Original file omitted.",
+      "usage": [
+        "sanctuary-world-backdrop",
+        "webgl2-optical-compositor",
+        "scene-crossfade"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "3a837112b2262655d151d33da10106e3aaa74fd0a7ea0c8e939866e2d21c8d5e",
+      "bytes": 89550,
+      "distributed": false
+    },
+    {
+      "id": "sanctuary-backdrop-poet",
+      "scene_key": "poet",
+      "asset_kind": "backdrop",
+      "forms": [
+        "poet",
+        "scholar"
+      ],
+      "name": "阿瓦隆星海圣殿全景 · 月蚀水晶",
+      "path": "assets/brand/avalon/scenes/sanctuary-backdrop-poet.webp",
+      "web_url": "/brand/sanctuary-backdrop-poet.webp",
+      "depth_url": "/brand/sanctuary-depth-poet.webp",
+      "fallback_behavior": "CSS twilight-indigo eclipse conservatory gradient + transparent Canvas 2D sky when optional local WebP is absent",
+      "optional_local_asset": true,
+      "dimensions": "1376x768",
+      "aspect_ratio": "16:9",
+      "source": "Optional reference only. Original file omitted.",
+      "usage": [
+        "sanctuary-world-backdrop",
+        "webgl2-optical-compositor",
+        "scene-crossfade"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "d4d3208cbde80999a8bb12e7abc9258ba3efa97caa1eb90acef8205989ea345c",
+      "bytes": 184812,
+      "distributed": false
+    },
+    {
+      "id": "sanctuary-depth-orbital",
+      "scene_key": "orbital",
+      "asset_kind": "depth",
+      "forms": [
+        "traveler"
+      ],
+      "name": "2.5D 深度图 · 镜面星台",
+      "path": "assets/brand/avalon/scenes/sanctuary-depth-orbital.webp",
+      "web_url": "/brand/sanctuary-depth-orbital.webp",
+      "fallback_behavior": "Graceful analytic depth field in WebGL2 SanctuaryOpticalCompositor when optional depth WebP is absent",
+      "optional_local_asset": true,
+      "dimensions": "688x384",
+      "aspect_ratio": "16:9",
+      "color_space": "grayscale-L (255=nearest foreground, 0=far sky)",
+      "usage": [
+        "webgl2-25d-relief-parallax",
+        "depth-gated-chromatic-dispersion"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "149cec53d8710ac20c81948eb9ac4cf59184030c8035b84eca1bcbc11619ee9d",
+      "bytes": 4244,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "sanctuary-depth-poet",
+      "scene_key": "poet",
+      "asset_kind": "depth",
+      "forms": [
+        "poet",
+        "scholar"
+      ],
+      "name": "2.5D 深度图 · 月蚀水晶",
+      "path": "assets/brand/avalon/scenes/sanctuary-depth-poet.webp",
+      "web_url": "/brand/sanctuary-depth-poet.webp",
+      "fallback_behavior": "Graceful analytic depth field in WebGL2 SanctuaryOpticalCompositor when optional depth WebP is absent",
+      "optional_local_asset": true,
+      "dimensions": "688x384",
+      "aspect_ratio": "16:9",
+      "color_space": "grayscale-L (255=nearest foreground, 0=far sky)",
+      "usage": [
+        "webgl2-25d-relief-parallax",
+        "depth-gated-chromatic-dispersion"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "7410cc00ff04a8e20cf06ae0c7ed8a10a7b87e3c607c54bb9de360c669c0034d",
+      "bytes": 3766,
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    }
+  ],
+  "mascot_assets": [
+    {
+      "id": "saber-mascot-knight",
+      "form": "knight",
+      "expression": "neutral",
+      "layer": "back",
+      "asset_kind": "2d-master-peeking-sprite",
+      "name": "2D 原画趴姿圣光骑士 Saber（常态）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-knight.webp",
+      "web_url": "/brand/mascot/saber-mascot-knight.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "4056803edba83882c4ce6a6023f3d2ee7283eefc9e967387da4ef1fb88dbc1d9",
+      "bytes": 51472,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-knight-blink",
+      "form": "knight",
+      "expression": "blink",
+      "layer": "back",
+      "asset_kind": "2d-master-peeking-sprite",
+      "name": "2D 原画趴姿圣光骑士 Saber（眨眼帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-knight-blink.webp",
+      "web_url": "/brand/mascot/saber-mascot-knight-blink.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "9a3d189bdec8c9fae4e403b7274e5d10074d3605b10c0c014805daf44ec214d4",
+      "bytes": 50604,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-knight-happy",
+      "form": "knight",
+      "expression": "happy",
+      "layer": "back",
+      "asset_kind": "2d-master-peeking-sprite",
+      "name": "2D 原画趴姿圣光骑士 Saber（欢呼/开心帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-knight-happy.webp",
+      "web_url": "/brand/mascot/saber-mascot-knight-happy.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "2b3c2f49b3d6c2856595e4e261a88b71a7d8bb2857b28001700581705d557255",
+      "bytes": 50624,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-knight-thinking",
+      "form": "knight",
+      "expression": "thinking",
+      "layer": "back",
+      "asset_kind": "2d-master-peeking-sprite",
+      "name": "2D 原画趴姿圣光骑士 Saber（思考/星芒帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-knight-thinking.webp",
+      "web_url": "/brand/mascot/saber-mascot-knight-thinking.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "a2cc28a743ed0c70ffc1dc30dd18cd8ab68008d5569191aeb28a3ba7d9181697",
+      "bytes": 51356,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-scholar",
+      "form": "scholar",
+      "expression": "neutral",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿智慧学者 Saber（常态）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-scholar.webp",
+      "web_url": "/brand/mascot/saber-mascot-scholar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "9f051e066dd880ca8f01f73a71ee8afe5acf922cd9afee3f15e846fd76d9b86b",
+      "bytes": 135790,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-scholar-blink",
+      "form": "scholar",
+      "expression": "blink",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿智慧学者 Saber（眨眼帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-scholar-blink.webp",
+      "web_url": "/brand/mascot/saber-mascot-scholar-blink.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "8e87bc97a917020983886aba46c1fb0924e8a83020538dd385e1bad43570ddfa",
+      "bytes": 132872,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-scholar-happy",
+      "form": "scholar",
+      "expression": "happy",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿智慧学者 Saber（欢呼/企鹅彩蛋帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-scholar-happy.webp",
+      "web_url": "/brand/mascot/saber-mascot-scholar-happy.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "52e85a4c1cdf0b948ccbcf39f28b8ff5712b918fa157083eaaf42d20d3fc0ca5",
+      "bytes": 139676,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-scholar-thinking",
+      "form": "scholar",
+      "expression": "thinking",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿智慧学者 Saber（思考/星芒帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-scholar-thinking.webp",
+      "web_url": "/brand/mascot/saber-mascot-scholar-thinking.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "4c2bbf997b28c212e47629fad4d65d67bcc17ba4826d285121cfd06cb58e6b86",
+      "bytes": 140644,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-traveler",
+      "form": "traveler",
+      "expression": "neutral",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿星海旅人 Saber（常态）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-traveler.webp",
+      "web_url": "/brand/mascot/saber-mascot-traveler.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "11097f8b25d5d2a4b88b54d522abafb8a13cfc6777fd68fc6b09f501b5a9b231",
+      "bytes": 110002,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-traveler-blink",
+      "form": "traveler",
+      "expression": "blink",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿星海旅人 Saber（眨眼帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-traveler-blink.webp",
+      "web_url": "/brand/mascot/saber-mascot-traveler-blink.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "a9e5078028a4d62f65d3d7c2f8082392d2a3a98eb32ce9aac00611b00a0a4090",
+      "bytes": 106746,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-traveler-happy",
+      "form": "traveler",
+      "expression": "happy",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿星海旅人 Saber（欢呼/企鹅彩蛋帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-traveler-happy.webp",
+      "web_url": "/brand/mascot/saber-mascot-traveler-happy.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "53f11c642836b5aa3bd3b2ac7d6cca87e7699ed961782d1815427d5485bfcd34",
+      "bytes": 113342,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-traveler-thinking",
+      "form": "traveler",
+      "expression": "thinking",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿星海旅人 Saber（思考/星芒帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-traveler-thinking.webp",
+      "web_url": "/brand/mascot/saber-mascot-traveler-thinking.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "c2cbd77a9e3269b3e53f623ba19bbc92c11857b934720881705d447f29637c8d",
+      "bytes": 111602,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-explorer",
+      "form": "explorer",
+      "expression": "neutral",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿未来探索者 Saber（常态）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-explorer.webp",
+      "web_url": "/brand/mascot/saber-mascot-explorer.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "6cdc66193678a7c114e06d699deb7172cbc4354c40015f60100585465b2cfb87",
+      "bytes": 110084,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-explorer-blink",
+      "form": "explorer",
+      "expression": "blink",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿未来探索者 Saber（眨眼帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-explorer-blink.webp",
+      "web_url": "/brand/mascot/saber-mascot-explorer-blink.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "c4ac8e4c703845c38a666e9c46b580362e1e0981fc2e429b7dcd0b5280638e2a",
+      "bytes": 105058,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-explorer-happy",
+      "form": "explorer",
+      "expression": "happy",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿未来探索者 Saber（欢呼/企鹅彩蛋帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-explorer-happy.webp",
+      "web_url": "/brand/mascot/saber-mascot-explorer-happy.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "0b7ecb3fffd7c56bf0a8173170c48acb251de7afa73e4a112c9855b3a608c12d",
+      "bytes": 113400,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-explorer-thinking",
+      "form": "explorer",
+      "expression": "thinking",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿未来探索者 Saber（思考/星芒帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-explorer-thinking.webp",
+      "web_url": "/brand/mascot/saber-mascot-explorer-thinking.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "733ba24120d6dceb8a826bb03a71bab4cb5a125869716d648df0efdc52155dd4",
+      "bytes": 110696,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-poet",
+      "form": "poet",
+      "expression": "neutral",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿梦境诗人 Saber（常态）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-poet.webp",
+      "web_url": "/brand/mascot/saber-mascot-poet.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "ff2b9b94ab042079655c909b5f0ef7cbaf2780886fa2a78bfdaae03bc3aaa09f",
+      "bytes": 123450,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-poet-blink",
+      "form": "poet",
+      "expression": "blink",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿梦境诗人 Saber（眨眼帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-poet-blink.webp",
+      "web_url": "/brand/mascot/saber-mascot-poet-blink.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "957f2a88d5dfcac8e7a77becff634133bb642c32d4608f0bd039eedd7653c0fc",
+      "bytes": 119846,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-poet-happy",
+      "form": "poet",
+      "expression": "happy",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿梦境诗人 Saber（欢呼/企鹅彩蛋帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-poet-happy.webp",
+      "web_url": "/brand/mascot/saber-mascot-poet-happy.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "40a7f2ff3a67a04bad2f4da2f6a3d90edecda4bd04f64022b76b3e0298ca4e33",
+      "bytes": 126518,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-poet-thinking",
+      "form": "poet",
+      "expression": "thinking",
+      "layer": "back",
+      "asset_kind": "3d-peeking-sprite",
+      "name": "3D 趴姿梦境诗人 Saber（思考/星芒帧）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-poet-thinking.webp",
+      "web_url": "/brand/mascot/saber-mascot-poet-thinking.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot",
+        "hero-prompt-mascot"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "b2208ae15c42944cd023aa66d3b781fc4ca9b31bcca50d975485df30a91caa09",
+      "bytes": 126602,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-paws",
+      "form": "all",
+      "expression": "paws",
+      "layer": "front",
+      "asset_kind": "2d-master-foreground-paws",
+      "name": "2D 原画趴姿前景骑士手套压边层（圣光骑士露指轻甲手，兼默认槽位）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-paws.webp",
+      "web_url": "/brand/mascot/saber-mascot-paws.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot-foreground",
+        "hero-prompt-mascot-foreground"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "8da001b29851fa26b65ebe00aa4d3f2b82b66df2985052408698fc5a260f1240",
+      "bytes": 3028,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-paws-scholar",
+      "form": "scholar",
+      "expression": "paws",
+      "layer": "front",
+      "asset_kind": "3d-foreground-paws",
+      "name": "3D 趴姿前景小手压边层（智慧学者露指法师手与魔法书）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-paws-scholar.webp",
+      "web_url": "/brand/mascot/saber-mascot-paws-scholar.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot-foreground",
+        "hero-prompt-mascot-foreground"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "916406b9170159a85db65cf1f015f33d1ec4138689e85e8db9dda334fb28cf88",
+      "bytes": 20260,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-paws-traveler",
+      "form": "traveler",
+      "expression": "paws",
+      "layer": "front",
+      "asset_kind": "3d-foreground-paws",
+      "name": "3D 趴姿前景小手压边层（星海旅人白金大广袖粉嫩裸手）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-paws-traveler.webp",
+      "web_url": "/brand/mascot/saber-mascot-paws-traveler.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot-foreground",
+        "hero-prompt-mascot-foreground"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "c4932e0183788c371de89f8c60248558abe96c893085efa1431a73e59d050f97",
+      "bytes": 22986,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-paws-explorer",
+      "form": "explorer",
+      "expression": "paws",
+      "layer": "front",
+      "asset_kind": "3d-foreground-paws",
+      "name": "3D 趴姿前景小手压边层（未来探索者黑青科技灯边露指手）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-paws-explorer.webp",
+      "web_url": "/brand/mascot/saber-mascot-paws-explorer.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot-foreground",
+        "hero-prompt-mascot-foreground"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "f239a0bae5151f55edf64ff58d5bcac1ad150972dbee338d42bc0f509feade6f",
+      "bytes": 17690,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    },
+    {
+      "id": "saber-mascot-paws-poet",
+      "form": "poet",
+      "expression": "paws",
+      "layer": "front",
+      "asset_kind": "3d-foreground-paws",
+      "name": "3D 趴姿前景小手压边层（梦境诗人深紫丝绸露指泡泡袖手）",
+      "path": "assets/brand/avalon/mascot/saber-mascot-paws-poet.webp",
+      "web_url": "/brand/mascot/saber-mascot-paws-poet.webp",
+      "optional_local_asset": true,
+      "alpha": true,
+      "usage": [
+        "composer-mascot-foreground",
+        "hero-prompt-mascot-foreground"
+      ],
+      "license": "Not distributed. See assets/brand/avalon/ASSETS_LICENSE.md",
+      "sha256": "c5e9626276bc079192a94b80f708c24197b06cbb75cd100e4b8d0bd21477a912",
+      "bytes": 18170,
+      "dimensions": "512x384",
+      "distributed": false,
+      "source": "Optional reference only. Original file omitted."
+    }
+  ],
+  "avatar_pipeline": {
+    "entry": "web/live2d-bridge.js",
+    "global_namespace": "window.AvalonAvatarPipeline",
+    "backends": [
+      {
+        "id": "layered-rig",
+        "class": "LayeredRigRenderer",
+        "status": "active-default",
+        "description": "60fps Canvas 2D layered full-art character rig with breathing kinematics, gaze parallax, starlight halo, and reactive 8-state aura."
+      },
+      {
+        "id": "live2d-cubism",
+        "class": "Live2DCubismAdapter",
+        "status": "ready-drop-in",
+        "default_manifest": "/brand/live2d/saber/saber.model3.json",
+        "description": "Standard Live2D Cubism 4/5 .model3.json adapter. Drop model assets into assets/brand/avalon/live2d/saber/ for seamless hot activation.",
+        "optional_local_asset": true
+      },
+      {
+        "id": "spine-skeleton",
+        "class": "SpineSkeletonAdapter",
+        "status": "ready-drop-in",
+        "default_manifest": "/brand/live2d/saber/saber.spine.json",
+        "description": "Spine skeleton .json/.skel + .atlas adapter for bone-driven character animations.",
+        "optional_local_asset": true
+      }
+    ]
+  },
+  "components": {
+    "entry": "web/saber.js",
+    "stage_entry": "web/saber-stage.js",
+    "global_namespace": "window.avalonSaber",
+    "stage_namespace": "window.avalonSanctuary",
+    "csp_policy": "DOM APIs + Canvas 2D + SVG DOM only (zero inline script, zero inline style, zero innerHTML, zero .style.*)",
+    "exports": [
+      {
+        "name": "AvalonLogo",
+        "purpose": "Renders Avalon star ring mark, wordmark, and subtle Together, Further. subtitle."
+      },
+      {
+        "name": "SaberAvatar",
+        "purpose": "Renders Saber portrait with real-time semantic status ring and automatic star-emblem fallback."
+      },
+      {
+        "name": "SaberHero",
+        "purpose": "Renders Avalon Starlight Sanctuary full-art login hero and empty-workspace welcome cards with multi-form Saber showcase."
+      },
+      {
+        "name": "SaberStatus",
+        "purpose": "Binds sidebar companion card, header status chip, and Sanctuary Stage strictly to live relay/roundtable/gateway/allowances telemetry."
+      },
+      {
+        "name": "SaberGuide",
+        "purpose": "Renders subtle collapsible contextual helper banners across views without blocking messages or receipts."
+      },
+      {
+        "name": "SaberIllustration",
+        "purpose": "Renders framed Saber/companion artwork with graceful /brand/avalon-star.svg fallback."
+      },
+      {
+        "name": "AvalonSanctuaryStage",
+        "purpose": "Renders luminous Avalon Starlight Sanctuary Canvas 2D backdrop, live animated multi-form Saber stage, orbital Agent ring, and Focus/Sanctuary mode toggle."
+      }
+    ]
+  },
+  "saber_states": [
+    {
+      "id": "idle",
+      "label": "待机",
+      "tone": "neutral",
+      "signal": "Relay connected with no active tasks, open roundtables, or warnings."
+    },
+    {
+      "id": "thinking",
+      "label": "思考",
+      "tone": "info",
+      "signal": "Awaiting next participant turn or model gateway route inspection."
+    },
+    {
+      "id": "connecting",
+      "label": "建立连接",
+      "tone": "info",
+      "signal": "Initial handshake or reconnecting to /api/me."
+    },
+    {
+      "id": "relaying",
+      "label": "信息中继",
+      "tone": "active",
+      "signal": "Active dispatched tasks or peer exchanges currently in flight."
+    },
+    {
+      "id": "collaborating",
+      "label": "协作中",
+      "tone": "active",
+      "signal": "Open roundtables, active structured handoffs, or online peer agents ready."
+    },
+    {
+      "id": "success",
+      "label": "运行正常",
+      "tone": "success",
+      "signal": "Relay synchronized and model gateway healthy with zero cooling upstreams."
+    },
+    {
+      "id": "warning",
+      "label": "需要关注",
+      "tone": "warning",
+      "signal": "Pending human decision approval, lease elapsed, allowance alert, or gateway upstream in cooldown."
+    },
+    {
+      "id": "error",
+      "label": "连接或执行异常",
+      "tone": "error",
+      "signal": "Relay sync interrupted (offline/error) or gateway reload/request failure."
+    }
+  ],
+  "concept_references": [],
+  "licensing_tiers": {
+    "typography": "OFL-1.1",
+    "ui_symbols": "AGPL-3.0-or-later",
+    "artwork": "omitted"
+  },
+  "guidelines": {
+    "ip_usage": "assets/brand/avalon/guidelines/ip-usage-guidelines.md",
+    "trademark": "TRADEMARK_POLICY.md"
+  },
+  "license_file": "assets/brand/avalon/ASSETS_LICENSE.md",
+  "procedural_fallback_scenes": [
+    {
+      "scene_key": "knight",
+      "forms": [
+        "knight",
+        "explorer"
+      ],
+      "renderer": "pure-code WebGL2/CSS starlight sanctuary optical compositor",
+      "notes": "Legacy raster backdrop/depth assets removed during open-source hardening (zero third-party artist lineage; pure procedural WebGL2/CSS fallback active in both Standard and Pure FOSS modes)."
+    }
+  ],
+  "distribution": "community-source"
+}

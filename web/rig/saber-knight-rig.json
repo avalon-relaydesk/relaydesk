@@ -1,0 +1,2299 @@
+{
+  "schema": "avalon.saber.25d.rig/v1",
+  "version": "1.3.0",
+  "character": "Celestial Knight Saber",
+  "license": "CC BY-NC-SA 4.0 + Avalon Community Guidelines (see assets/brand/avalon/ASSETS_LICENSE.md)",
+  "coordinateSpace": {
+    "width": 1024,
+    "height": 1024,
+    "origin": "top-left",
+    "footBaseY": 948,
+    "centerX": 508,
+    "targetHeadH": 322.02,
+    "groundLineY": 952.0
+  },
+  "atlases": {
+    "knight_rig": {
+      "web_url": "/brand/saber-knight-rig-atlas.webp",
+      "width": 1280,
+      "height": 1280,
+      "premultipliedAlpha": false
+    },
+    "knight_poses": {
+      "web_url": "/brand/saber-knight-poses-atlas.webp",
+      "width": 1024,
+      "height": 1024,
+      "premultipliedAlpha": false
+    },
+    "penguin_rig": {
+      "web_url": "/brand/saber-penguin-rig-atlas.webp",
+      "width": 1024,
+      "height": 768,
+      "premultipliedAlpha": false
+    },
+    "actions": {
+      "web_url": "/brand/saber-knight-actions-atlas.webp",
+      "width": 1024,
+      "height": 1024,
+      "premultipliedAlpha": false
+    }
+  },
+  "facialStack": {
+    "order": [
+      "L1_clean_face_on_body_base",
+      "L1b_blush_overlay",
+      "L2_eye_white_mask",
+      "L3_iris_and_sparkle_masked_by_L2",
+      "L4_eyelid_lashes_and_mouth",
+      "L5_front_bangs_overlay",
+      "L5b_translucent_brows_over_bangs"
+    ],
+    "eyes": {
+      "left": {
+        "center": [
+          455.5,
+          374.5
+        ],
+        "irisRadius": [
+          21.6,
+          22.8
+        ],
+        "scleraCenter": [
+          448.0,
+          374.0
+        ],
+        "maxGazeOffset": [
+          8.5,
+          5.5
+        ],
+        "angleDeg": -7.0,
+        "eyelidTopY": 348.0,
+        "eyelidClosedY": 376.0
+      },
+      "right": {
+        "center": [
+          567.5,
+          361.5
+        ],
+        "irisRadius": [
+          21.8,
+          23.6
+        ],
+        "scleraCenter": [
+          572.0,
+          361.0
+        ],
+        "maxGazeOffset": [
+          8.5,
+          5.5
+        ],
+        "angleDeg": -7.0,
+        "eyelidTopY": 334.0,
+        "eyelidClosedY": 362.0
+      }
+    },
+    "mouths": [
+      "mouth_0",
+      "mouth_1",
+      "mouth_2",
+      "mouth_3",
+      "mouth_4",
+      "mouth_5"
+    ],
+    "brows": [
+      "brow_normal",
+      "brow_happy",
+      "brow_angry",
+      "brow_sad"
+    ],
+    "mouthAnchor": [
+      515.0,
+      416.0
+    ]
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "pivot": [
+        508.0,
+        948.0
+      ],
+      "zOrder": 0
+    },
+    {
+      "id": "ribbon_tails",
+      "parent": "head",
+      "sprite": "ribbon_tails",
+      "pivot": [
+        676.0,
+        264.0
+      ],
+      "zOrder": 10,
+      "physics": {
+        "stiffness": 22.0,
+        "damping": 4.2,
+        "windWeight": 1.0,
+        "maxAngleDeg": 16.0
+      }
+    },
+    {
+      "id": "body_base",
+      "parent": "root",
+      "sprite": "body_base",
+      "pivot": [
+        508.0,
+        948.0
+      ],
+      "zOrder": 20
+    },
+    {
+      "id": "head",
+      "parent": "body_base",
+      "pivot": [
+        508.0,
+        456.0
+      ],
+      "zOrder": 25
+    },
+    {
+      "id": "blush",
+      "parent": "head",
+      "sprite": "blush_overlay",
+      "pivot": [
+        508.0,
+        404.0
+      ],
+      "zOrder": 28
+    },
+    {
+      "id": "eye_left",
+      "parent": "head",
+      "sclera": "eye_white_left",
+      "iris": "iris_left",
+      "eyelid": "eyelid_left",
+      "eyelidSkin": "eyelid_skin_left",
+      "closed": "eye_closed_left",
+      "smile": "eye_closed_smile_left",
+      "zOrder": 30
+    },
+    {
+      "id": "eye_right",
+      "parent": "head",
+      "sclera": "eye_white_right",
+      "iris": "iris_right",
+      "eyelid": "eyelid_right",
+      "eyelidSkin": "eyelid_skin_right",
+      "closed": "eye_closed_right",
+      "smile": "eye_closed_smile_right",
+      "zOrder": 31
+    },
+    {
+      "id": "mouth",
+      "parent": "head",
+      "sprite": "mouth_0",
+      "pivot": [
+        515.0,
+        416.0
+      ],
+      "zOrder": 34
+    },
+    {
+      "id": "front_bangs",
+      "parent": "head",
+      "sprite": "front_bangs_overlay",
+      "pivot": [
+        508.0,
+        286.0
+      ],
+      "zOrder": 40
+    },
+    {
+      "id": "brows",
+      "parent": "head",
+      "sprite": "brow_normal",
+      "pivot": [
+        504.0,
+        308.0
+      ],
+      "zOrder": 42
+    },
+    {
+      "id": "ahoge",
+      "parent": "head",
+      "sprite": "ahoge",
+      "pivot": [
+        506.0,
+        134.0
+      ],
+      "zOrder": 45,
+      "physics": {
+        "stiffness": 48.0,
+        "damping": 5.0,
+        "windWeight": 0.9,
+        "maxAngleDeg": 22.0
+      }
+    }
+  ],
+  "softBodyZones": {
+    "head": {
+      "bounds": [
+        260,
+        115,
+        720,
+        462
+      ],
+      "pivot": [
+        508,
+        456
+      ],
+      "breatheAmp": 1.0,
+      "swayWeight": 0.45
+    },
+    "hair_left": {
+      "bounds": [
+        260,
+        220,
+        412,
+        468
+      ],
+      "pivot": [
+        396,
+        250
+      ],
+      "windWeight": 0.85,
+      "phaseOffset": 0.4
+    },
+    "hair_right": {
+      "bounds": [
+        595,
+        220,
+        712,
+        468
+      ],
+      "pivot": [
+        618,
+        250
+      ],
+      "windWeight": 0.85,
+      "phaseOffset": 1.1
+    },
+    "cape_left": {
+      "bounds": [
+        168,
+        495,
+        455,
+        895
+      ],
+      "pivot": [
+        425,
+        505
+      ],
+      "windWeight": 1.15,
+      "phaseOffset": 0.2
+    },
+    "cape_right": {
+      "bounds": [
+        560,
+        495,
+        838,
+        895
+      ],
+      "pivot": [
+        590,
+        505
+      ],
+      "windWeight": 1.15,
+      "phaseOffset": 1.5
+    },
+    "skirt": {
+      "bounds": [
+        340,
+        590,
+        665,
+        752
+      ],
+      "pivot": [
+        508,
+        596
+      ],
+      "windWeight": 0.65,
+      "phaseOffset": 0.8
+    }
+  },
+  "poses": {
+    "wave": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 8,
+        "y": 8,
+        "w": 351,
+        "h": 388
+      },
+      "anchor": [
+        0.55271,
+        0.98711
+      ],
+      "stageScale": 2.23476,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          196.0,
+          23.0
+        ],
+        "chinLocal": [
+          201.0,
+          167.0
+        ],
+        "chinUvY": 0.4304,
+        "headH_px": 144.087,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 383.0,
+        "centerXLocal": 194.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "wave_arm",
+          "role": "wave_arm",
+          "atlas": "knight_poses",
+          "localDst": {
+            "x": 30,
+            "y": 101,
+            "w": 138,
+            "h": 109
+          },
+          "pivotLocal": [
+            146.0,
+            174.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 8,
+            "y": 763,
+            "w": 138,
+            "h": 109
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "cheer_hop",
+        "wingSpeed": 3.4,
+        "wingAmpDeg": 32.0,
+        "hopAmpPx": 16.0,
+        "eyes": "smile",
+        "blush": 0.72
+      }
+    },
+    "read": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 8,
+        "y": 404,
+        "w": 374,
+        "h": 351
+      },
+      "anchor": [
+        0.48663,
+        0.98291
+      ],
+      "stageScale": 2.1529,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          168.0,
+          19.0
+        ],
+        "chinLocal": [
+          181.0,
+          168.0
+        ],
+        "chinUvY": 0.4786,
+        "headH_px": 149.566,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 345.0,
+        "centerXLocal": 182.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.74,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "read_eyes_closed",
+          "role": "read_eyes_closed",
+          "atlas": "knight_poses",
+          "localDst": {
+            "x": 126,
+            "y": 102,
+            "w": 108,
+            "h": 54
+          },
+          "pivotLocal": [
+            180.0,
+            129.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 154,
+            "y": 763,
+            "w": 108,
+            "h": 54
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "study_lean",
+        "wingSpeed": 0.75,
+        "wingAmpDeg": 7.0,
+        "hopAmpPx": 2.0,
+        "tiltDeg": -7.5,
+        "eyes": "open",
+        "blush": 0.22
+      }
+    },
+    "sword": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 367,
+        "y": 8,
+        "w": 378,
+        "h": 382
+      },
+      "anchor": [
+        0.55026,
+        0.98429
+      ],
+      "stageScale": 2.20362,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          196.0,
+          19.0
+        ],
+        "chinLocal": [
+          202.0,
+          165.0
+        ],
+        "chinUvY": 0.4319,
+        "headH_px": 146.123,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 376.0,
+        "centerXLocal": 208.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "sword_arm",
+          "role": "sword_arm",
+          "atlas": "knight_poses",
+          "localDst": {
+            "x": 0,
+            "y": 53,
+            "w": 188,
+            "h": 179
+          },
+          "pivotLocal": [
+            172.0,
+            191.0
+          ],
+          "fxAnchorLocal": [
+            6.0,
+            58.0
+          ],
+          "fxGuardLocal": [
+            111.0,
+            175.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 793,
+            "y": 404,
+            "w": 188,
+            "h": 179
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "rally_cheer",
+        "wingSpeed": 2.6,
+        "wingAmpDeg": 28.0,
+        "hopAmpPx": 10.0,
+        "eyes": "smile",
+        "blush": 0.55
+      }
+    },
+    "sleep": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 390,
+        "y": 404,
+        "w": 395,
+        "h": 241
+      },
+      "anchor": [
+        0.4962,
+        0.97925
+      ],
+      "stageScale": 1.97487,
+      "stageOffset": [
+        0.0,
+        2.5
+      ],
+      "metrics": {
+        "headTopLocal": [
+          104.0,
+          40.0
+        ],
+        "chinLocal": [
+          148.0,
+          197.0
+        ],
+        "chinUvY": 0.8174,
+        "headH_px": 163.049,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 236.0,
+        "centerXLocal": 196.0,
+        "targetGroundY": 950.5,
+        "footLockUvY": 0.74,
+        "airborne": false
+      },
+      "parts": [],
+      "penguinSync": {
+        "mode": "nap_sync",
+        "wingSpeed": 0.45,
+        "wingAmpDeg": 4.0,
+        "hopAmpPx": 0.0,
+        "eyes": "blink",
+        "blush": 0.3
+      }
+    },
+    "leap": {
+      "atlas": "actions",
+      "src": {
+        "x": 8,
+        "y": 8,
+        "w": 393,
+        "h": 393
+      },
+      "anchor": [
+        0.56489,
+        0.98728
+      ],
+      "stageScale": 2.28162,
+      "stageOffset": [
+        0.0,
+        -36.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          222.0,
+          26.0
+        ],
+        "chinLocal": [
+          228.0,
+          167.0
+        ],
+        "chinUvY": 0.4249,
+        "headH_px": 141.128,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 388.0,
+        "centerXLocal": 222.0,
+        "targetGroundY": 912.0,
+        "footLockUvY": 1.0,
+        "airborne": true
+      },
+      "parts": [],
+      "penguinSync": {
+        "mode": "leap_follow",
+        "wingSpeed": 2.2,
+        "wingAmpDeg": 24.0,
+        "hopAmpPx": 18.0,
+        "eyes": "smile",
+        "blush": 0.45
+      }
+    },
+    "command": {
+      "atlas": "actions",
+      "src": {
+        "x": 409,
+        "y": 8,
+        "w": 369,
+        "h": 387
+      },
+      "anchor": [
+        0.54743,
+        0.98191
+      ],
+      "stageScale": 2.26738,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          198.0,
+          23.0
+        ],
+        "chinLocal": [
+          200.0,
+          165.0
+        ],
+        "chinUvY": 0.4264,
+        "headH_px": 142.014,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 380.0,
+        "centerXLocal": 202.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "command_arm",
+          "role": "command_arm",
+          "atlas": "actions",
+          "localDst": {
+            "x": 70,
+            "y": 119,
+            "w": 108,
+            "h": 96
+          },
+          "pivotLocal": [
+            158.0,
+            184.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 8,
+            "y": 799,
+            "w": 108,
+            "h": 96
+          }
+        },
+        {
+          "id": "command_ring",
+          "role": "command_ring",
+          "atlas": "actions",
+          "localDst": {
+            "x": 0,
+            "y": 57,
+            "w": 115,
+            "h": 105
+          },
+          "pivotLocal": [
+            57.0,
+            105.0
+          ],
+          "zOrder": 20,
+          "src": {
+            "x": 800,
+            "y": 409,
+            "w": 115,
+            "h": 105
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "salute_relay",
+        "wingSpeed": 2.5,
+        "wingAmpDeg": 26.0,
+        "hopAmpPx": 7.0,
+        "eyes": "open",
+        "blush": 0.35
+      }
+    },
+    "note": {
+      "atlas": "actions",
+      "src": {
+        "x": 376,
+        "y": 409,
+        "w": 269,
+        "h": 380
+      },
+      "anchor": [
+        0.46097,
+        0.98947
+      ],
+      "stageScale": 2.2359,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          118.0,
+          19.0
+        ],
+        "chinLocal": [
+          120.0,
+          163.0
+        ],
+        "chinUvY": 0.4289,
+        "headH_px": 144.014,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 376.0,
+        "centerXLocal": 124.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "note_quill_hand",
+          "role": "note_quill_hand",
+          "atlas": "actions",
+          "localDst": {
+            "x": 2,
+            "y": 79,
+            "w": 70,
+            "h": 105
+          },
+          "pivotLocal": [
+            59.0,
+            173.0
+          ],
+          "fxAnchorLocal": [
+            60.0,
+            176.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 923,
+            "y": 409,
+            "w": 70,
+            "h": 105
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "peek_note",
+        "wingSpeed": 0.85,
+        "wingAmpDeg": 8.0,
+        "hopAmpPx": 3.0,
+        "tiltDeg": -8.0,
+        "eyes": "open",
+        "blush": 0.25
+      }
+    },
+    "guard": {
+      "atlas": "actions",
+      "src": {
+        "x": 8,
+        "y": 409,
+        "w": 360,
+        "h": 382
+      },
+      "anchor": [
+        0.50556,
+        0.98429
+      ],
+      "stageScale": 2.22048,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          172.0,
+          20.0
+        ],
+        "chinLocal": [
+          170.0,
+          165.0
+        ],
+        "chinUvY": 0.4319,
+        "headH_px": 145.014,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 376.0,
+        "centerXLocal": 182.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "guard_shield",
+          "role": "guard_shield",
+          "atlas": "actions",
+          "localDst": {
+            "x": 0,
+            "y": 112,
+            "w": 139,
+            "h": 176
+          },
+          "pivotLocal": [
+            65.0,
+            197.0
+          ],
+          "zOrder": 20,
+          "src": {
+            "x": 653,
+            "y": 409,
+            "w": 139,
+            "h": 176
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "alert_huddle",
+        "wingSpeed": 3.2,
+        "wingAmpDeg": 14.0,
+        "hopAmpPx": 2.0,
+        "crouchScaleY": 0.92,
+        "eyes": "open",
+        "blush": 0.1
+      }
+    }
+  },
+  "sprites": {
+    "ahoge": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 927,
+        "y": 519,
+        "w": 169,
+        "h": 100
+      },
+      "dst": {
+        "x": 359,
+        "y": 80,
+        "w": 169,
+        "h": 100
+      },
+      "anchor": [
+        0.8698,
+        0.54
+      ]
+    },
+    "blush_overlay": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 782,
+        "y": 634,
+        "w": 224,
+        "h": 64
+      },
+      "dst": {
+        "x": 396,
+        "y": 374,
+        "w": 224,
+        "h": 64
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "body_base": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 8,
+        "y": 8,
+        "w": 676,
+        "h": 883
+      },
+      "dst": {
+        "x": 174,
+        "y": 89,
+        "w": 676,
+        "h": 883
+      },
+      "anchor": [
+        0.4941,
+        0.9728
+      ]
+    },
+    "brow_angry": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 710,
+        "w": 208,
+        "h": 56
+      },
+      "dst": {
+        "x": 400,
+        "y": 280,
+        "w": 208,
+        "h": 56
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "brow_happy": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 908,
+        "y": 710,
+        "w": 208,
+        "h": 56
+      },
+      "dst": {
+        "x": 400,
+        "y": 280,
+        "w": 208,
+        "h": 56
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "brow_normal": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 774,
+        "w": 208,
+        "h": 56
+      },
+      "dst": {
+        "x": 400,
+        "y": 280,
+        "w": 208,
+        "h": 56
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "brow_sad": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 908,
+        "y": 774,
+        "w": 208,
+        "h": 56
+      },
+      "dst": {
+        "x": 400,
+        "y": 280,
+        "w": 208,
+        "h": 56
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_closed_left": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 833,
+        "y": 838,
+        "w": 94,
+        "h": 52
+      },
+      "dst": {
+        "x": 394,
+        "y": 346,
+        "w": 94,
+        "h": 52
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_closed_right": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 935,
+        "y": 838,
+        "w": 94,
+        "h": 52
+      },
+      "dst": {
+        "x": 534,
+        "y": 332,
+        "w": 94,
+        "h": 52
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_closed_smile_left": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1037,
+        "y": 838,
+        "w": 94,
+        "h": 52
+      },
+      "dst": {
+        "x": 394,
+        "y": 344,
+        "w": 94,
+        "h": 52
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_closed_smile_right": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1139,
+        "y": 838,
+        "w": 94,
+        "h": 52
+      },
+      "dst": {
+        "x": 534,
+        "y": 330,
+        "w": 94,
+        "h": 52
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_sparkle": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 902,
+        "w": 48,
+        "h": 48
+      },
+      "dst": {
+        "x": 431,
+        "y": 350,
+        "w": 48,
+        "h": 48
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_white_left": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 752,
+        "y": 838,
+        "w": 73,
+        "h": 55
+      },
+      "dst": {
+        "x": 412,
+        "y": 347,
+        "w": 73,
+        "h": 55
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eye_white_right": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1014,
+        "y": 634,
+        "w": 73,
+        "h": 58
+      },
+      "dst": {
+        "x": 536,
+        "y": 333,
+        "w": 73,
+        "h": 58
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eyelid_left": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1157,
+        "y": 634,
+        "w": 88,
+        "h": 57
+      },
+      "dst": {
+        "x": 399,
+        "y": 334,
+        "w": 88,
+        "h": 57
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eyelid_right": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1124,
+        "y": 774,
+        "w": 92,
+        "h": 56
+      },
+      "dst": {
+        "x": 532,
+        "y": 320,
+        "w": 92,
+        "h": 56
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eyelid_skin_left": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 634,
+        "w": 82,
+        "h": 68
+      },
+      "dst": {
+        "x": 406,
+        "y": 336,
+        "w": 82,
+        "h": 68
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "eyelid_skin_right": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1104,
+        "y": 519,
+        "w": 82,
+        "h": 70
+      },
+      "dst": {
+        "x": 534,
+        "y": 322,
+        "w": 82,
+        "h": 70
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "front_bangs_overlay": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 519,
+        "w": 227,
+        "h": 107
+      },
+      "dst": {
+        "x": 395,
+        "y": 259,
+        "w": 227,
+        "h": 107
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "iris_left": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 838,
+        "w": 52,
+        "h": 56
+      },
+      "dst": {
+        "x": 430,
+        "y": 347,
+        "w": 52,
+        "h": 56
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "iris_right": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1095,
+        "y": 634,
+        "w": 54,
+        "h": 58
+      },
+      "dst": {
+        "x": 541,
+        "y": 333,
+        "w": 54,
+        "h": 58
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mouth_0": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 748,
+        "y": 902,
+        "w": 56,
+        "h": 44
+      },
+      "dst": {
+        "x": 487,
+        "y": 394,
+        "w": 56,
+        "h": 44
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mouth_1": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 812,
+        "y": 902,
+        "w": 56,
+        "h": 44
+      },
+      "dst": {
+        "x": 487,
+        "y": 394,
+        "w": 56,
+        "h": 44
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mouth_2": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 876,
+        "y": 902,
+        "w": 56,
+        "h": 44
+      },
+      "dst": {
+        "x": 487,
+        "y": 394,
+        "w": 56,
+        "h": 44
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mouth_3": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 940,
+        "y": 902,
+        "w": 56,
+        "h": 44
+      },
+      "dst": {
+        "x": 487,
+        "y": 394,
+        "w": 56,
+        "h": 44
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mouth_4": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1004,
+        "y": 902,
+        "w": 56,
+        "h": 44
+      },
+      "dst": {
+        "x": 487,
+        "y": 394,
+        "w": 56,
+        "h": 44
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mouth_5": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 1068,
+        "y": 902,
+        "w": 56,
+        "h": 44
+      },
+      "dst": {
+        "x": 487,
+        "y": 394,
+        "w": 56,
+        "h": 44
+      },
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "peeking_torso": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 306,
+        "w": 460,
+        "h": 205
+      },
+      "dst": {
+        "x": 127,
+        "y": 202,
+        "w": 259,
+        "h": 115
+      },
+      "anchor": [
+        0.5,
+        1.0
+      ]
+    },
+    "ribbon_tails": {
+      "atlas": "knight_rig",
+      "src": {
+        "x": 692,
+        "y": 8,
+        "w": 163,
+        "h": 290
+      },
+      "dst": {
+        "x": 637,
+        "y": 241,
+        "w": 163,
+        "h": 290
+      },
+      "anchor": [
+        0.2393,
+        0.0793
+      ]
+    },
+    "wave": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 8,
+        "y": 8,
+        "w": 351,
+        "h": 388
+      },
+      "anchor": [
+        0.55271,
+        0.98711
+      ],
+      "stageScale": 2.23476,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          196.0,
+          23.0
+        ],
+        "chinLocal": [
+          201.0,
+          167.0
+        ],
+        "chinUvY": 0.4304,
+        "headH_px": 144.087,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 383.0,
+        "centerXLocal": 194.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "wave_arm",
+          "role": "wave_arm",
+          "atlas": "knight_poses",
+          "localDst": {
+            "x": 30,
+            "y": 101,
+            "w": 138,
+            "h": 109
+          },
+          "pivotLocal": [
+            146.0,
+            174.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 8,
+            "y": 763,
+            "w": 138,
+            "h": 109
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "cheer_hop",
+        "wingSpeed": 3.4,
+        "wingAmpDeg": 32.0,
+        "hopAmpPx": 16.0,
+        "eyes": "smile",
+        "blush": 0.72
+      }
+    },
+    "read": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 8,
+        "y": 404,
+        "w": 374,
+        "h": 351
+      },
+      "anchor": [
+        0.48663,
+        0.98291
+      ],
+      "stageScale": 2.1529,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          168.0,
+          19.0
+        ],
+        "chinLocal": [
+          181.0,
+          168.0
+        ],
+        "chinUvY": 0.4786,
+        "headH_px": 149.566,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 345.0,
+        "centerXLocal": 182.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.74,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "read_eyes_closed",
+          "role": "read_eyes_closed",
+          "atlas": "knight_poses",
+          "localDst": {
+            "x": 126,
+            "y": 102,
+            "w": 108,
+            "h": 54
+          },
+          "pivotLocal": [
+            180.0,
+            129.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 154,
+            "y": 763,
+            "w": 108,
+            "h": 54
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "study_lean",
+        "wingSpeed": 0.75,
+        "wingAmpDeg": 7.0,
+        "hopAmpPx": 2.0,
+        "tiltDeg": -7.5,
+        "eyes": "open",
+        "blush": 0.22
+      }
+    },
+    "sword": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 367,
+        "y": 8,
+        "w": 378,
+        "h": 382
+      },
+      "anchor": [
+        0.55026,
+        0.98429
+      ],
+      "stageScale": 2.20362,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          196.0,
+          19.0
+        ],
+        "chinLocal": [
+          202.0,
+          165.0
+        ],
+        "chinUvY": 0.4319,
+        "headH_px": 146.123,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 376.0,
+        "centerXLocal": 208.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "sword_arm",
+          "role": "sword_arm",
+          "atlas": "knight_poses",
+          "localDst": {
+            "x": 0,
+            "y": 53,
+            "w": 188,
+            "h": 179
+          },
+          "pivotLocal": [
+            172.0,
+            191.0
+          ],
+          "fxAnchorLocal": [
+            6.0,
+            58.0
+          ],
+          "fxGuardLocal": [
+            111.0,
+            175.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 793,
+            "y": 404,
+            "w": 188,
+            "h": 179
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "rally_cheer",
+        "wingSpeed": 2.6,
+        "wingAmpDeg": 28.0,
+        "hopAmpPx": 10.0,
+        "eyes": "smile",
+        "blush": 0.55
+      }
+    },
+    "sleep": {
+      "atlas": "knight_poses",
+      "src": {
+        "x": 390,
+        "y": 404,
+        "w": 395,
+        "h": 241
+      },
+      "anchor": [
+        0.4962,
+        0.97925
+      ],
+      "stageScale": 1.97487,
+      "stageOffset": [
+        0.0,
+        2.5
+      ],
+      "metrics": {
+        "headTopLocal": [
+          104.0,
+          40.0
+        ],
+        "chinLocal": [
+          148.0,
+          197.0
+        ],
+        "chinUvY": 0.8174,
+        "headH_px": 163.049,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 236.0,
+        "centerXLocal": 196.0,
+        "targetGroundY": 950.5,
+        "footLockUvY": 0.74,
+        "airborne": false
+      },
+      "parts": [],
+      "penguinSync": {
+        "mode": "nap_sync",
+        "wingSpeed": 0.45,
+        "wingAmpDeg": 4.0,
+        "hopAmpPx": 0.0,
+        "eyes": "blink",
+        "blush": 0.3
+      }
+    },
+    "leap": {
+      "atlas": "actions",
+      "src": {
+        "x": 8,
+        "y": 8,
+        "w": 393,
+        "h": 393
+      },
+      "anchor": [
+        0.56489,
+        0.98728
+      ],
+      "stageScale": 2.28162,
+      "stageOffset": [
+        0.0,
+        -36.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          222.0,
+          26.0
+        ],
+        "chinLocal": [
+          228.0,
+          167.0
+        ],
+        "chinUvY": 0.4249,
+        "headH_px": 141.128,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 388.0,
+        "centerXLocal": 222.0,
+        "targetGroundY": 912.0,
+        "footLockUvY": 1.0,
+        "airborne": true
+      },
+      "parts": [],
+      "penguinSync": {
+        "mode": "leap_follow",
+        "wingSpeed": 2.2,
+        "wingAmpDeg": 24.0,
+        "hopAmpPx": 18.0,
+        "eyes": "smile",
+        "blush": 0.45
+      }
+    },
+    "command": {
+      "atlas": "actions",
+      "src": {
+        "x": 409,
+        "y": 8,
+        "w": 369,
+        "h": 387
+      },
+      "anchor": [
+        0.54743,
+        0.98191
+      ],
+      "stageScale": 2.26738,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          198.0,
+          23.0
+        ],
+        "chinLocal": [
+          200.0,
+          165.0
+        ],
+        "chinUvY": 0.4264,
+        "headH_px": 142.014,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 380.0,
+        "centerXLocal": 202.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "command_arm",
+          "role": "command_arm",
+          "atlas": "actions",
+          "localDst": {
+            "x": 70,
+            "y": 119,
+            "w": 108,
+            "h": 96
+          },
+          "pivotLocal": [
+            158.0,
+            184.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 8,
+            "y": 799,
+            "w": 108,
+            "h": 96
+          }
+        },
+        {
+          "id": "command_ring",
+          "role": "command_ring",
+          "atlas": "actions",
+          "localDst": {
+            "x": 0,
+            "y": 57,
+            "w": 115,
+            "h": 105
+          },
+          "pivotLocal": [
+            57.0,
+            105.0
+          ],
+          "zOrder": 20,
+          "src": {
+            "x": 800,
+            "y": 409,
+            "w": 115,
+            "h": 105
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "salute_relay",
+        "wingSpeed": 2.5,
+        "wingAmpDeg": 26.0,
+        "hopAmpPx": 7.0,
+        "eyes": "open",
+        "blush": 0.35
+      }
+    },
+    "note": {
+      "atlas": "actions",
+      "src": {
+        "x": 376,
+        "y": 409,
+        "w": 269,
+        "h": 380
+      },
+      "anchor": [
+        0.46097,
+        0.98947
+      ],
+      "stageScale": 2.2359,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          118.0,
+          19.0
+        ],
+        "chinLocal": [
+          120.0,
+          163.0
+        ],
+        "chinUvY": 0.4289,
+        "headH_px": 144.014,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 376.0,
+        "centerXLocal": 124.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "note_quill_hand",
+          "role": "note_quill_hand",
+          "atlas": "actions",
+          "localDst": {
+            "x": 2,
+            "y": 79,
+            "w": 70,
+            "h": 105
+          },
+          "pivotLocal": [
+            59.0,
+            173.0
+          ],
+          "fxAnchorLocal": [
+            60.0,
+            176.0
+          ],
+          "zOrder": 10,
+          "src": {
+            "x": 923,
+            "y": 409,
+            "w": 70,
+            "h": 105
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "peek_note",
+        "wingSpeed": 0.85,
+        "wingAmpDeg": 8.0,
+        "hopAmpPx": 3.0,
+        "tiltDeg": -8.0,
+        "eyes": "open",
+        "blush": 0.25
+      }
+    },
+    "guard": {
+      "atlas": "actions",
+      "src": {
+        "x": 8,
+        "y": 409,
+        "w": 360,
+        "h": 382
+      },
+      "anchor": [
+        0.50556,
+        0.98429
+      ],
+      "stageScale": 2.22048,
+      "stageOffset": [
+        0.0,
+        4.0
+      ],
+      "metrics": {
+        "headTopLocal": [
+          172.0,
+          20.0
+        ],
+        "chinLocal": [
+          170.0,
+          165.0
+        ],
+        "chinUvY": 0.4319,
+        "headH_px": 145.014,
+        "scaledHeadH": 322.0,
+        "groundYLocal": 376.0,
+        "centerXLocal": 182.0,
+        "targetGroundY": 952.0,
+        "footLockUvY": 0.78,
+        "airborne": false
+      },
+      "parts": [
+        {
+          "id": "guard_shield",
+          "role": "guard_shield",
+          "atlas": "actions",
+          "localDst": {
+            "x": 0,
+            "y": 112,
+            "w": 139,
+            "h": 176
+          },
+          "pivotLocal": [
+            65.0,
+            197.0
+          ],
+          "zOrder": 20,
+          "src": {
+            "x": 653,
+            "y": 409,
+            "w": 139,
+            "h": 176
+          }
+        }
+      ],
+      "penguinSync": {
+        "mode": "alert_huddle",
+        "wingSpeed": 3.2,
+        "wingAmpDeg": 14.0,
+        "hopAmpPx": 2.0,
+        "crouchScaleY": 0.92,
+        "eyes": "open",
+        "blush": 0.1
+      }
+    }
+  },
+  "penguin": {
+    "coordinateSpace": {
+      "width": 1024,
+      "height": 1024,
+      "footBaseY": 864,
+      "centerX": 508
+    },
+    "companionStageAnchor": {
+      "offsetX": 236,
+      "offsetY": 16,
+      "scale": 0.34
+    },
+    "pivots": {
+      "left_wing": [
+        336.0,
+        642.0
+      ],
+      "right_wing": [
+        680.0,
+        642.0
+      ],
+      "body_center": [
+        508.0,
+        620.0
+      ],
+      "foot_base_y": 864.0
+    },
+    "nodes": [
+      {
+        "id": "penguin_root",
+        "parent": null,
+        "pivot": [
+          508.0,
+          864.0
+        ],
+        "zOrder": 0
+      },
+      {
+        "id": "penguin_wing_left",
+        "parent": "penguin_root",
+        "sprite": "penguin_wing_left",
+        "pivot": [
+          336.0,
+          642.0
+        ],
+        "zOrder": 5,
+        "flapRangeDeg": [
+          -22.0,
+          42.0
+        ]
+      },
+      {
+        "id": "penguin_wing_right",
+        "parent": "penguin_root",
+        "sprite": "penguin_wing_right",
+        "pivot": [
+          680.0,
+          642.0
+        ],
+        "zOrder": 6,
+        "flapRangeDeg": [
+          -42.0,
+          22.0
+        ]
+      },
+      {
+        "id": "penguin_body",
+        "parent": "penguin_root",
+        "sprite": "penguin_body",
+        "pivot": [
+          508.0,
+          864.0
+        ],
+        "zOrder": 10
+      },
+      {
+        "id": "penguin_blush",
+        "parent": "penguin_body",
+        "sprite": "penguin_blush_overlay",
+        "pivot": [
+          508.0,
+          476.0
+        ],
+        "zOrder": 15
+      },
+      {
+        "id": "penguin_eyes",
+        "parent": "penguin_body",
+        "smile": "penguin_eyes_smile",
+        "blink": "penguin_eyes_blink",
+        "zOrder": 20
+      }
+    ],
+    "sprites": {
+      "penguin_blush_overlay": {
+        "atlas": "penguin_rig",
+        "src": {
+          "x": 556,
+          "y": 325,
+          "w": 356,
+          "h": 62
+        },
+        "dst": {
+          "x": 330,
+          "y": 446,
+          "w": 356,
+          "h": 62
+        },
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "penguin_body": {
+        "atlas": "penguin_rig",
+        "src": {
+          "x": 8,
+          "y": 8,
+          "w": 540,
+          "h": 712
+        },
+        "dst": {
+          "x": 242,
+          "y": 163,
+          "w": 540,
+          "h": 712
+        },
+        "anchor": [
+          0.4926,
+          0.9846
+        ]
+      },
+      "penguin_eyes_blink": {
+        "atlas": "penguin_rig",
+        "src": {
+          "x": 556,
+          "y": 137,
+          "w": 274,
+          "h": 86
+        },
+        "dst": {
+          "x": 372,
+          "y": 392,
+          "w": 274,
+          "h": 86
+        },
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "penguin_eyes_smile": {
+        "atlas": "penguin_rig",
+        "src": {
+          "x": 556,
+          "y": 231,
+          "w": 274,
+          "h": 86
+        },
+        "dst": {
+          "x": 372,
+          "y": 392,
+          "w": 274,
+          "h": 86
+        },
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "penguin_wing_left": {
+        "atlas": "penguin_rig",
+        "src": {
+          "x": 697,
+          "y": 8,
+          "w": 129,
+          "h": 120
+        },
+        "dst": {
+          "x": 222,
+          "y": 613,
+          "w": 129,
+          "h": 120
+        },
+        "anchor": [
+          0.8837,
+          0.2417
+        ]
+      },
+      "penguin_wing_right": {
+        "atlas": "penguin_rig",
+        "src": {
+          "x": 556,
+          "y": 8,
+          "w": 133,
+          "h": 121
+        },
+        "dst": {
+          "x": 666,
+          "y": 613,
+          "w": 133,
+          "h": 121
+        },
+        "anchor": [
+          0.1053,
+          0.2397
+        ]
+      }
+    }
+  },
+  "peekingTorso": {
+    "atlas": "knight_rig",
+    "sprite": "peeking_torso",
+    "canvasSize": [
+      512,
+      384
+    ],
+    "rimY": 311,
+    "masterScale": 0.562,
+    "masterLedgeY": 676.5,
+    "masterCenterX": 578.0,
+    "dst512": {
+      "x": 127.3,
+      "y": 201.69,
+      "w": 258.52,
+      "h": 115.21
+    },
+    "neckPivot512": [
+      256.0,
+      215.5
+    ],
+    "headAlign": {
+      "scale": 0.564,
+      "canonNeckPivot": [
+        516.0,
+        452.0
+      ],
+      "offsetX512": 0.0,
+      "offsetY512": 0.0,
+      "maxHeadTiltDeg": 3.5,
+      "headClipPolyCanon": [
+        [
+          0,
+          0
+        ],
+        [
+          1024,
+          0
+        ],
+        [
+          1024,
+          540
+        ],
+        [
+          718,
+          540
+        ],
+        [
+          710,
+          476
+        ],
+        [
+          620,
+          478
+        ],
+        [
+          578,
+          470
+        ],
+        [
+          566,
+          462
+        ],
+        [
+          566,
+          445
+        ],
+        [
+          542,
+          444
+        ],
+        [
+          539,
+          456
+        ],
+        [
+          516,
+          458
+        ],
+        [
+          494,
+          456
+        ],
+        [
+          492,
+          446
+        ],
+        [
+          464,
+          448
+        ],
+        [
+          464,
+          465
+        ],
+        [
+          446,
+          472
+        ],
+        [
+          402,
+          488
+        ],
+        [
+          340,
+          488
+        ],
+        [
+          250,
+          470
+        ],
+        [
+          0,
+          470
+        ]
+      ]
+    },
+    "pawsBounds512": {
+      "minY": 310,
+      "maxY": 322,
+      "leftX": [
+        212,
+        242
+      ],
+      "rightX": [
+        267,
+        297
+      ]
+    },
+    "src": {
+      "x": 692,
+      "y": 306,
+      "w": 460,
+      "h": 205
+    },
+    "neckPivot": [
+      256.0,
+      215.5
+    ]
+  }
+}

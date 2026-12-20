@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "id": "local.team-check",
+  "name": "开工清单",
+  "version": "2.0.0",
+  "description": "增加机主参与的圆桌概览、圆桌入口和可选的本机测试模板。",
+  "page": {
+    "title": "准备协作与圆桌",
+    "intro": "检查团队规模与最近参与的圆桌。选择一个入口，继续安排任务或讨论。",
+    "metrics": ["members", "roundtables"],
+    "links": ["grants", "desk", "roundtable"]
+  },
+  "widget": {"label": "圆桌速查", "metric": "roundtables"},
+  "providers": [
+    {"id": "studio", "name": "开工清单 · 本机模型", "base_url": "http://127.0.0.1:1234/v1", "protocols": ["chat"]}
+  ]
+}

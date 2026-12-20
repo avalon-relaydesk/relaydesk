@@ -1,0 +1,62 @@
+version = 1
+SPDX-PackageName = "RelayDesk (Avalon RelayDesk)"
+SPDX-PackageSupplier = "RelayDesk / Avalon Contributors"
+SPDX-PackageDownloadLocation = "NOASSERTION"
+
+# 1. Default repository source code, tests, scripts, workflows & documentation: GNU AGPL-3.0-or-later
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2025-2026 RelayDesk / Avalon Contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# 2. Stage 0 Permissive Protocol & Plugin SDK Packages (0 AGPL imports): Apache-2.0
+[[annotations]]
+path = [
+  "packages/avalon-protocol/**",
+  "packages/avalon-plugin-sdk/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2025-2026 RelayDesk / Avalon Contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# 3. Vendored Frontend Third-Party Libraries: MIT
+[[annotations]]
+path = [
+  "web/vendor/modern-normalize.css",
+  "web/vendor/prism-avalon.css",
+  "web/vendor/prism-bash.min.js",
+  "web/vendor/prism-clike.min.js",
+  "web/vendor/prism-core.js",
+  "web/vendor/prism-css.min.js",
+  "web/vendor/prism-diff.min.js",
+  "web/vendor/prism-javascript.min.js",
+  "web/vendor/prism-json.min.js",
+  "web/vendor/prism-python.min.js",
+  "web/vendor/prism-typescript.min.js",
+  "web/vendor/tabler-sprite.svg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "Upstream MIT authors (see web/vendor/LICENSES.txt and docs/oss-licenses-manifest.md)"
+SPDX-License-Identifier = "MIT"
+
+# Preserve the Markdown terms shipped with Marked along with the MIT notices.
+[[annotations]]
+path = ["web/vendor/marked.umd.js", "web/vendor/LICENSES.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "See web/vendor/LICENSES.txt for upstream attributions including John Gruber"
+SPDX-License-Identifier = "MIT AND BSD-3-Clause"
+
+# 4. Self-Hosted Open-Source Variable Fonts: SIL OFL-1.1
+[[annotations]]
+path = "assets/brand/avalon/fonts/*.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = "The Inter Project Authors; The JetBrains Mono Project Authors (see assets/brand/avalon/ASSETS_LICENSE.md)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# 5. Project logo only. Neutral SVG artwork and the icon generator keep their source terms.
+[[annotations]]
+path = "assets/brand/avalon/identity/logo/avalon.png"
+precedence = "override"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Avalon-Logo"

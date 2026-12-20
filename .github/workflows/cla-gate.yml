@@ -1,0 +1,21 @@
+name: CLA review pending
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  rights-review:
+    name: Contributor rights review required
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - name: Block acceptance while contributor agreements are drafts
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            core.setFailed('Contributor agreement intake is closed. Do not post signatures or personal data. See docs/CLA.md and docs/CCLA.md.')

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN" data-color-scheme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Avalon · Saber 2.5D Starlight Rig 典藏交互展示台</title>
+    <link rel="icon" href="/brand/avalon.png">
+    <link rel="stylesheet" href="/vendor/modern-normalize.css">
+    <link rel="stylesheet" href="/saber-showcase.css">
+    <script src="/starlight-rig.js" defer></script>
+    <script src="/live2d-bridge.js" defer></script>
+    <script src="/saber-showcase.js" defer></script>
+  </head>
+  <body class="sc-body" data-stage-bg="starlight" data-zoom="1" data-compare="off" data-tier="tier-a">
+    <header class="sc-header">
+      <div class="sc-brand-wrap">
+        <img class="sc-brand-mark" src="/brand/avalon.png" alt="" width="32" height="32">
+        <div class="sc-title-group">
+          <h1 class="sc-title">Avalon · Saber 2.5D Starlight Rig</h1>
+          <span id="sc-tier-badge" class="sc-tier-badge" data-tier="tier-a">Tier-A · 5 层脸栈与 9 姿态全骨骼</span>
+        </div>
+      </div>
+
+      <div class="sc-hud" role="status" aria-label="实时渲染工程遥测">
+        <span class="sc-hud-chip">
+          <span class="sc-hud-label">FPS</span>
+          <strong id="hud-fps" class="sc-hud-val">0</strong>
+        </span>
+        <span class="sc-hud-chip">
+          <span class="sc-hud-label">WebGL2</span>
+          <strong id="hud-gl" class="sc-hud-val">0/2</strong>
+        </span>
+        <span class="sc-hud-chip">
+          <span class="sc-hud-label">后端</span>
+          <strong id="hud-backend" class="sc-hud-val">WebGL2</strong>
+        </span>
+        <span class="sc-hud-chip">
+          <span class="sc-hud-label">Tier</span>
+          <strong id="hud-tier" class="sc-hud-val">Tier-A</strong>
+        </span>
+        <span class="sc-hud-chip">
+          <span class="sc-hud-label">减弱动效</span>
+          <strong id="hud-rm" class="sc-hud-val">关闭</strong>
+        </span>
+        <a class="sc-back-link" href="/" title="返回 Avalon 主工作区">
+          <svg viewBox="0 0 24 24" class="sc-icon-svg" aria-hidden="true" focusable="false">
+            <path d="M15 6l-6 6l6 6"></path>
+          </svg>
+          <span>主工作区</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="sc-main">
+      <section class="sc-stage-column" aria-label="2.5D 实时互动展示舞台">
+        <div id="sc-stage-deck" class="sc-stage-deck" data-stage-bg="starlight" data-zoom="1" data-compare="off">
+          <article class="sc-frame sc-frame-live" id="sc-live-frame">
+            <div class="sc-frame-bar">
+              <span class="sc-frame-kicker" id="sc-live-label">实时 2.5D 舞台 · 圣光骑士 Saber &amp; 星冠企鹅</span>
+              <span class="sc-frame-meta" id="sc-live-state-pill">站姿 · 平静</span>
+            </div>
+            <div id="sc-stage-viewport" class="sc-viewport" role="region" aria-label="点击 Saber 头部、披风或右下企鹅进行互动">
+              <div class="sc-starlight-ornament" aria-hidden="true"></div>
+              <div class="sc-zoom-layer" id="sc-live-zoom-layer" data-wf-docked="0">
+                <canvas id="showcase-webgl-canvas" class="sc-stage-canvas" width="960" height="960" aria-label="Saber 2.5D WebGL2 实时画布"></canvas>
+                <canvas id="showcase-2d-canvas" class="sc-stage-canvas" width="960" height="960" hidden aria-label="Saber 2.5D Canvas 2D 实时画布"></canvas>
+              </div>
+              <div id="sc-mini-composer-dock" class="sc-mini-composer-dock" data-dock-mode="docked" data-dock-sub="idle" data-live-face="0" hidden aria-label="模拟聊天输入框与 2D 骑士趴窗区">
+                <div class="sc-mini-mascot-back">
+                  <img id="sc-mini-head-img" class="sc-mini-mascot-img" src="/brand/mascot/saber-mascot-knight.webp" alt="2D 圣光骑士趴窗头像" decoding="async">
+                  <canvas id="sc-mini-live-face" class="sc-mini-live-face" width="224" height="168" aria-hidden="true"></canvas>
+                  <svg class="sc-mini-zzz" viewBox="0 0 42 42" aria-hidden="true" focusable="false">
+                    <path class="sc-mini-zzz-path is-1" d="M6,32 L15,32 L6,39 L15,39"></path>
+                    <path class="sc-mini-zzz-path is-2" d="M16,19 L26,19 L16,27 L26,27"></path>
+                    <path class="sc-mini-zzz-path is-3" d="M27,6 L38,6 L27,15 L38,15"></path>
+                  </svg>
+                </div>
+                <div class="sc-mini-composer-bar">
+                  <span id="sc-mini-composer-text" class="sc-mini-composer-text">模拟聊天输入框 · 发消息到原帖…</span>
+                  <span id="sc-mini-composer-pill" class="sc-mini-composer-pill">趴窗陪伴</span>
+                </div>
+                <div class="sc-mini-mascot-front">
+                  <img id="sc-mini-paws-img" class="sc-mini-mascot-img" src="/brand/mascot/saber-mascot-paws.webp" alt="2D 圣光骑士露指手套" decoding="async">
+                </div>
+              </div>
+              <div id="sc-freeze-banner" class="sc-freeze-banner" hidden>中间帧定格检查中</div>
+              <div id="sc-wf-status-pill" class="sc-wf-status-pill" data-tone="neutral" hidden></div>
+              <div id="sc-interaction-toast" class="sc-interaction-toast" role="status" aria-live="polite" data-active="0"></div>
+            </div>
+            <div class="sc-frame-foot">
+              <span class="sc-hint-text" id="sc-stage-hint">点击 Saber 头部 / 披风或右下角星冠企鹅触发双向弹性互动</span>
+              <span class="sc-zoom-readout" id="sc-zoom-readout">100%</span>
+            </div>
+          </article>
+
+          <article class="sc-frame sc-frame-ref" id="sc-ref-frame" hidden>
+            <div class="sc-frame-bar">
+              <span class="sc-frame-kicker">获批原画 1:1 透明参照</span>
+              <span class="sc-frame-meta">saber-knight-reference.webp</span>
+            </div>
+            <div class="sc-viewport sc-ref-viewport">
+              <div class="sc-starlight-ornament" aria-hidden="true"></div>
+              <div class="sc-zoom-layer" id="sc-ref-zoom-layer">
+                <img id="sc-ref-img" class="sc-ref-img" src="/brand/saber-knight-reference.webp" alt="圣光骑士 Saber 获批原画 1:1 透明参照图" width="1024" height="1024">
+              </div>
+            </div>
+            <div class="sc-frame-foot">
+              <span class="sc-hint-text">与左侧同步共享底色与 100% / 200% 倍镜倍率，便于 1:1 像素比对</span>
+              <span class="sc-zoom-readout" id="sc-ref-zoom-readout">100%</span>
+            </div>
+          </article>
+        </div>
+
+        <section class="sc-wf-strip" id="sc-wf-strip" aria-label="工作流实景一键演练条（11 态全剧本）">
+          <div class="sc-wf-head">
+            <h2 class="sc-panel-title">工作流实景一键演练条 · 趴窗 ↔ 跃出 11 态全剧本</h2>
+            <div class="sc-wf-head-actions">
+              <button type="button" id="btn-wf-autoloop" class="sc-toggle-pill" aria-pressed="false">自动演示完整闭环</button>
+              <button type="button" id="btn-wf-exit" class="sc-toggle-pill" hidden>退出实景演练</button>
+            </div>
+          </div>
+          <div class="sc-wf-grid" role="group" aria-label="11 态工作流实景剧本">
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="idle" data-wf-zone="docked" aria-pressed="false"><span class="sc-wf-num">01</span><span>空闲趴窗</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="typing" data-wf-zone="docked" aria-pressed="false"><span class="sc-wf-num">02</span><span>专注看字</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="nap" data-wf-zone="docked" aria-pressed="false"><span class="sc-wf-num">03</span><span>90s小憩</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="leap" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">04</span><span>跃窗起跳</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="note" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">05</span><span>记笔记</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="read" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">06</span><span>捧书思考</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="command" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">07</span><span>星环指挥</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="sword" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">08</span><span>持剑执行</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="gate" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">09</span><span>等待拍板</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="report" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">10</span><span>挥手报捷</span></button>
+            <button type="button" class="sc-btn sc-wf-btn" data-wf="guard" data-wf-zone="deployed" aria-pressed="false"><span class="sc-wf-num">11</span><span>星盾告警</span></button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sc-controls" aria-label="2.5D 交互与验收控制台">
+        <section class="sc-panel">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">角色形态</h2>
+            <span class="sc-panel-sub" id="sc-form-sub">Tier-A 全骨骼</span>
+          </div>
+          <div class="sc-btn-grid sc-grid-forms" role="group" aria-label="切换 Saber 形态">
+            <button type="button" class="sc-btn" data-form="knight" aria-pressed="true">圣光骑士</button>
+            <button type="button" class="sc-btn" data-form="scholar" aria-pressed="false">智慧学者</button>
+            <button type="button" class="sc-btn" data-form="traveler" aria-pressed="false">星海旅人</button>
+            <button type="button" class="sc-btn" data-form="explorer" aria-pressed="false">未来探索者</button>
+            <button type="button" class="sc-btn" data-form="poet" aria-pressed="false">梦境诗人</button>
+          </div>
+          <p id="sc-tier-note" class="sc-tier-note" hidden>当前为 Tier-B 透明去圆框柔体微动模式（支持胸肩呼吸、发梢衣摆微风波动、±6° 视差与轻拍星屑；不含眨眼与虹膜追视）。</p>
+        </section>
+
+        <section class="sc-panel" id="sc-panel-expression">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">表情预设</h2>
+            <span class="sc-panel-sub">6 档 5 层脸栈</span>
+          </div>
+          <div class="sc-btn-grid sc-grid-3" role="group" aria-label="切换 Saber 表情">
+            <button type="button" class="sc-btn" data-expr="calm" aria-pressed="true">平静</button>
+            <button type="button" class="sc-btn" data-expr="happy" aria-pressed="false">开心</button>
+            <button type="button" class="sc-btn" data-expr="focused" aria-pressed="false">认真</button>
+            <button type="button" class="sc-btn" data-expr="surprised" aria-pressed="false">惊讶</button>
+            <button type="button" class="sc-btn" data-expr="thinking" aria-pressed="false">思考</button>
+            <button type="button" class="sc-btn" data-expr="angry" aria-pressed="false">生气</button>
+          </div>
+        </section>
+
+        <section class="sc-panel" id="sc-panel-pose">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">9 大姿态演出</h2>
+            <span class="sc-panel-sub">双图集 · 企鹅全态联演</span>
+          </div>
+          <div class="sc-btn-grid sc-grid-poses" role="group" aria-label="切换 Saber 9 大全身姿态">
+            <button type="button" class="sc-btn" data-pose="idle" aria-pressed="true">站姿 (5层活人)</button>
+            <button type="button" class="sc-btn" data-pose="wave" aria-pressed="false">挥手 Wink</button>
+            <button type="button" class="sc-btn" data-pose="read" aria-pressed="false">捧书阅读</button>
+            <button type="button" class="sc-btn" data-pose="sword" aria-pressed="false">持圣光剑</button>
+            <button type="button" class="sc-btn" data-pose="sleep" aria-pressed="false">趴睡小憩</button>
+            <button type="button" class="sc-btn" data-pose="leap" aria-pressed="false">跃窗起跳</button>
+            <button type="button" class="sc-btn" data-pose="command" aria-pressed="false">星环指挥</button>
+            <button type="button" class="sc-btn" data-pose="note" aria-pressed="false">羽毛笔记</button>
+            <button type="button" class="sc-btn" data-pose="guard" aria-pressed="false">星盾警戒</button>
+          </div>
+        </section>
+
+        <section class="sc-panel" id="sc-panel-gaze">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">视线追踪</h2>
+            <button type="button" id="btn-gaze-follow" class="sc-toggle-pill" aria-pressed="true">自由追鼠：开</button>
+          </div>
+          <div class="sc-btn-grid sc-grid-3" role="group" aria-label="视线极限检验">
+            <button type="button" class="sc-btn" data-gaze-preset="left" aria-pressed="false">极限左</button>
+            <button type="button" class="sc-btn" data-gaze-preset="center" aria-pressed="false">回中</button>
+            <button type="button" class="sc-btn" data-gaze-preset="right" aria-pressed="false">极限右</button>
+          </div>
+        </section>
+
+        <section class="sc-panel" id="sc-panel-blink">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">眨眼检验</h2>
+            <button type="button" id="btn-blink-auto" class="sc-toggle-pill" aria-pressed="true">自动眨眼：开</button>
+          </div>
+          <div class="sc-slider-row">
+            <label for="slider-blink" class="sc-slider-label">闭眼度</label>
+            <input id="slider-blink" class="sc-range" type="range" min="0" max="100" step="1" value="0" aria-label="手动冻结眨眼百分比">
+            <output id="out-blink" class="sc-slider-val" for="slider-blink">0%</output>
+          </div>
+          <div class="sc-btn-grid sc-grid-3" role="group" aria-label="快捷眨眼检验点">
+            <button type="button" class="sc-btn" data-blink-preset="0">0% 睁眼</button>
+            <button type="button" class="sc-btn" data-blink-preset="50">50% 半闭</button>
+            <button type="button" class="sc-btn" data-blink-preset="100">100% 全闭</button>
+          </div>
+        </section>
+
+        <section class="sc-panel" id="sc-panel-mouth">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">口型与 LipSync</h2>
+            <button type="button" id="btn-speak-demo" class="sc-toggle-pill" aria-pressed="false">模拟说话：关</button>
+          </div>
+          <div class="sc-slider-row">
+            <label for="slider-mouth" class="sc-slider-label">嘴型档位</label>
+            <input id="slider-mouth" class="sc-range" type="range" min="0" max="5" step="1" value="0" aria-label="六档独立嘴型切换">
+            <output id="out-mouth" class="sc-slider-val" for="slider-mouth">mouth_0</output>
+          </div>
+        </section>
+
+        <section class="sc-panel">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">底色 · 倍镜 · 原画盲测</h2>
+            <span class="sc-panel-sub">双背景验边</span>
+          </div>
+          <div class="sc-btn-grid sc-grid-3" role="group" aria-label="切换舞台背景色">
+            <button type="button" class="sc-btn" data-bg="starlight" aria-pressed="true">星空圣殿</button>
+            <button type="button" class="sc-btn" data-bg="dark" aria-pressed="false">纯深黑</button>
+            <button type="button" class="sc-btn" data-bg="white" aria-pressed="false">纯洁白</button>
+          </div>
+          <div class="sc-btn-grid sc-grid-3 sc-row-gap" role="group" aria-label="倍镜倍率与原画参照">
+            <button type="button" class="sc-btn" data-zoom-btn="1" aria-pressed="true">100%</button>
+            <button type="button" class="sc-btn" data-zoom-btn="2" aria-pressed="false">200% 倍镜</button>
+            <button type="button" id="btn-compare-ref" class="sc-btn" aria-pressed="false">1:1 原画对照</button>
+          </div>
+        </section>
+
+        <section class="sc-panel">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">互动 · 中间帧定格 · 后端</h2>
+            <span class="sc-panel-sub">验收控制</span>
+          </div>
+          <div class="sc-btn-grid sc-grid-2" role="group" aria-label="直接互动触发">
+            <button type="button" id="btn-pat-saber" class="sc-btn sc-btn-accent">轻拍 Saber</button>
+            <button type="button" id="btn-pat-penguin" class="sc-btn sc-btn-accent">逗星冠企鹅</button>
+            <button type="button" id="btn-freeze-pat" class="sc-btn">定格轻拍 120ms</button>
+            <button type="button" id="btn-freeze-pose" class="sc-btn">定格切姿 120ms</button>
+          </div>
+          <div class="sc-btn-grid sc-grid-3 sc-row-gap" role="group" aria-label="恢复实时与渲染后端切换">
+            <button type="button" id="btn-resume-live" class="sc-btn">恢复实时</button>
+            <button type="button" class="sc-btn" data-renderer-btn="webgl2" aria-pressed="true">WebGL2</button>
+            <button type="button" class="sc-btn" data-renderer-btn="canvas2d" aria-pressed="false">Canvas 2D</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

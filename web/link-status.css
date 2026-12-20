@@ -1,0 +1,54 @@
+#connections-view {container: links / inline-size;}
+#connections-view :is(h1, h2, small, strong, p, code, dd) {min-width:0; overflow-wrap:anywhere;}
+#connections-view .link-heading {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+#connections-view h1 {margin:0; font-size:22px; font-weight:650;}
+#connections-view h2 {font-size:15px; line-height:1.45; font-weight:600; margin:0;}
+#connections-view :is(small, p, dt) {color:var(--muted); font-size:var(--text-sm); line-height:1.65;}
+#connections-view > small {display:block; margin:6px 0 12px; font-variant-numeric:tabular-nums;}
+#connections-view .link-note:empty {display:none;}
+#connections-view .link-note {margin:8px 0 12px; color:var(--accent);}
+#connections-view :is(.link-actions, .link-tools) {display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+#connections-view .link-actions {margin-top:16px;}
+#connections-view :is(.link-section,.link-numbers) {border:1px solid var(--line); background:var(--card); border-radius:12px; margin:12px 0;}
+#connections-view .link-numbers {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); overflow:hidden;}
+#connections-view .link-numbers > div {padding:15px; background:var(--card); display:grid; gap:5px; align-content:start;}
+#connections-view .link-numbers strong {font-size:clamp(19px,3.1cqi,26px); line-height:1.35; font-weight:650; font-variant-numeric:tabular-nums;}
+#connections-view .link-numbers > div:first-child strong {color:var(--accent);}
+#connections-view .link-section {padding:14px 18px 13px;}
+#connections-view .link-section .link-heading {padding-bottom:11px;}
+#connections-view .link-section > p {margin:0; padding:11px 0 0; border-top:1px solid var(--line);}
+#connections-view :is(.link-service, .link-peer) {border-top:1px solid var(--line);}
+#connections-view :is(.link-service, summary) {font-size:13px; align-items:center; display:grid; gap:8px 12px; padding:12px 0;}
+#connections-view .link-service {grid-template-columns:88px minmax(0,1fr) auto 58px;}
+#connections-view .link-service > small {text-align:center;}
+#connections-view .link-address {display:grid; gap:3px; min-width:0;}
+#connections-view code {color:var(--fg); font-size:12px; white-space:normal; background:none; border:0; padding:0; user-select:text;}
+#connections-view .link-section > p + p {border:0; padding-top:4px;}
+#connections-view .link-badge {display:inline-flex; width:max-content; padding:3px 8px; border-radius:7px; color:var(--muted); background:var(--pill); font-size:12px;}
+#connections-view .link-badge:is([data-state=verified], [data-state=online]) {background:var(--green-soft); color:var(--green);}
+#connections-view .link-badge:is([data-state=mismatch], [data-state=invalid], [data-state=unreachable]) {background:var(--red-soft); color:var(--red);}
+#connections-view .link-badge:is([data-state=clock_skew], [data-state=idle], [data-state=candidate]) {background:var(--amber-soft); color:var(--amber);}
+#connections-view summary {grid-template-columns:12px minmax(110px,1fr) auto minmax(105px,.82fr) auto; cursor:pointer; list-style:none;}
+#connections-view summary::before {content:""; width:6px; height:6px; border:solid var(--muted); border-width:1.5px 1.5px 0 0; transform:rotate(45deg);}
+#connections-view details[open] summary::before {transform:rotate(135deg);}
+#connections-view summary:hover strong {color:var(--accent);}
+#connections-view dl {margin:0 0 12px; display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; padding:12px 16px; border-radius:8px; background:var(--card-2);}
+#connections-view dd {margin:0; font-size:13px; color:var(--fg); line-height:1.55; font-variant-numeric:tabular-nums;}
+#connections-view .link-proof {display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px;}
+#connections-view [data-proof=verified] {color:var(--green);}
+#connections-view :is([data-proof=failed],[data-proof=unsigned]) {color:var(--red);}
+@container links (max-width:640px) {
+  #connections-view .link-numbers {grid-template-columns:repeat(2,minmax(0,1fr));}
+  #connections-view .link-section {padding:12px;}
+  #connections-view summary {grid-template-columns:10px minmax(0,1fr) auto;}
+  #connections-view summary small:first-of-type {grid-column:2;}
+  #connections-view summary small:last-child {text-align:right;}
+}
+@container links (max-width:500px) {
+  #connections-view .link-service {grid-template-columns:minmax(0,1fr) auto;}
+  #connections-view .link-address {grid-column:1; grid-row:2;}
+  #connections-view .link-badge {justify-self:end;}
+  #connections-view .link-numbers > div {padding:12px;}
+  #connections-view dl {gap:5px 10px; padding:10px;}
+  #connections-view .link-tools {gap:5px;}
+}

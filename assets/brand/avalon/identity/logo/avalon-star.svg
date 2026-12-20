@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Handoff">
+  <rect width="64" height="64" rx="15" fill="#17283c"/>
+  <g fill="none" stroke-linecap="round" stroke-width="6">
+    <path stroke="#68d7cb" d="M17 23h29"/>
+    <path stroke="#edf6ff" d="M18 41h29"/>
+  </g>
+  <circle fill="#68d7cb" cx="46" cy="23" r="7"/>
+  <circle fill="#edf6ff" cx="18" cy="41" r="7"/>
+</svg>

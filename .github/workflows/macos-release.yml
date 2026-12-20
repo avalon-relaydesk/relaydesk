@@ -1,0 +1,352 @@
+name: Avalon macOS Release (Native Tauri v2 .app + .dmg)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  build-macos:
+    if: vars.AVALON_RELEASE_ACTIVE == 'true' && vars.AVALON_REPOSITORY == github.repository
+    name: Build macOS .app & .dmg (${{ matrix.dmg_suffix }})
+    runs-on: ${{ matrix.runs_on }}
+    timeout-minutes: 45
+    env:
+      TARGET_TRIPLE: ${{ matrix.target }}
+    environment: release-macos-build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            target: aarch64-apple-darwin
+            runs_on: macos-latest
+            dmg_suffix: AppleSilicon-arm64
+            expected_file_arch: arm64
+          - arch: x86_64
+            target: x86_64-apple-darwin
+            runs_on: macos-15-intel
+            dmg_suffix: Intel-x64
+            expected_file_arch: x86_64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Set up Rust stable (${{ matrix.target }})
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Verify zero-secret publication gate, brand assets & core tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --upgrade pip
+          python3 -m pip install Pillow -r requirements-binding.txt "websockets==15.0.1"
+          python3 -m probes.publication_check
+          python3 scripts/sync_brand_assets.py --check
+          for script in scripts/*.sh scripts/start_macos.command desktop/scripts/*.sh; do
+            if [ -f "${script}" ]; then
+              bash -n "${script}"
+              zsh -n "${script}"
+            fi
+          done
+          TESTS=(
+            tests/test_agent_adapters.py
+            tests/test_allowances.py
+            tests/test_model_config.py
+            tests/test_gateway_bridge_and_agents.py
+            tests/test_v35_desktop_wave_a.py
+            tests/test_v35_desktop_wave_b.py
+            tests/test_v33_island_dock.py
+          )
+          for opt in tests/test_macos_runtime.py tests/test_macos_desktop_contract.py; do
+            if [ -f "${opt}" ]; then
+              TESTS+=("${opt}")
+            fi
+          done
+          python3 -m unittest "${TESTS[@]}" -v
+
+      - name: Install Tauri CLI, generate macOS icons & verify splash
+        working-directory: desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run icons
+          npm run check:dist
+
+      - name: Stage standalone macOS Python runtime (${{ matrix.target }})
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash desktop/scripts/stage_macos_python.sh --arch "$TARGET_TRIPLE"
+
+      - name: Run Rust desktop unit tests
+        working-directory: desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Native macOS Avalon.app and .dmg (${{ matrix.target }})
+        working-directory: desktop
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_CERTIFICATE: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          set -euo pipefail
+          # tauri-bundler checks var_os("APPLE_CERTIFICATE").is_some(), not non-empty;
+          # unset any empty APPLE_* secrets so unsigned/ad-hoc builds do not crash Keychain import.
+          [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || unset APPLE_SIGNING_IDENTITY
+          [ -n "${APPLE_CERTIFICATE:-}" ] || unset APPLE_CERTIFICATE
+          [ -n "${APPLE_CERTIFICATE_PASSWORD:-}" ] || unset APPLE_CERTIFICATE_PASSWORD
+          [ -n "${APPLE_ID:-}" ] || unset APPLE_ID
+          [ -n "${APPLE_PASSWORD:-}" ] || unset APPLE_PASSWORD
+          [ -n "${APPLE_TEAM_ID:-}" ] || unset APPLE_TEAM_ID
+
+          find ../desk ../saber_agent src-tauri/bundled-python \
+            -type d -name "__pycache__" -prune -exec rm -rf {} + 2>/dev/null || true
+
+          # Skip Finder AppleScript bundle_dmg.sh on headless CI when ad-hoc signing;
+          # .dmg is packaged deterministically with hdiutil after inside-out codesign below.
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            TAURI_BUNDLES="app,dmg"
+          else
+            TAURI_BUNDLES="app"
+          fi
+          npx tauri build \
+            --config src-tauri/tauri.macos.conf.json \
+            --target "$TARGET_TRIPLE" \
+            --bundles "${TAURI_BUNDLES}"
+
+      - name: Sign (ad-hoc fallback), verify codesign, Mach-O arch & bundled .app /healthz smoke
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          TARGET_TRIPLE: ${{ matrix.target }}
+          EXPECTED_FILE_ARCH: ${{ matrix.expected_file_arch }}
+          DMG_SUFFIX: ${{ matrix.dmg_suffix }}
+        run: |
+          set -euo pipefail
+          BUNDLE_ROOT="desktop/src-tauri/target/${TARGET_TRIPLE}/release/bundle"
+          if [ ! -d "${BUNDLE_ROOT}" ]; then
+            BUNDLE_ROOT="desktop/src-tauri/target/release/bundle"
+          fi
+
+          APP_PATH="$(find "${BUNDLE_ROOT}/macos" -maxdepth 1 -name '*.app' -print | head -n 1)"
+          if [ -z "${APP_PATH}" ] || [ ! -d "${APP_PATH}" ]; then
+            echo "ERROR: Missing .app bundle in ${BUNDLE_ROOT}/macos" >&2
+            exit 1
+          fi
+
+          # 1. Inside-out ad-hoc codesign (Resources/python Mach-O binaries -> Avalon.app) when no
+          #    Apple signing identity secret is configured, then package .dmg once via hdiutil.
+          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "No APPLE_SIGNING_IDENTITY secret; applying inside-out ad-hoc codesign..."
+            xattr -cr "${APP_PATH}"
+            if [ -d "${APP_PATH}/Contents/Resources/python" ]; then
+              while IFS= read -r -d '' macho_file; do
+                if file -b "${macho_file}" | grep -q "Mach-O"; then
+                  codesign --force --sign - "${macho_file}"
+                fi
+              done < <(find "${APP_PATH}/Contents/Resources/python" -type f -print0)
+            fi
+            codesign --force --deep --sign - "${APP_PATH}"
+            codesign --verify --deep --strict "${APP_PATH}"
+
+            mkdir -p "${BUNDLE_ROOT}/dmg"
+            DMG_PATH="${BUNDLE_ROOT}/dmg/Avalon.dmg"
+            STAGE_DMG="$(mktemp -d "${RUNNER_TEMP}/avalon-dmg-stage.XXXXXX")"
+            cp -R "${APP_PATH}" "${STAGE_DMG}/"
+            ln -s /Applications "${STAGE_DMG}/Applications"
+            rm -f "${DMG_PATH}"
+            hdiutil create \
+              -volname "Avalon" \
+              -srcfolder "${STAGE_DMG}" \
+              -ov \
+              -format UDZO \
+              "${DMG_PATH}" >/dev/null
+            rm -rf "${STAGE_DMG}"
+          else
+            codesign --verify --deep --strict "${APP_PATH}"
+            DMG_PATH="$(find "${BUNDLE_ROOT}/dmg" -maxdepth 1 -name '*.dmg' -print | head -n 1)"
+            if [ -z "${DMG_PATH}" ] || [ ! -f "${DMG_PATH}" ]; then
+              echo "ERROR: Missing .dmg installer in ${BUNDLE_ROOT}/dmg" >&2
+              exit 1
+            fi
+          fi
+
+          # 2. Verify Mach-O architecture of both the Tauri binary and bundled Python interpreter.
+          EXEC_NAME="$(plutil -extract CFBundleExecutable raw "${APP_PATH}/Contents/Info.plist")"
+          APP_BIN="${APP_PATH}/Contents/MacOS/${EXEC_NAME}"
+          BUNDLED_PY="${APP_PATH}/Contents/Resources/python/bin/python3"
+
+          APP_FILE_DESC="$(file -bL "${APP_BIN}")"
+          PY_FILE_DESC="$(file -bL "${BUNDLED_PY}")"
+          echo "App binary:    ${APP_FILE_DESC}"
+          echo "Bundled Py:    ${PY_FILE_DESC}"
+          if [[ "${APP_FILE_DESC}" != *"${EXPECTED_FILE_ARCH}"* ]]; then
+            echo "ERROR: App binary architecture mismatch (expected ${EXPECTED_FILE_ARCH})" >&2
+            exit 1
+          fi
+          if [[ "${PY_FILE_DESC}" != *"${EXPECTED_FILE_ARCH}"* ]]; then
+            echo "ERROR: Bundled Python architecture mismatch (expected ${EXPECTED_FILE_ARCH})" >&2
+            exit 1
+          fi
+
+          # 3. Live headless smoke test using ONLY the bundled Python inside Avalon.app:
+          #    must serve /healthz HTTP 200 and write ZERO files inside Avalon.app!
+          RESOURCES_DIR="${APP_PATH}/Contents/Resources"
+          BEFORE_LIST="${RUNNER_TEMP}/resources-before-${DMG_SUFFIX}.txt"
+          AFTER_LIST="${RUNNER_TEMP}/resources-after-${DMG_SUFFIX}.txt"
+          SMOKE_STATE="${RUNNER_TEMP}/avalon-smoke-state-${DMG_SUFFIX}"
+          SMOKE_LOG="${RUNNER_TEMP}/avalon-smoke-${DMG_SUFFIX}.log"
+          rm -rf "${SMOKE_STATE}"
+          mkdir -p "${SMOKE_STATE}"
+          (cd "${RESOURCES_DIR}" && find . -maxdepth 4 | sort) > "${BEFORE_LIST}"
+
+          SMOKE_PID=""
+          cleanup_smoke() {
+            if [ -n "${SMOKE_PID}" ] && kill -0 "${SMOKE_PID}" 2>/dev/null; then
+              kill -TERM "${SMOKE_PID}" 2>/dev/null || true
+              for _ in $(seq 1 25); do
+                kill -0 "${SMOKE_PID}" 2>/dev/null || break
+                sleep 0.2
+              done
+              kill -KILL "${SMOKE_PID}" 2>/dev/null || true
+              wait "${SMOKE_PID}" 2>/dev/null || true
+            fi
+          }
+          trap cleanup_smoke EXIT
+
+          (
+            cd "${RESOURCES_DIR}"
+            exec env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="${RESOURCES_DIR}" \
+              "${BUNDLED_PY}" -B -X utf8 -m desk.service run \
+                --state "${SMOKE_STATE}" \
+                --port 18765 \
+                --catalog "${RESOURCES_DIR}/fixtures/catalog.json" \
+                --auto-discover-agents \
+                --no-lan-peer
+          ) >"${SMOKE_LOG}" 2>&1 </dev/null &
+          SMOKE_PID=$!
+
+          READY=0
+          for _ in $(seq 1 50); do
+            if curl -fsS --max-time 2 http://127.0.0.1:18765/healthz >/dev/null 2>&1; then
+              READY=1
+              break
+            fi
+            sleep 0.5
+          done
+          if [ "${READY}" -ne 1 ]; then
+            echo "ERROR: Bundled Avalon.app service did not return /healthz HTTP 200." >&2
+            cat "${SMOKE_LOG}" >&2 || true
+            exit 1
+          fi
+          echo "Bundled Avalon.app /healthz HTTP 200 verified!"
+
+          cleanup_smoke
+          SMOKE_PID=""
+          trap - EXIT
+
+          if [ -e "${RESOURCES_DIR}/.relay" ]; then
+            echo "ERROR: .relay was written inside Avalon.app/Contents/Resources!" >&2
+            exit 1
+          fi
+          (cd "${RESOURCES_DIR}" && find . -maxdepth 4 | sort) > "${AFTER_LIST}"
+          diff -u "${BEFORE_LIST}" "${AFTER_LIST}"
+          echo "Verified ZERO files written inside Avalon.app!"
+
+          # 4. Verify DMG image integrity and collect standardized artifact + SHA256SUMS.txt.
+          hdiutil verify "${DMG_PATH}"
+          APP_VER="$(python3 -c 'import json; print(json.load(open("desktop/src-tauri/tauri.conf.json", encoding="utf-8"))["version"])')"
+          OUT_DMG="Avalon-${APP_VER}-${DMG_SUFFIX}.dmg"
+          rm -rf release-artifacts
+          mkdir -p release-artifacts
+          cp -f "${DMG_PATH}" "release-artifacts/${OUT_DMG}"
+          (
+            cd release-artifacts
+            shasum -a 256 "${OUT_DMG}" > SHA256SUMS.txt
+            cp SHA256SUMS.txt "SHA256SUMS-${DMG_SUFFIX}.txt"
+          )
+          ls -lh release-artifacts/
+          cat release-artifacts/SHA256SUMS.txt
+
+      - name: Upload macOS Release Artifact (${{ matrix.dmg_suffix }})
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avalon-macos-${{ matrix.dmg_suffix }}
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish-release:
+    permissions:
+      contents: write
+    environment: release-macos-prod
+    name: Publish macOS GitHub Release Assets
+    needs: build-macos
+    if: vars.AVALON_RELEASE_ACTIVE == 'true' && vars.AVALON_REPOSITORY == github.repository && (startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all macOS build artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: avalon-macos-*
+          merge-multiple: true
+          path: combined-artifacts
+
+      - name: Build combined SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd combined-artifacts
+          rm -f SHA256SUMS.txt
+          sha256sum *.dmg > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -lh
+
+      - name: Attach macOS .dmg and SHA256SUMS to GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
+        with:
+          files: |
+            combined-artifacts/*.dmg
+            combined-artifacts/SHA256SUMS.txt
+          draft: true
+          generate_release_notes: true

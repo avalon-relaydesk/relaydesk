@@ -1,0 +1,6 @@
+# Shell launchers must retain their shebang and LF on Windows checkouts.
+*.sh text eol=lf
+*.command text eol=lf
+*.woff2 binary
+*.webp binary
+assets/brand/avalon/identity/logo/avalon.png binary

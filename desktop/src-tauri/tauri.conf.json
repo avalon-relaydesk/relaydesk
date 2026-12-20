@@ -1,0 +1,122 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Avalon",
+  "version": "3.5.1",
+  "identifier": "io.relaydesk.desktop",
+  "build": {
+    "beforeDevCommand": "node scripts/run_icons.mjs",
+    "beforeBuildCommand": "node scripts/run_icons.mjs",
+    "frontendDist": [
+      "../dist/index.html",
+      "../dist/splash.css",
+      "../dist/splash.js",
+      "icons/128x128.png"
+    ]
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Avalon",
+        "url": "index.html",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "resizable": true,
+        "decorations": true,
+        "visible": false
+      },
+      {
+        "label": "quick-panel",
+        "title": "Avalon · 快捷状态浮窗",
+        "url": "index.html?panel=quick",
+        "width": 420,
+        "height": 620,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": false,
+        "resizable": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false
+      },
+      {
+        "label": "dynamic-island",
+        "title": "Avalon · 灵动岛",
+        "url": "index.html?island=1",
+        "width": 520,
+        "height": 420,
+        "center": false,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false
+      },
+      {
+        "label": "saber-pet",
+        "title": "Avalon · Saber 桌面宠物",
+        "url": "index.html?pet=1",
+        "width": 280,
+        "height": 368,
+        "center": false,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:* ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../desk/": "desk/",
+      "../../packages/avalon-plugin-sdk/avalon_plugin_sdk/": "packages/avalon-plugin-sdk/avalon_plugin_sdk/",
+      "../../packages/avalon-plugin-sdk/LICENSE": "packages/avalon-plugin-sdk/LICENSE",
+      "../../saber_agent/": "saber_agent/",
+      "../../web/": "web/",
+      "../../assets/brand/avalon/": "assets/brand/avalon/",
+      "../../fixtures/": "fixtures/",
+      "../../desktop/relay_service_entry.py": "desktop/relay_service_entry.py",
+      "../../requirements-binding.txt": "requirements-binding.txt",
+      "../../requirements-binding.lock": "requirements-binding.lock",
+      "../../LICENSE": "LICENSE",
+      "../../TRADEMARKS.md": "TRADEMARKS.md",
+      "../../NOTICE": "NOTICE"
+    },
+    "linux": {
+      "deb": {
+        "depends": []
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
+    }
+  }
+}

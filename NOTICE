@@ -1,0 +1,71 @@
+RelayDesk (Avalon RelayDesk)
+Copyright (c) 2025-2026 RelayDesk / Avalon Contributors
+
+This product includes software developed by the RelayDesk / Avalon project.
+
+========================================================================
+REPOSITORY LICENSING STRUCTURE (see REUSE.toml for exact path mappings)
+========================================================================
+
+1. Core Source Code (GNU AGPL-3.0-or-later)
+   Unless otherwise noted in REUSE.toml or a package-level LICENSE file,
+   all source code in this repository is licensed under the GNU Affero
+   General Public License, Version 3.0 or (at your option) any later
+   version. See the root LICENSE file and docs/LICENSING_FAQ.md.
+
+2. Stage 0 Permissive Packages (Apache-2.0)
+   The following physically decoupled packages (zero AGPL runtime
+   imports) are licensed under the Apache License, Version 2.0:
+     - packages/avalon-protocol/
+     - packages/avalon-plugin-sdk/
+   See each package's LICENSE file and docs/LICENSE_ROADMAP.md.
+
+3. Vendored frontend libraries
+   Preserve the MIT notices for Marked, PrismJS, Tabler Icons and
+   modern-normalize, including the Markdown BSD-3-Clause terms that
+   accompany Marked. See web/vendor/LICENSES.txt.
+
+4. Other third-party components
+   Selected dependencies are documented in docs/oss-licenses-manifest.md.
+   Verify the actual Python, Rust, desktop and platform payloads and
+   their separate obligations before distributing a build.
+
+5. Self-Hosted Typography Assets (SIL OFL-1.1)
+   InterVariable.woff2 (Copyright (c) 2016 The Inter Project Authors)
+   and JetBrainsMono-Variable.woff2 (Copyright 2020 The JetBrains Mono
+   Project Authors) under assets/brand/avalon/fonts/ are licensed under
+   the SIL Open Font License, Version 1.1. Verbatim license text is
+   included in assets/brand/avalon/ASSETS_LICENSE.md.
+
+6. Avalon application logo and neutral interface symbols
+   The standard source tree includes one project logo at
+   assets/brand/avalon/identity/logo/avalon.png.
+   All rights reserved. See LICENSES/LicenseRef-Avalon-Logo.txt.
+   No additional rights to the logo, trademark rights or endorsement
+   are granted here. No claim of trademark registration is made.
+   Pure FOSS distributions omit the logo and icons derived from it.
+   Neutral interface symbols and the fallback icon generator remain
+   under AGPL-3.0-or-later. Original mascot, scene and character WebP
+   assets are omitted. See assets/brand/avalon/ASSETS_LICENSE.md.
+
+Production reference only. Earlier project materials referenced VRoid Studio,
+VRoid_V110_Female_v1.1.3.vrm and hinzka/52blendshapes-for-VRoid-face.
+No VRM file, production model or facial shape dataset is included here.
+See https://github.com/hinzka/52blendshapes-for-VRoid-face for upstream
+information. No license to those absent files is offered here.
+
+========================================================================
+7. BYOK Compliance & Third-Party Trademark Non-Affiliation
+========================================================================
+Avalon / RelayDesk is self-hosted open-source software operating as a
+local BYOK (Bring Your Own Key) model gateway and multi-agent relay.
+Project maintainers do not operate public API proxy services or account
+pools. Users are solely responsible for complying with upstream model
+provider Terms of Service and applicable laws (see LEGAL_AND_COMPLIANCE.md).
+
+OpenAI, ChatGPT, Codex, Anthropic, Claude, Claude Code, Google, Gemini,
+Antigravity, GitHub, GitHub Copilot, Cursor, Windsurf, DeepSeek, Qwen,
+Moonshot/Kimi, Zhipu/GLM, MiniMax, Pixiv/VRoid Studio, and all other
+referenced product names are trademarks of their respective owners.
+Avalon / RelayDesk has no affiliation with or endorsement by any of these
+entities (see TRADEMARK_POLICY.md).

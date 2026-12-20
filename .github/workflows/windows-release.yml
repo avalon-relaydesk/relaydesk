@@ -1,0 +1,366 @@
+name: RelayDesk Windows Release (3-Stage Firewall-Isolated Build + SLSA L2)
+
+# Three-stage hardened Windows release pipeline:
+#   Job 1 (windows-latest, contents: read):
+#     Stage 1: Verify tag ancestry on main + dynamic Tag == package.json == Cargo.toml == tauri.conf.json
+#     Stage 2: Online prefetch with SHA-256 verification (embedded Python 3.13.17, pinned cargo-tauri.exe, cargo fetch)
+#     Stage 3: TRUE Windows Defender Firewall Default-Deny Outbound (Allow ONLY Runner.Worker/Listener + loopback/DNS)
+#              -> Offline Tauri NSIS/MSI + Portable ZIP build -> Strict 3-bundle + LICENSE/TRADEMARKS/NOTICE assertion
+#              -> Immutable SHA-256 digests exported via $env:GITHUB_OUTPUT
+#   Job 2 (ubuntu-latest, harden-runner, Protected Environment `release-windows-prod` manual approval):
+#     Re-verifies downloaded artifacts byte-for-byte against Job 1 immutable GITHUB_OUTPUT hashes
+#     -> Generates SLSA L2 build provenance (`actions/attest-build-provenance`) -> Publishes Draft Release.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      default_form:
+        description: 'Default Saber form for Windows Portable DEV-UNSIGNED bundle'
+        required: false
+        default: 'traveler'
+        type: choice
+        options:
+          - traveler
+          - scholar
+          - explorer
+          - poet
+          - knight
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release-singleton
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: 'utf-8'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  build-windows-artifacts:
+    if: vars.AVALON_RELEASE_ACTIVE == 'true' && vars.AVALON_REPOSITORY == github.repository
+    name: Build Windows NSIS/MSI & Portable Artifacts (Firewall-Isolated)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      release_version: ${{ steps.meta.outputs.release_version }}
+      portable_name: ${{ steps.hashes.outputs.portable_name }}
+      portable_sha256: ${{ steps.hashes.outputs.portable_sha256 }}
+      nsis_name: ${{ steps.hashes.outputs.nsis_name }}
+      nsis_sha256: ${{ steps.hashes.outputs.nsis_sha256 }}
+      msi_name: ${{ steps.hashes.outputs.msi_name }}
+      msi_sha256: ${{ steps.hashes.outputs.msi_sha256 }}
+
+    steps:
+      - name: Checkout repository (full history for main ancestry check, no persisted credentials)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Set up Rust stable (pinned commit SHA)
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Stage 1 — Verify Tag Ancestry, Dynamic Version Parity & Isolated Publication Gate
+        id: meta
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          PUBLICATION_DENY_HASHES: ${{ secrets.PUBLICATION_DENY_HASHES }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Isolated check replacing legacy `python -m probes.publication_check`
+          python -I probes/publication_check.py --repo-root "$env:GITHUB_WORKSPACE"
+          if ($LASTEXITCODE -ne 0) { throw "publication_check gate failed" }
+
+          python -I scripts/ci/check_license_boundary.py --repo-root "$env:GITHUB_WORKSPACE"
+          if ($LASTEXITCODE -ne 0) { throw "license boundary check failed" }
+
+          $pkgJson = Get-Content -Raw desktop/package.json | ConvertFrom-Json
+          $tauriConf = Get-Content -Raw desktop/src-tauri/tauri.conf.json | ConvertFrom-Json
+          $cargoToml = Get-Content -Raw desktop/src-tauri/Cargo.toml
+          $cargoMatch = [regex]::Match($cargoToml, '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $cargoMatch.Success) { throw "Cannot parse version from desktop/src-tauri/Cargo.toml" }
+
+          $pkgVer = [string]$pkgJson.version
+          $tauriVer = [string]$tauriConf.version
+          $cargoVer = [string]$cargoMatch.Groups[1].Value
+
+          if ($pkgVer -ne $cargoVer -or $pkgVer -ne $tauriVer) {
+            throw "Version mismatch: package.json=$pkgVer, Cargo.toml=$cargoVer, tauri.conf.json=$tauriVer"
+          }
+
+          if ($env:EVENT_NAME -eq 'push') {
+            git fetch --no-tags origin main
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE -ne 0) {
+              throw "Release tag HEAD is NOT an ancestor of origin/main!"
+            }
+            $tagVer = $env:REF_NAME.TrimStart('v')
+            if ($tagVer -ne $pkgVer) {
+              throw "Release tag version ($tagVer) != manifest version ($pkgVer)"
+            }
+            $artifactTag = "v$pkgVer"
+          } else {
+            $artifactTag = "v${pkgVer}-DEV-UNSIGNED-$($env:RUN_ID)"
+          }
+
+          "release_version=$artifactTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Validated release version tag: $artifactTag"
+
+      - name: Stage 2 — Online SHA-256 Verified Dependency & Toolchain Prefetch (Standalone Binary)
+        shell: pwsh
+        env:
+          TAURI_CLI_URL: https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.9.6/cargo-tauri-x86_64-pc-windows-msvc.zip
+          TAURI_CLI_SHA256: 948787119b5b8bc5e1e9bd9f5452c3853888c7eac7009012b71aa39a3192c13b
+          EMBED_PY_URL: https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
+          EMBED_PY_SHA256: 9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # 1. Fetch & verify standalone cargo-tauri.exe (zero npm package-runner supply-chain risk!)
+          $TauriZip = Join-Path $env:RUNNER_TEMP 'cargo-tauri.zip'
+          $TauriDir = Join-Path $env:RUNNER_TEMP 'tauri-cli-bin'
+          Invoke-WebRequest -Uri $env:TAURI_CLI_URL -OutFile $TauriZip -UseBasicParsing
+          $ActualTauriSha = (Get-FileHash -Path $TauriZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($ActualTauriSha -ne $env:TAURI_CLI_SHA256) {
+            throw "SHA-256 mismatch for cargo-tauri.zip: expected $($env:TAURI_CLI_SHA256), got $ActualTauriSha"
+          }
+          Expand-Archive -Path $TauriZip -DestinationPath $TauriDir -Force
+          if (-not (Test-Path (Join-Path $TauriDir 'cargo-tauri.exe'))) {
+            throw "cargo-tauri.exe missing from verified archive"
+          }
+
+          # 2. Fetch & verify Embedded Python 3.13.17 (strict isolated python313._pth: NO `import site`, NO `..`)
+          $EmbedZip = Join-Path $env:RUNNER_TEMP 'python-3.13.17-embed-amd64.zip'
+          $TargetDir = 'desktop/src-tauri/bundled-python'
+          Invoke-WebRequest -Uri $env:EMBED_PY_URL -OutFile $EmbedZip -UseBasicParsing
+          $ActualPySha = (Get-FileHash -Path $EmbedZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($ActualPySha -ne $env:EMBED_PY_SHA256) {
+            throw "SHA-256 mismatch for python-3.13.17-embed-amd64.zip: expected $($env:EMBED_PY_SHA256), got $ActualPySha"
+          }
+          if (Test-Path $TargetDir) { Remove-Item -Recurse -Force $TargetDir }
+          New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
+          Expand-Archive -Path $EmbedZip -DestinationPath $TargetDir -Force
+
+          # Hardened ._pth file: omit `..` and `import site` so embedded Python stays strictly isolated
+          $PthFile = Join-Path $TargetDir 'python313._pth'
+          @(
+            'python313.zip'
+            '.'
+            'Lib/site-packages'
+          ) -join "`r`n" | Set-Content -Path $PthFile -Encoding Ascii
+
+          $SitePackages = Join-Path $TargetDir 'Lib/site-packages'
+          New-Item -ItemType Directory -Force -Path $SitePackages | Out-Null
+
+          # 3. Prefetch Python dependencies (use --require-hashes when lockfile exists)
+          if (Test-Path requirements-release.lock) {
+            python -m pip install --no-cache-dir --require-hashes --only-binary=:all: `
+              --target $SitePackages --platform win_amd64 --python-version 3.13 --implementation cp `
+              --no-compile -r requirements-release.lock
+          } else {
+            python -m pip install --no-cache-dir --only-binary=:all: `
+              --target $SitePackages --platform win_amd64 --python-version 3.13 --implementation cp `
+              --no-compile -r requirements-binding.txt websockets==15.0.1
+          }
+          python -m pip install --no-cache-dir --only-binary=:all: Pillow -r requirements-binding.txt
+
+          # 4. Prefetch all Rust crates while online (Stage 3 builds with CARGO_NET_OFFLINE=true + Firewall Default-Deny)
+          Push-Location desktop/src-tauri
+          if (Test-Path Cargo.lock) {
+            cargo fetch --locked
+          } else {
+            cargo fetch
+          }
+          Pop-Location
+
+      - name: Stage 3 — Firewall Default-Deny Offline Build & Strict 3-Bundle Assertion
+        id: hashes
+        shell: pwsh
+        env:
+          DEFAULT_FORM: ${{ inputs.default_form || 'traveler' }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.release_version }}
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $TauriExe = Join-Path $env:RUNNER_TEMP 'tauri-cli-bin\cargo-tauri.exe'
+          $RuleGroup = 'Avalon-Stage3-Offline-Build'
+
+          # Locate GitHub Actions Runner binaries so control-plane heartbeat remains alive under Default-Deny
+          $RunnerProcesses = Get-Process -Name 'Runner.Worker','Runner.Listener' -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty Path -Unique
+          if (-not $RunnerProcesses) {
+            throw "Could not resolve Runner.Worker.exe / Runner.Listener.exe paths before enabling Default-Deny firewall"
+          }
+
+          $OrigProfiles = Get-NetFirewallProfile | Select-Object Name, DefaultOutboundAction
+          try {
+            # Enable TRUE kernel-level Windows Defender Firewall Default-Deny Outbound
+            foreach ($procPath in $RunnerProcesses) {
+              New-NetFirewallRule -DisplayName "Allow-GHA-Runner-$(Split-Path $procPath -Leaf)" `
+                -Group $RuleGroup -Direction Outbound -Program $procPath -Action Allow -Profile Any | Out-Null
+            }
+            New-NetFirewallRule -DisplayName "Allow-Loopback-Stage3" `
+              -Group $RuleGroup -Direction Outbound -RemoteAddress 127.0.0.0/8,::1 -Action Allow -Profile Any | Out-Null
+            New-NetFirewallRule -DisplayName "Allow-DNS-Stage3" `
+              -Group $RuleGroup -Direction Outbound -Protocol UDP -RemotePort 53 -Action Allow -Profile Any | Out-Null
+            Set-NetFirewallProfile -Profile Domain,Public,Private -DefaultOutboundAction Block
+
+            Write-Host "Windows Defender Firewall Default-Deny Outbound ENABLED (only Runner.Worker/Listener allowed)."
+
+            # 1. Build Portable ZIP
+            New-Item -ItemType Directory -Force -Path release-artifacts | Out-Null
+            $PortableName = "RelayDesk-Windows-Portable-$($env:RELEASE_VERSION).zip"
+            $PortableOut = Join-Path 'release-artifacts' $PortableName
+            python -m desk.windows_avalon_bundle build --out $PortableOut --form "$env:DEFAULT_FORM"
+            if ($LASTEXITCODE -ne 0) { throw "Portable bundle build failed" }
+            python -m desk.windows_avalon_bundle verify $PortableOut
+            if ($LASTEXITCODE -ne 0) { throw "Portable bundle verify failed" }
+
+            # 2. Run zero-dependency icon generation & offline Tauri NSIS/MSI build
+            Push-Location desktop
+            node scripts/run_icons.mjs
+            if ($LASTEXITCODE -ne 0) { throw "Icon generation failed" }
+            node --check dist/splash.js
+            if ($LASTEXITCODE -ne 0) { throw "splash.js syntax check failed" }
+
+            Get-ChildItem -Path ..\desk, ..\saber_agent, src-tauri\bundled-python -Recurse -Directory -Filter __pycache__ -ErrorAction SilentlyContinue |
+              Remove-Item -Recurse -Force
+
+            & $TauriExe build --config src-tauri/tauri.windows.conf.json --bundles nsis,msi
+            if ($LASTEXITCODE -ne 0) { throw "Offline Tauri build failed" }
+            Pop-Location
+          } finally {
+            # Always restore Windows Defender Firewall outbound default before exiting Stage 3
+            foreach ($prof in $OrigProfiles) {
+              Set-NetFirewallProfile -Name $prof.Name -DefaultOutboundAction $prof.DefaultOutboundAction -ErrorAction SilentlyContinue
+            }
+            Remove-NetFirewallRule -Group $RuleGroup -ErrorAction SilentlyContinue
+            Write-Host "Windows Defender Firewall outbound policy restored."
+          }
+
+          # Strict assertions: ZERO SilentlyContinue — all 3 packages + legal files MUST exist!
+          foreach ($legal in @('LICENSE', 'TRADEMARKS.md', 'NOTICE')) {
+            if (-not (Test-Path $legal)) { throw "Required root legal file missing: $legal" }
+          }
+
+          $NsisFiles = @(Get-ChildItem -Path 'desktop/src-tauri/target/release/bundle/nsis/*.exe')
+          $MsiFiles = @(Get-ChildItem -Path 'desktop/src-tauri/target/release/bundle/msi/*.msi')
+          if ($NsisFiles.Count -ne 1) { throw "Expected exactly 1 NSIS .exe installer, found $($NsisFiles.Count)" }
+          if ($MsiFiles.Count -ne 1) { throw "Expected exactly 1 WiX .msi installer, found $($MsiFiles.Count)" }
+
+          $NsisDest = Join-Path 'release-artifacts' $NsisFiles[0].Name
+          $MsiDest = Join-Path 'release-artifacts' $MsiFiles[0].Name
+          Copy-Item -LiteralPath $NsisFiles[0].FullName -Destination $NsisDest -Force
+          Copy-Item -LiteralPath $MsiFiles[0].FullName -Destination $MsiDest -Force
+
+          $PortableSha = (Get-FileHash -Path $PortableOut -Algorithm SHA256).Hash.ToLowerInvariant()
+          $NsisSha = (Get-FileHash -Path $NsisDest -Algorithm SHA256).Hash.ToLowerInvariant()
+          $MsiSha = (Get-FileHash -Path $MsiDest -Algorithm SHA256).Hash.ToLowerInvariant()
+
+          @(
+            "portable_name=$PortableName"
+            "portable_sha256=$PortableSha"
+            "nsis_name=$($NsisFiles[0].Name)"
+            "nsis_sha256=$NsisSha"
+            "msi_name=$($MsiFiles[0].Name)"
+            "msi_sha256=$MsiSha"
+          ) | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload Windows Build Artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: relaydesk-windows-${{ steps.meta.outputs.release_version }}
+          path: release-artifacts/*
+          if-no-files-found: error
+          retention-days: 14
+
+  attest-and-publish:
+    name: Verify Immutable Hashes, SLSA L2 Attest & Publish Draft Release
+    needs: build-windows-artifacts
+    if: vars.AVALON_RELEASE_ACTIVE == 'true' && vars.AVALON_REPOSITORY == github.repository && (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release-windows-prod
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Harden Runner (GitHub & Sigstore endpoints only)
+        uses: step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde # v2.9.1
+        with:
+          egress-policy: block
+          disable-sudo: true
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            uploads.github.com:443
+            objects.githubusercontent.com:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: relaydesk-windows-${{ needs.build-windows-artifacts.outputs.release_version }}
+          path: dist-artifacts
+
+      - name: Verify artifacts byte-for-byte against immutable Job 1 GITHUB_OUTPUT hashes
+        env:
+          PORTABLE_NAME: ${{ needs.build-windows-artifacts.outputs.portable_name }}
+          PORTABLE_SHA256: ${{ needs.build-windows-artifacts.outputs.portable_sha256 }}
+          NSIS_NAME: ${{ needs.build-windows-artifacts.outputs.nsis_name }}
+          NSIS_SHA256: ${{ needs.build-windows-artifacts.outputs.nsis_sha256 }}
+          MSI_NAME: ${{ needs.build-windows-artifacts.outputs.msi_name }}
+          MSI_SHA256: ${{ needs.build-windows-artifacts.outputs.msi_sha256 }}
+        run: |
+          set -euo pipefail
+          cd dist-artifacts
+          {
+            echo "${PORTABLE_SHA256}  ${PORTABLE_NAME}"
+            echo "${NSIS_SHA256}  ${NSIS_NAME}"
+            echo "${MSI_SHA256}  ${MSI_NAME}"
+          } > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Generate SLSA Level 2 Build Provenance Attestation
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            dist-artifacts/*.exe
+            dist-artifacts/*.msi
+            dist-artifacts/*.zip
+            dist-artifacts/SHA256SUMS.txt
+
+      - name: Publish Draft GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: |
+            dist-artifacts/*.exe
+            dist-artifacts/*.msi
+            dist-artifacts/*.zip
+            dist-artifacts/SHA256SUMS.txt

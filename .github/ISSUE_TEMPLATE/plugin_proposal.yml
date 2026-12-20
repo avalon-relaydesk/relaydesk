@@ -1,0 +1,56 @@
+name: Plugin proposal / 插件提案
+description: Describe a gateway extension with a small, reproducible example. 用一个可复现的例子说明需求。
+title: "[plugin] "
+labels:
+  - "triage:new"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data. Do not share credentials, private chats, raw prompts or logs.
+        请使用合成数据。安全漏洞请按 SECURITY.md 私下报告。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: User need / 谁在什么情况下需要它
+      description: Describe one task and an observable outcome. 给一个具体场景和预期结果。
+    validations:
+      required: true
+  - type: dropdown
+    id: hook
+    attributes:
+      label: Gateway hook / 网关扩展点
+      multiple: true
+      options:
+        - before_route
+        - on_select_upstream
+        - before_upstream
+        - on_stream_event
+        - after_response
+        - on_usage
+        - on_error
+        - status
+        - "Unsure or new hook / 待讨论或需要新接口"
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Data and permissions / 数据和权限
+      description: What does it read, write, retain or send over the network? 如何停用并清理数据？
+    validations:
+      required: true
+  - type: textarea
+    id: verify
+    attributes:
+      label: Offline check / 离线验收
+      description: Give synthetic input and expected output, including disabled behavior. 提供示例输入、预期输出和关闭后的行为。
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Participation / 参与意愿
+      options:
+        - label: I can test an example. 我愿意帮忙测试。
+        - label: I may submit a PR after maintainer acceptance and assignment. 维护者接受并分配后，我愿意提交 PR。

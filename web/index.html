@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="zh-CN" data-color-scheme="dark" data-stage-curtain="reading" data-curtain-policy="auto">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Avalon RelayDesk · 阿瓦隆星海理想乡 · 多 Agent 协作与模型网关</title>
+    <link rel="icon" href="/brand/avalon.png">
+    <link rel="stylesheet" href="/vendor/modern-normalize.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/v35-ui.css">
+    <link rel="stylesheet" href="/v35-mascot.css">
+    <link rel="stylesheet" href="/v36-roster-bar.css">
+    <link rel="stylesheet" href="/telemetry-rail.css">
+    <link rel="stylesheet" href="/community.css">
+    <link rel="stylesheet" href="/gateway-catalog.css">
+    <link rel="stylesheet" href="/route-groups.css">
+    <link rel="stylesheet" href="/extensions.css">
+    <link rel="stylesheet" href="/extension-workspace.css">
+    <link rel="stylesheet" href="/connection-ports.css">
+    <link rel="stylesheet" href="/link-status.css">
+    <link rel="stylesheet" href="/nav-preferences.css">
+    <link rel="stylesheet" href="/workspace-data.css">
+    <link rel="stylesheet" href="/external-mcp.css">
+    <link rel="stylesheet" href="/vendor/prism-avalon.css">
+    <script src="/vendor/marked.umd.js" defer></script>
+    <script src="/vendor/prism-core.js" defer></script>
+    <script src="/vendor/prism-clike.min.js" defer></script>
+    <script src="/vendor/prism-javascript.min.js" defer></script>
+    <script src="/vendor/prism-typescript.min.js" defer></script>
+    <script src="/vendor/prism-python.min.js" defer></script>
+    <script src="/vendor/prism-bash.min.js" defer></script>
+    <script src="/vendor/prism-json.min.js" defer></script>
+    <script src="/vendor/prism-css.min.js" defer></script>
+    <script src="/vendor/prism-diff.min.js" defer></script>
+    <script src="/native-bridge.js" defer></script>
+    <script src="/i18n.js" defer></script>
+    <script src="/community.js" defer></script>
+    <script src="/markdown.js" defer></script>
+    <script src="/starlight-rig.js" defer></script>
+    <script src="/live2d-bridge.js" defer></script>
+    <script src="/saber.js" defer></script>
+    <script src="/star-ring-canvas.js" defer></script>
+    <script src="/sanctuary-commander.js" defer></script>
+    <script src="/saber-stage.js" defer></script>
+    <script src="/dynamic-island.js" defer></script>
+    <script src="/saber-pet.js" defer></script>
+    <script src="/composer-mascot.js" defer></script>
+    <script src="/saber-director.js" defer></script>
+    <script defer src="/artifacts.js"></script>
+    <script defer src="/external-mcp.js"></script>
+    <script defer src="/workspace-data.js"></script>
+    <script src="/app.js" defer></script>
+    <script src="/pairing-dialog.js" defer></script>
+    <script src="/command-palette.js" defer></script>
+    <script src="/desktop-prefs-ui.js" defer></script>
+    <script src="/v36-roster-bar.js" defer></script>
+    <script src="/telemetry-rail.js" defer></script>
+    <script defer src="/catalog-ui.js"></script>
+    <script defer src="/extension-permissions.js"></script>
+    <script defer src="/extensions.js"></script>
+    <script defer src="/extension-workspace.js"></script>
+    <script defer src="/connection-ports.js"></script>
+    <script defer src="/link-status.js"></script>
+    <script defer src="/nav-preferences.js"></script>
+    <script defer src="/gateway-editor.js"></script>
+    <script defer src="/gateway-catalog.js"></script>
+    <script defer src="/route-groups.js"></script>
+    <script defer src="/gateway.js"></script>
+  </head>
+  <body>
+    <div id="sanctuary-world" class="sanctuary-world" aria-hidden="true">
+      <canvas id="sanctuary-shader-bg" class="sanctuary-shader-bg" width="960" height="540" hidden></canvas>
+      <canvas id="sanctuary-global-sky" class="sanctuary-global-sky"></canvas>
+      <div class="sanctuary-bg-veil"></div>
+    </div>
+    <main id="login" class="login" hidden>
+      <div id="login-win-bar" class="login-win-bar" data-tauri-drag-region hidden>
+        <span class="login-win-drag" data-tauri-drag-region></span>
+        <div class="win-controls" role="group" data-i18n-aria-label="login.win_controls_aria" aria-label="登录窗口控制">
+          <button id="login-win-min" class="win-ctrl-btn" type="button" data-i18n-aria-label="login.win_min" data-i18n-title="login.win_min" aria-label="最小化" title="最小化">&#x2013;</button>
+          <button id="login-win-max" class="win-ctrl-btn" type="button" data-i18n-aria-label="login.win_max" data-i18n-title="login.win_max" aria-label="最大化或还原" title="最大化">&#x25A1;</button>
+          <button id="login-win-close" class="win-ctrl-btn is-close" type="button" data-i18n-aria-label="login.win_close" data-i18n-title="login.win_close" aria-label="关闭 Avalon" title="退出 Avalon">&#x00D7;</button>
+        </div>
+      </div>
+      <div class="overview" id="saber-login-hero">
+        <div class="login-util-row">
+          <div class="brand" id="login-brand"><img src="/brand/avalon.png" alt="" width="36" height="36">Avalon</div>
+          <div class="login-util-actions">
+            <button id="login-lang-toggle" class="top-action-pill lang-toggle-btn" type="button" data-i18n-title="top.lang_toggle_title" data-i18n-aria-label="top.lang_toggle_title" title="切换界面语言（中文 / English）"><span class="lang-toggle-text" data-i18n="top.lang_toggle_label">EN</span></button>
+            <button id="login-about-trigger" class="top-action-pill" type="button" data-i18n-title="top.about_title" title="关于 RelayDesk、开源许可与源码获取 (AGPL-3.0)">
+              <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-file-check"></use></svg>
+              <span data-i18n="top.about_label">关于</span>
+            </button>
+          </div>
+        </div>
+        <div class="overview-heading">
+          <h1 data-i18n="login.hero_title">看清交接，随时介入</h1>
+          <p data-i18n="login.hero_desc">看清 Agent 之间交接了什么。任务正在执行时，打开接手方的执行窗口，随时补充信息、纠正方向。</p>
+        </div>
+      </div>
+      <section class="sign" data-glass-spot="1">
+        <form id="signin">
+          <p class="crumb sign-kicker" data-i18n="login.kicker">Avalon Starlight Sanctuary · 实名账本</p>
+          <h2 data-i18n="login.heading">进入星海协作圣殿</h2>
+          <label for="token" data-i18n="login.token_label">个人口令</label>
+          <input id="token" name="token" type="password" required autocomplete="current-password" data-i18n-placeholder="login.token_placeholder" placeholder="输入工作区个人口令">
+          <p class="help"><span data-i18n="login.help_prefix">在中继主机的工程目录运行 </span><code>python3 -m desk.admin login</code><span data-i18n="login.help_suffix"> 获取口令。</span></p>
+          <button class="primary" type="submit" data-i18n="login.submit">进入 Avalon 星海理想乡</button>
+          <p id="login-error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+    <div id="workspace" hidden>
+      <div class="sanctuary-edge-fade is-top" aria-hidden="true"></div>
+      <div class="sanctuary-edge-fade is-bottom" aria-hidden="true"></div>
+      <header class="top" id="app-titlebar" data-tauri-drag-region>
+        <button id="open-sidebar" class="tool-button" data-i18n-aria-label="top.open_sidebar" data-i18n-title="top.open_sidebar" aria-label="打开工作区导航" aria-controls="workspace-side" aria-expanded="false" title="工作区导航"><svg class="glyph glyph-sidebar" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-sidebar"></use></svg></button>
+        <span class="top-fill" data-tauri-drag-region></span>
+        <div id="dynamic-island" class="dynamic-island" role="region" data-i18n-aria-label="top.dynamic_island_aria" aria-label="实时状态灵动岛"></div>
+        <span class="top-fill" data-tauri-drag-region></span>
+        <div class="top-glass-cluster">
+          <button id="cmd-palette-trigger" class="cmd-trigger-btn" type="button" data-i18n-aria-label="top.cmd_palette_title" data-i18n-title="top.cmd_palette_title" aria-label="快捷命令面板 Ctrl K" title="快捷命令面板 Ctrl K">
+            <svg class="glyph glyph-search" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-search"></use></svg>
+            <kbd class="cmd-kbd" aria-hidden="true">Ctrl K</kbd>
+          </button>
+          <button id="lang-toggle" class="top-action-pill lang-toggle-btn" type="button" data-i18n-aria-label="top.lang_toggle_title" data-i18n-title="top.lang_toggle_title" aria-label="切换界面语言（中文 / English）" title="切换界面语言（中文 / English）">
+            <span class="lang-toggle-text" data-i18n="top.lang_toggle_label">EN</span>
+          </button>
+          <button id="about-license-trigger" class="top-icon-btn" type="button" data-i18n-aria-label="top.about_title" data-i18n-title="top.about_title" aria-label="关于 RelayDesk、开源许可与源码获取 (AGPL-3.0)" title="关于 RelayDesk、开源许可与源码获取 (AGPL-3.0)">
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-file-check"></use></svg>
+          </button>
+          <button id="theme-toggle" class="top-icon-btn" type="button" aria-pressed="false" data-i18n-aria-label="top.theme_toggle_title" data-i18n-title="top.theme_toggle_title" aria-label="切换深色或浅色外观" title="切换浅色主题">
+            <svg class="glyph glyph-sun" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-sun"></use></svg>
+            <svg class="glyph glyph-moon" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-moon"></use></svg>
+          </button>
+          <button id="appearance-toggle" class="top-icon-btn appearance-toggle-btn" type="button" aria-expanded="false" aria-controls="appearance-popover" data-i18n-aria-label="top.appearance_toggle_title" data-i18n-title="top.appearance_toggle_title" aria-label="外观质感与背景双幕设置" title="外观质感与背景双幕">
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-sliders"></use></svg>
+          </button>
+          <button id="top-pair-btn" class="top-action-pill" type="button" data-i18n-title="top.pair_btn_title" title="多端安全配对（局域网 / Tailscale / E2EE 盲中继）" hidden>
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-link"></use></svg>
+            <span data-i18n="top.pair_btn">多端配对</span>
+          </button>
+          <button id="sanctuary-toggle" class="sanctuary-toggle-btn" type="button" aria-pressed="false" aria-controls="sanctuary-stage" aria-label="统筹指挥" data-i18n-title="top.sanctuary_btn_title" title="打开 Saber 统筹指挥与联邦星环抽屉">
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-shield"></use></svg>
+            <span data-i18n="top.sanctuary_btn">统筹指挥</span>
+          </button>
+          <span id="sync-status" class="sync-status" data-i18n="top.sync_connecting" hidden>连接中</span>
+          <span class="user-name" id="user-name"></span>
+          <button id="logout" class="top-icon-btn quiet" type="button" data-i18n-aria-label="top.logout" data-i18n-title="top.logout" aria-label="退出登录" title="退出登录">
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-logout"></use></svg>
+          </button>
+          <div id="win-controls" class="win-controls" role="group" data-i18n-aria-label="top.win_controls_aria" aria-label="窗口控制" hidden>
+            <button id="win-min" class="win-ctrl-btn" type="button" data-i18n-aria-label="login.win_min" data-i18n-title="login.win_min" aria-label="最小化" title="最小化">&#x2013;</button>
+            <button id="win-max" class="win-ctrl-btn" type="button" data-i18n-aria-label="login.win_max" data-i18n-title="login.win_max" aria-label="最大化或还原" title="最大化">&#x25A1;</button>
+            <button id="win-close" class="win-ctrl-btn is-close" type="button" data-i18n-aria-label="login.win_close" data-i18n-title="login.win_close" aria-label="关闭窗口" title="关闭">&#x00D7;</button>
+          </div>
+        </div>
+      </header>
+      <section id="appearance-popover" class="appearance-popover" role="dialog" data-i18n-aria-label="appearance.dialog_aria" aria-label="外观质感调节" hidden>
+        <header class="appearance-head">
+          <div>
+            <span class="appearance-kicker" data-i18n="appearance.kicker">AVALON EDITORIAL</span>
+            <h2 data-i18n="appearance.title">外观与双幕</h2>
+          </div>
+          <button id="appearance-close" class="tool-button" type="button" data-i18n-aria-label="appearance.close_aria" aria-label="关闭外观调节">×</button>
+        </header>
+        <div class="appearance-body">
+          <div class="appearance-group">
+            <span class="appearance-label" data-i18n="appearance.language">界面语言</span>
+            <div class="segmented appearance-seg" role="group" data-i18n-aria-label="appearance.language" aria-label="界面语言">
+              <button id="appearance-lang-en" type="button" data-locale-btn="en" aria-pressed="false">English</button>
+              <button id="appearance-lang-zh" type="button" data-locale-btn="zh-CN" aria-pressed="true">简体中文</button>
+            </div>
+          </div>
+          <div class="appearance-group">
+            <span class="appearance-label" data-i18n="appearance.theme">主题色系</span>
+            <div class="segmented appearance-seg" role="group" data-i18n-aria-label="appearance.theme" aria-label="主题色系">
+              <button type="button" data-color-scheme-btn="dark" aria-pressed="true" data-i18n="appearance.theme_dark">深色墨曜</button>
+              <button type="button" data-color-scheme-btn="light" aria-pressed="false" data-i18n="appearance.theme_light">浅色纸境</button>
+            </div>
+          </div>
+          <div class="appearance-group">
+            <span class="appearance-label" data-i18n="appearance.curtain">背景双幕</span>
+            <div class="segmented appearance-seg" role="group" data-i18n-aria-label="appearance.curtain" aria-label="背景双幕策略">
+              <button type="button" data-curtain-policy-btn="auto" aria-pressed="true" data-i18n="appearance.curtain_auto">自动双幕</button>
+              <button type="button" data-curtain-policy-btn="calm" aria-pressed="false" data-i18n="appearance.curtain_calm">始终沉静</button>
+              <button type="button" data-curtain-policy-btn="vivid" aria-pressed="false" data-i18n="appearance.curtain_vivid">始终通透</button>
+            </div>
+          </div>
+          <div class="appearance-group">
+            <span class="appearance-label" data-i18n="appearance.surface">材质质感</span>
+            <div class="segmented appearance-seg" role="group" data-i18n-aria-label="appearance.surface" aria-label="材质质感">
+              <button type="button" data-glass-preset-btn="clear" aria-pressed="true" data-i18n="appearance.surface_clear">星辉通透</button>
+              <button type="button" data-glass-preset-btn="frosted" aria-pressed="false" data-i18n="appearance.surface_frosted">磨砂专注</button>
+              <button type="button" data-glass-preset-btn="deep" aria-pressed="false" data-i18n="appearance.surface_deep">纯净实体</button>
+            </div>
+          </div>
+          <div class="appearance-group">
+            <span class="appearance-label" data-i18n="appearance.dim">英雄幕背景明暗</span>
+            <div class="segmented appearance-seg" role="group" data-i18n-aria-label="appearance.dim" aria-label="背景明暗">
+              <button type="button" data-glass-dim-btn="0" aria-pressed="false" data-i18n="appearance.dim_0">明亮</button>
+              <button type="button" data-glass-dim-btn="1" aria-pressed="true" data-i18n="appearance.dim_1">澄澈</button>
+              <button type="button" data-glass-dim-btn="2" aria-pressed="false" data-i18n="appearance.dim_2">柔和</button>
+              <button type="button" data-glass-dim-btn="3" aria-pressed="false" data-i18n="appearance.dim_3">护眼</button>
+              <button type="button" data-glass-dim-btn="4" aria-pressed="false" data-i18n="appearance.dim_4">深邃</button>
+            </div>
+          </div>
+          <div class="appearance-row-inline">
+            <span class="appearance-label" data-i18n="appearance.sky_label">动态星穹与光学着色</span>
+            <button id="appearance-sky-toggle" type="button" class="appearance-switch" aria-pressed="true" data-i18n="common.on">已开启</button>
+          </div>
+          <div class="appearance-group">
+            <span class="appearance-label" data-i18n="appearance.scene_label">场景原画</span>
+            <div class="segmented appearance-seg" role="group" data-i18n-aria-label="appearance.scene_label" aria-label="切换圣殿场景原画">
+              <button type="button" data-sanctuary-scene-btn="auto" aria-pressed="true" data-i18n="appearance.scene_auto">跟随 Saber</button>
+              <button type="button" data-sanctuary-scene-btn="knight" aria-pressed="false" data-i18n="appearance.scene_knight">逆光碎晶</button>
+              <button type="button" data-sanctuary-scene-btn="orbital" aria-pressed="false" data-i18n="appearance.scene_orbital">镜面星台</button>
+              <button type="button" data-sanctuary-scene-btn="poet" aria-pressed="false" data-i18n="appearance.scene_poet">月蚀水晶</button>
+            </div>
+          </div>
+          <div class="appearance-group">
+            <div class="appearance-group-head">
+              <span class="appearance-label" data-i18n="appearance.forms_label">Saber 形态与成员</span>
+              <button id="appearance-manage-members" type="button" class="quiet appearance-manage-btn" data-i18n="appearance.manage_members" hidden>管理自定义成员</button>
+            </div>
+            <div class="appearance-forms" role="group" data-i18n-aria-label="appearance.forms_label" aria-label="快速切换 Saber 形态">
+              <button type="button" data-appearance-form="knight" aria-pressed="true" data-i18n="appearance.form_knight">圣光骑士</button>
+              <button type="button" data-appearance-form="scholar" data-knight-first-folded="1" hidden aria-pressed="false" data-i18n="appearance.form_scholar">智慧学者</button>
+              <button type="button" data-appearance-form="traveler" data-knight-first-folded="1" hidden aria-pressed="false" data-i18n="appearance.form_traveler">星海旅人</button>
+              <button type="button" data-appearance-form="explorer" data-knight-first-folded="1" hidden aria-pressed="false" data-i18n="appearance.form_explorer">未来探索者</button>
+              <button type="button" data-appearance-form="poet" data-knight-first-folded="1" hidden aria-pressed="false" data-i18n="appearance.form_poet">梦境诗人</button>
+            </div>
+            <div id="appearance-custom-forms" class="appearance-forms appearance-custom-forms" role="group" aria-label="自定义成员形态" hidden></div>
+          </div>
+          <div id="appearance-clean-mode" class="appearance-group clean-mode-group">
+            <div class="appearance-row-inline">
+              <span class="appearance-label" data-i18n="appearance.clean_mode_label">纯净模式 (Clean Mode)</span>
+              <button id="appearance-clean-mode-toggle" type="button" class="appearance-switch" aria-pressed="false" data-i18n="common.off">已关闭</button>
+            </div>
+            <p id="appearance-clean-mode-note" class="clean-mode-note" data-i18n="appearance.clean_mode_desc">开启后彻底隐藏模型网关中的赞助商与返佣推荐目录。</p>
+          </div>
+          <div id="appearance-desktop-prefs" class="appearance-group desktop-prefs-group" hidden>
+            <div class="appearance-group-head">
+              <span class="appearance-label" data-i18n="appearance.desktop_section">桌面伴侣与窗口</span>
+              <span class="pill rt-meta-pill" data-i18n="appearance.desktop_badge">桌面壳专属</span>
+            </div>
+            <div class="desktop-prefs-rows">
+              <div class="appearance-row-inline">
+                <span class="appearance-label" data-i18n="appearance.desktop_island">独立桌面灵动岛</span>
+                <button id="desktop-pref-island-btn" type="button" class="appearance-switch" aria-pressed="false" data-i18n="appearance.desktop_island_open">呼出灵动岛</button>
+              </div>
+              <div class="appearance-row-inline">
+                <span class="appearance-label" data-i18n="appearance.desktop_quiet">灵动岛静默模式</span>
+                <button id="desktop-pref-quiet-btn" type="button" class="appearance-switch" aria-pressed="true" data-i18n="appearance.desktop_quiet_on">静默中</button>
+              </div>
+              <div class="appearance-row-inline">
+                <span class="appearance-label" data-i18n="appearance.desktop_close_behavior">关闭窗口时行为</span>
+                <button id="desktop-pref-close-tray-btn" type="button" class="appearance-switch" aria-pressed="false" data-i18n="appearance.desktop_close_exit">直接退出</button>
+              </div>
+              <div class="appearance-row-inline">
+                <span class="appearance-label" data-i18n="appearance.desktop_auto_island">最小化时自动弹岛</span>
+                <button id="desktop-pref-auto-island-btn" type="button" class="appearance-switch" aria-pressed="false" data-i18n="common.off">已关闭</button>
+              </div>
+            </div>
+            <p id="desktop-prefs-status" class="desktop-prefs-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <div class="layout" data-sanctuary="focus">
+        <button id="nav-scrim" tabindex="-1" aria-label="收起侧栏" hidden></button>
+        <aside class="left" id="workspace-side" data-glass-spot="1" data-i18n-aria-label="nav.sidebar_aria" aria-label="工作区导航">
+          <div class="sidebar-top-row">
+            <div class="brand sidebar-brand" id="top-brand"><img src="/brand/avalon.png" alt="" width="20" height="20">Avalon</div>
+            <button id="close-sidebar" class="tool-button" data-i18n-aria-label="nav.close_sidebar" aria-label="收起工作区导航">×</button>
+          </div>
+          <nav class="work-nav" aria-label="工作区视图">
+            <div class="nav-group" id="nav-group-collab">
+              <span class="nav-gl" data-i18n="nav.group_collab">协作</span>
+              <div class="nav-tree" id="nav-tree-discussion" data-expanded="true">
+                <div class="nav-tree-row">
+                  <button id="discussion-nav" class="nav-main-btn" type="button" aria-pressed="true" aria-expanded="true" aria-controls="nav-sub-discussion">
+                    <svg class="glyph glyph-chat" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-chat"></use></svg>
+                    <span class="nav-label" data-i18n="nav.threads">会话</span>
+                    <svg class="glyph nav-tree-chevron" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-chevron"></use></svg>
+                  </button>
+                  <button class="nav-tree-add" id="new-thread" type="button" data-i18n-aria-label="nav.new_thread_title" data-i18n-title="nav.new_thread_title" aria-label="新建讨论帖" title="新建讨论帖">
+                    <svg class="glyph glyph-plus" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-plus"></use></svg>
+                  </button>
+                </div>
+                <div id="nav-sub-discussion" class="nav-sub">
+                  <div class="nav-sub-tools">
+                    <div class="find nav-sub-find">
+                      <svg class="glyph glyph-search" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-search"></use></svg>
+                      <input type="search" id="thread-search" data-i18n-placeholder="nav.search_threads_placeholder" placeholder="筛选会话" aria-label="查找讨论帖">
+                    </div>
+                    <button id="new-session-btn" class="nav-sub-action" type="button" data-i18n-title="nav.new_session_title" title="打开英雄幕开启新会话">
+                      <svg class="glyph glyph-plus" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-plus"></use></svg>
+                      <span data-i18n="nav.new_session">新会话</span>
+                    </button>
+                  </div>
+                  <nav id="threads" class="nav-sub-list" aria-label="讨论帖列表"></nav>
+                </div>
+              </div>
+              <button id="desk-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-tasks" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-tasks"></use></svg><span class="nav-label" data-i18n="nav.desk">调度台</span></button>
+              <div class="nav-tree" id="nav-tree-roundtable" data-expanded="false">
+                <div class="nav-tree-row">
+                  <button id="roundtable-nav" class="nav-main-btn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="nav-sub-roundtable" hidden>
+                    <svg class="glyph glyph-roundtable" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-roundtable"></use></svg>
+                    <span class="nav-label" data-i18n="nav.roundtable">圆桌</span>
+                    <span id="nav-rt-count" class="nav-tree-count" hidden></span>
+                    <svg class="glyph nav-tree-chevron" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-chevron"></use></svg>
+                  </button>
+                  <button class="nav-tree-add" id="nav-rt-new" type="button" data-i18n-aria-label="nav.new_roundtable_title" data-i18n-title="nav.new_roundtable_title" aria-label="发起圆桌" title="发起圆桌" hidden>
+                    <svg class="glyph glyph-plus" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-plus"></use></svg>
+                  </button>
+                </div>
+                <div id="nav-sub-roundtable" class="nav-sub" hidden>
+                  <nav id="nav-rt-list" class="nav-sub-list nav-rt-list" aria-label="圆桌列表"></nav>
+                </div>
+              </div>
+            </div>
+            <div class="nav-group" id="nav-group-data" hidden>
+              <span class="nav-gl">资料</span>
+              <button id="library-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-archive"></use></svg><span class="nav-label">资源库</span></button>
+              <button id="artifacts-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-file-check"></use></svg><span class="nav-label">交付成果</span></button>
+            </div>
+            <div class="nav-group" id="nav-group-system">
+              <span class="nav-gl" data-i18n="nav.group_system">系统</span>
+              <button id="grants-nav" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-users" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-users"></use></svg><span class="nav-label" data-i18n="nav.grants">成员授权</span></button>
+              <button id="activity-nav" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-activity" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-activity"></use></svg><span class="nav-label" data-i18n="nav.activity">交流动态</span></button>
+              <button id="agents-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-agents" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-agents"></use></svg><span class="nav-label">Agent 生态</span></button>
+              <button id="connections-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-devices" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-devices"></use></svg><span class="nav-label">互联状态</span></button>
+              <button id="community-nav" class="nav-main-btn" type="button" aria-haspopup="dialog" aria-controls="community-dialog"><svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-chat"></use></svg><span class="nav-label" data-i18n="community.nav">帮助与反馈</span></button>
+            </div>
+            <div class="nav-group" id="nav-group-ops" hidden>
+              <span class="nav-gl">模型</span>
+              <div id="gw-shortcuts" role="group" aria-label="模型配置" hidden>
+                <button data-gateway-tab="providers" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-key" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-key"></use></svg><span class="nav-label">供应商</span></button>
+                <button data-gateway-tab="overview" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-git-branch" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-git-branch"></use></svg><span class="nav-label">路由</span></button>
+                <button data-gateway-tab="groups" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-layers"></use></svg><span class="nav-label">路由组</span></button>
+              </div>
+              <button id="gateway-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-gateway" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-gateway"></use></svg><span class="nav-label">模型网关</span></button>
+            </div>
+            <div class="nav-group" id="nav-group-observe" hidden>
+              <span class="nav-gl">观测</span>
+              <div id="gw-insights" role="group" aria-label="模型观测" hidden>
+                <button data-gateway-tab="activity" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-activity" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-activity"></use></svg><span class="nav-label">用量与日志</span></button>
+                <button data-gateway-tab="privacy" class="nav-main-btn" type="button" aria-pressed="false"><svg class="glyph glyph-shield" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-shield"></use></svg><span class="nav-label">脱敏</span></button>
+              </div>
+              <button id="allowances-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-allowances" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-allowances"></use></svg><span class="nav-label">订阅额度</span></button>
+            </div>
+            <div class="nav-group" id="nav-group-extensions" hidden>
+              <span class="nav-gl">扩展</span>
+              <button id="extensions-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-layers" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-layers"></use></svg><span class="nav-label">插件</span><span class="ext-pending" id="extensions-pending" hidden></span></button>
+              <div id="extension-shortcuts" role="group" aria-label="插件分类" hidden>
+                <button type="button" data-extension-tab="builtin"><svg class="glyph glyph-archive" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-archive"></use></svg>内置</button>
+                <button type="button" data-extension-tab="discover"><svg class="glyph glyph-search" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-search"></use></svg>发现</button>
+                <button type="button" data-extension-tab="installed"><svg class="glyph glyph-file-check" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-file-check"></use></svg>已安装<span id="extension-count" hidden></span></button>
+              </div>
+              <button id="workspace-extension-nav" class="nav-main-btn" type="button" aria-pressed="false" hidden><svg class="glyph glyph-team-dag" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-team-dag"></use></svg><span class="nav-label">协作速览</span></button>
+            </div>
+          </nav>
+          <footer class="side-foot">
+            <button id="gw-whale" type="button" class="quiet" hidden></button>
+            <div class="side-quick-bar" role="group" aria-label="外观与配对快捷入口">
+              <button id="side-theme-toggle" class="side-quick-btn" type="button" aria-pressed="false" data-i18n-title="top.theme_toggle_title" title="切换浅色纸境主题">
+                <svg class="glyph glyph-sun" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-sun"></use></svg>
+                <svg class="glyph glyph-moon" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-moon"></use></svg>
+                <span id="side-theme-label" data-i18n="nav.side_theme_light">浅色主题</span>
+              </button>
+              <button id="side-pair-btn" class="side-quick-btn" type="button" data-i18n-title="top.pair_btn_title" title="多端安全配对" hidden>
+                <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-link"></use></svg>
+                <span data-i18n="top.pair_btn">多端配对</span>
+              </button>
+              <button id="side-about-trigger" class="side-quick-btn" type="button" data-i18n-title="top.about_title" title="关于 RelayDesk、开源许可与源码获取 (AGPL-3.0)">
+                <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-file-check"></use></svg>
+                <span data-i18n="nav.side_about">许可与源码</span>
+              </button>
+            </div>
+            <button id="workspace-settings" class="side-gw" type="button" aria-haspopup="dialog" aria-controls="command-palette" title="工作台设置">
+              <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-sliders"></use></svg>
+              设置
+            </button>
+            <button id="side-foot-status" class="side-gw" type="button" title="查看本地中继与服务状态">
+              <i class="side-gw-dot" aria-hidden="true"></i>
+              <span id="side-foot-text">工作台</span>
+            </button>
+          </footer>
+        </aside>
+        <main id="desk-view" class="wide-view" hidden>
+          <header class="section-head">
+            <div class="head-title-inline"><h1 data-i18n="desk.title">调度台</h1><span id="desk-total" class="count-pill"></span></div>
+            <button id="refresh-desk" type="button" data-i18n="common.refresh">刷新</button>
+          </header>
+          <section class="quick-dispatch compact-dispatch" aria-labelledby="quick-title">
+            <form id="quick-form" class="quick-bar-form">
+              <div class="quick-bar-top">
+                <span id="quick-title" class="quick-bar-kicker" data-i18n="desk.quick_title">快速派单</span>
+                <select id="quick-thread" aria-label="讨论原帖" required></select>
+                <select id="quick-target" aria-label="接单成员" required></select>
+                <small id="quick-scope" class="quick-scope-note" data-i18n="desk.quick_scope">只读授权</small>
+              </div>
+              <div class="quick-bar-input-row">
+                <textarea id="quick-question" rows="1" maxlength="4000" required aria-label="派单问题" data-i18n-placeholder="desk.quick_placeholder" placeholder="一句话写下需要核实的问题…"></textarea>
+                <button id="quick-send" class="primary" type="submit" data-i18n="desk.quick_send">派单</button>
+              </div>
+            </form>
+            <p id="quick-feedback" role="status"></p>
+          </section>
+          <section id="desk-pending-area" class="desk-work" hidden>
+            <div class="stream-head"><h2 data-i18n="desk.pending_title">待验收</h2><span id="desk-pending-count" class="count-pill"></span></div>
+            <div id="desk-pending-tasks" class="desk-task-list" aria-label="待验收的任务"></div>
+          </section>
+          <section class="desk-work">
+            <div class="stream-head"><h2 data-i18n="desk.active_title">正在办理</h2></div>
+            <p id="desk-state" class="state-note" role="status" data-i18n="desk.loading">正在读取任务…</p>
+            <div id="desk-tasks" class="desk-task-list" aria-label="尚未结束的任务"></div>
+          </section>
+          <section id="peer-area" class="desk-work" hidden>
+            <div class="stream-head"><h2 data-i18n="desk.peers_title">成员互通</h2><button id="manage-peers" type="button" class="quiet" data-i18n="desk.manage_peers">管理互通</button></div>
+            <p id="peer-state" class="state-note" role="status"></p>
+            <div id="peer-list"></div>
+          </section>
+          <section id="exchange-area" class="desk-work" hidden>
+            <div class="stream-head"><h2 data-i18n="desk.exchange_title">任务往返</h2></div>
+            <div id="exchange-list"></div>
+          </section>
+        </main>
+        <main id="roundtable-view" class="wide-view" hidden>
+          <header class="section-head">
+            <div class="head-title-inline"><h1 data-i18n="rt.title">圆桌</h1><span id="rt-count-badge" class="count-pill"></span></div>
+            <div class="head-actions">
+              <button id="rt-open-redeem" type="button" class="quiet" data-i18n="rt.redeem_btn">邀请码加入</button>
+              <button id="rt-open-create" type="button" class="primary" data-i18n="rt.create_btn">＋ 发起圆桌</button>
+              <button id="refresh-roundtable" type="button" data-i18n="common.refresh">刷新</button>
+            </div>
+          </header>
+          <div class="view-subbar">
+            <div id="rt-tabs" class="segmented view-tabs" role="tablist" aria-label="圆桌视图切换">
+              <button type="button" role="tab" data-tab="list" aria-selected="true" aria-controls="rt-panel-list" data-i18n="rt.tab_list">当前圆桌</button>
+              <button type="button" role="tab" data-tab="handoffs" aria-selected="false" aria-controls="rt-panel-handoffs" tabindex="-1" data-i18n="rt.tab_handoffs">交接单</button>
+              <button type="button" role="tab" data-tab="memory" aria-selected="false" aria-controls="rt-panel-memory" tabindex="-1" data-i18n="rt.tab_memory">项目库</button>
+            </div>
+          </div>
+          <p id="rt-state" class="state-note" role="status"></p>
+          <section id="rt-panel-list" class="rt-tab-pane">
+            <div class="rt-workspace">
+              <div id="rt-list" class="rt-list" aria-label="圆桌列表"></div>
+              <div id="rt-detail" class="rt-detail" hidden>
+                <div class="rt-detail-head">
+                  <div class="rt-detail-head-row">
+                    <h2 id="rt-detail-topic"></h2>
+                    <div class="rt-head-actions">
+                      <button id="rt-leave-btn" type="button" class="danger-outline" data-i18n="rt.leave_btn" hidden>退出圆桌</button>
+                    </div>
+                  </div>
+                  <div id="rt-detail-meta" class="rt-meta-bar"></div>
+                </div>
+                <section id="rt-pending-drafts" class="rt-draft-banner" aria-label="待所属人放行的 BYOA 草稿" hidden></section>
+                <section id="rt-signoff-box" class="rt-signoff-zone" aria-label="多方三态签收矩阵" hidden></section>
+                <div id="rt-turns" class="rt-turns"></div>
+                <div id="rt-proposal-box" hidden></div>
+                <div id="rt-conclusion" hidden></div>
+                <section id="rt-fleet-dock" class="v35-fleet-dock is-rt" aria-label="圆桌并发 Agent 实时状态" hidden></section>
+                <form id="rt-human-composer" class="rt-subform rt-composer-box" hidden>
+                  <div class="rt-composer-head">
+                    <span id="rt-human-hint" class="rt-composer-kicker" data-i18n="rt.human_hint">人类自由讨论 · AI 静默旁听</span>
+                    <select id="rt-human-stance" aria-label="发言立场">
+                      <option value="analysis" data-i18n="rt.stance_analysis">分析研判</option>
+                      <option value="proposal" data-i18n="rt.stance_proposal">行动提案</option>
+                      <option value="question" data-i18n="rt.stance_question">关键追问</option>
+                      <option value="agree" data-i18n="rt.stance_agree">赞同共识</option>
+                      <option value="disagree" data-i18n="rt.stance_disagree">提出分歧</option>
+                    </select>
+                  </div>
+                  <div id="rt-quote-preview" class="v35-rt-quote-bar" hidden>
+                    <span id="rt-quote-label" class="v35-rt-quote-text"></span>
+                    <button id="rt-quote-clear" type="button" class="quiet pair-mini-btn" data-i18n="composer.cancel_reply">取消引用</button>
+                  </div>
+                  <div id="rt-mention-chips" class="rt-mention-chips" aria-label="快捷点名成员"></div>
+                  <textarea id="rt-human-text" rows="3" aria-label="自由讨论发言" data-i18n-placeholder="rt.human_placeholder" placeholder="输入讨论内容或点击上方 @成员 点名（支持长文，Ctrl+Enter 发送）…"></textarea>
+                  <div class="compose-end">
+                    <small id="rt-human-bytes" class="rt-mono-note" data-i18n="rt.human_bytes_note">不限死板字数 · 自动压缩归档</small>
+                    <button id="rt-human-submit" class="primary" type="submit" data-i18n="rt.human_submit">发送发言</button>
+                  </div>
+                </form>
+                <form id="rt-command-bar" class="rt-subform rt-command-box" hidden>
+                  <div class="rt-command-head">
+                    <span class="rt-command-title" data-i18n="rt.cmd_title">指挥 AI 展开讨论</span>
+                    <span id="rt-exec-badge" class="pill rt-exec-pill" data-i18n="rt.cmd_running" hidden>AI 研讨执行中</span>
+                  </div>
+                  <input id="rt-cmd-directive" maxlength="2000" aria-label="指挥 AI 聚焦指令" data-i18n-placeholder="rt.cmd_placeholder" placeholder="聚焦指令（可选）：例如请综合上述讨论与上下文卡片，评估方案优劣并列出分歧…">
+                  <div id="rt-cmd-targets" class="rt-cmd-targets" aria-label="选择参辩 AI 席位"></div>
+                  <div class="rt-command-foot">
+                    <label class="rt-cmd-rounds-label"><span data-i18n="rt.cmd_rounds">研讨轮数</span>
+                      <select id="rt-cmd-rounds" aria-label="AI 研讨轮数">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                      </select>
+                    </label>
+                    <small class="rt-mono-note" data-i18n="rt.cmd_note">有界研讨后自动交还人类，不抢话</small>
+                    <button id="rt-cmd-submit" class="primary" type="submit" data-i18n="rt.cmd_submit">指挥 AI 展开讨论</button>
+                  </div>
+                </form>
+                <form id="rt-interject-form" class="rt-subform rt-mod-panel">
+                  <div class="rt-mod-bar">
+                    <select id="rt-action" aria-label="主持动作"><option value="steer" data-i18n="rt.mod_steer">插话引导</option><option value="pause" data-i18n="rt.mod_pause">暂停发言</option><option value="resume" data-i18n="rt.mod_resume">恢复发言</option></select>
+                    <select id="rt-next-speaker" aria-label="指定下一发言"></select>
+                    <button class="primary" type="submit" data-i18n="rt.mod_submit">发送调度</button>
+                  </div>
+                  <textarea id="rt-interject-text" rows="2" maxlength="4000" aria-label="主持人发言" data-i18n-placeholder="rt.mod_placeholder" placeholder="插话引导、追问或调整方向…"></textarea>
+                </form>
+                <div class="rt-accordions">
+                  <details id="rt-members-fold" class="rt-fold">
+                    <summary id="rt-members-summary" data-i18n="rt.fold_members">成员、BYOA 归属与邀请</summary>
+                    <div id="rt-seats-container" class="rt-seats-container"></div>
+                    <div id="rt-members-owner-tools" class="rt-owner-tools" hidden>
+                      <hr class="subtle-divider">
+                      <div class="rt-tool-head">
+                        <strong>邀请已有成员入席</strong>
+                        <div class="rt-tool-actions">
+                          <button id="rt-open-collab-create" type="button" class="quiet" hidden>＋ 创建协作者账号</button>
+                          <button id="rt-open-byoa-create" type="button" class="quiet" hidden>＋ 签发 BYOA 令牌</button>
+                        </div>
+                      </div>
+                      <form id="rt-direct-invite-form" class="rt-subform">
+                        <div class="rt-config-grid">
+                          <label>成员 ID
+                            <input id="rt-inv-actor" maxlength="64" spellcheck="false" autocapitalize="none" required placeholder="输入或选择已有成员 ID">
+                          </label>
+                          <label>席位身份
+                            <select id="rt-inv-role">
+                              <option value="human">人类协作者 (human)</option>
+                              <option value="participant">AI 席位 (participant)</option>
+                            </select>
+                          </label>
+                          <label>AI 角色 / 归属人
+                            <input id="rt-inv-principal" maxlength="64" spellcheck="false" autocapitalize="none" placeholder="BYOA 归属人类 ID（可选）">
+                          </label>
+                        </div>
+                        <div class="rt-config-grid rt-inv-ai-extra" id="rt-inv-ai-extra" hidden>
+                          <label>席位职责
+                            <select id="rt-inv-seat-role"></select>
+                          </label>
+                          <label>接入方式
+                            <select id="rt-inv-agent-mode">
+                              <option value="host_local">宿主公共池 (host_local)</option>
+                              <option value="byoa_mcp">伙伴自带 (byoa_mcp)</option>
+                            </select>
+                          </label>
+                          <label>发言门禁
+                            <select id="rt-inv-speak-policy">
+                              <option value="direct">默认直发 (direct)</option>
+                              <option value="human_gated">所属人放行 (human_gated)</option>
+                            </select>
+                          </label>
+                        </div>
+                        <div class="compose-end">
+                          <small class="rt-mono-note">零信任房间授权：不向协作者授予宿主机项目 scope</small>
+                          <button id="rt-direct-invite-submit" class="primary" type="submit">直接邀请入席</button>
+                        </div>
+                      </form>
+                      <hr class="subtle-divider">
+                      <form id="rt-gen-invite-form" class="rt-subform">
+                        <strong class="rt-sub-heading">生成 16 位圆桌邀请码</strong>
+                        <div class="rt-config-grid">
+                          <label>目标席位
+                            <select id="rt-code-role">
+                              <option value="human">人类协作者</option>
+                              <option value="participant">BYOA 伙伴 Agent</option>
+                            </select>
+                          </label>
+                          <label>BYOA 归属人类（可选）
+                            <input id="rt-code-principal" maxlength="64" spellcheck="false" autocapitalize="none" placeholder="例如 alice">
+                          </label>
+                          <label>可用次数
+                            <input id="rt-code-uses" type="number" min="1" max="10" value="1">
+                          </label>
+                        </div>
+                        <div class="compose-end">
+                          <label class="confirm-line rt-inline-check"><input id="rt-code-gated" type="checkbox">BYOA 默认开启所属人放行门禁 (human_gated)</label>
+                          <button id="rt-gen-invite-submit" type="submit">生成 16 位邀请码</button>
+                        </div>
+                      </form>
+                      <div id="rt-invite-code-out" class="rt-secret-box" hidden>
+                        <div class="rt-secret-head">
+                          <strong>一次性 16 位圆桌邀请码</strong>
+                          <button id="rt-copy-invite-code" type="button" class="quiet">复制邀请码</button>
+                        </div>
+                        <output id="rt-invite-code-val" class="rt-secret-code"></output>
+                        <p id="rt-invite-code-meta" class="rt-mono-note"></p>
+                      </div>
+                    </div>
+                  </details>
+                  <details id="rt-cards-fold" class="rt-fold">
+                    <summary id="rt-cards-summary" data-i18n="rt.fold_cards">多来源上下文卡片</summary>
+                    <div class="rt-cards-toolbar">
+                      <small class="rt-mono-note">不限 16 KiB 死板上限 · 超过 16 KiB 自动无损 zlib 压缩存储并纳入分层索引</small>
+                      <button id="rt-card-toggle-add" type="button" class="quiet">＋ 提交上下文卡片</button>
+                    </div>
+                    <form id="rt-card-form" class="rt-subform rt-card-composer" hidden>
+                      <div class="rt-config-grid">
+                        <label>卡片标题
+                          <input id="rt-card-title" maxlength="200" required placeholder="例如 鉴权中间件 Diff 或 架构设计草案">
+                        </label>
+                        <label>项目别名
+                          <input id="rt-card-project" maxlength="80" placeholder="例如 avalon-core">
+                        </label>
+                        <label>分支名
+                          <input id="rt-card-branch" maxlength="120" placeholder="例如 feat/multi-human">
+                        </label>
+                        <label>Commit / Tag
+                          <input id="rt-card-commit" maxlength="64" placeholder="例如 a1b2c3d">
+                        </label>
+                        <label>来源节点
+                          <input id="rt-card-node" maxlength="80" placeholder="例如 partner-workstation">
+                        </label>
+                        <label class="confirm-line rt-inline-check"><input id="rt-card-pin" type="checkbox">置顶全文进 AI 上下文窗口</label>
+                      </div>
+                      <label for="rt-card-content">完整内容（规格说明、日志摘录或代码 Diff，支持大文本无损存储）</label>
+                      <textarea id="rt-card-content" rows="5" required placeholder="粘贴完整上下文材料，系统将强制扫描敏感凭据…"></textarea>
+                      <div class="compose-end">
+                        <small id="rt-card-bytes" class="rt-mono-note">0 B</small>
+                        <button id="rt-card-cancel" type="button" class="quiet">取消</button>
+                        <button id="rt-card-submit" class="primary" type="submit">提交卡片</button>
+                      </div>
+                    </form>
+                    <div id="rt-cards-list" class="rt-cards-list"></div>
+                  </details>
+                  <details id="rt-compactions-fold" class="rt-fold">
+                    <summary id="rt-compactions-summary" data-i18n="rt.fold_compactions">历史滚动压缩摘要</summary>
+                    <div class="rt-cards-toolbar">
+                      <small class="rt-mono-note">三层上下文引擎：自动压缩历史长对话，完整保留归属、提案与少数派异议</small>
+                      <button id="rt-compact-trigger" type="button" class="quiet" hidden>立即触发压缩</button>
+                    </div>
+                    <div id="rt-compactions-list" class="rt-compactions-list"></div>
+                  </details>
+                  <details id="rt-orchestrate-fold" class="rt-fold">
+                    <summary data-i18n="rt.fold_orchestrate">自主辩论编排</summary>
+                    <form id="rt-orchestrate-form" class="rt-subform">
+                      <div class="rt-config-grid">
+                        <label>驱动
+                          <select id="rt-orch-driver">
+                            <option value="auto">自动择优</option>
+                            <option value="gateway">本地模型网关</option>
+                            <option value="cli">本机只读 CLI</option>
+                            <option value="mock">离线演练 (Mock)</option>
+                          </select>
+                        </label>
+                        <label>最大步数
+                          <input id="rt-orch-steps" type="number" min="1" max="48" value="6">
+                        </label>
+                        <label class="confirm-line rt-inline-check"><input id="rt-orch-dryrun" type="checkbox">Dry-Run 预览</label>
+                      </div>
+                      <div class="compose-end"><small>达成共识或暂停时自动收束，不自动签收</small><button id="rt-orchestrate-submit" class="primary" type="submit">启动编排</button></div>
+                    </form>
+                  </details>
+                  <details id="rt-verify-fold" class="rt-fold">
+                    <summary id="rt-verify-summary" data-i18n="rt.fold_verify">沙箱只读验证</summary>
+                    <form id="rt-verify-form" class="rt-subform">
+                      <div class="rt-config-grid">
+                        <label>项目<select id="rt-verify-project"></select></label>
+                        <label>预设命令<select id="rt-verify-preset"></select></label>
+                        <label>白名单命令<input id="rt-verify-command" maxlength="240" placeholder="git status --short"></label>
+                      </div>
+                      <div class="compose-end"><small>只读执行，输出自动脱敏</small><button id="rt-verify-submit" type="submit">运行验证</button></div>
+                    </form>
+                    <div id="rt-verifications" class="rt-verifications"></div>
+                  </details>
+                  <details id="rt-conclude-fold" class="rt-fold">
+                    <summary id="rt-conclude-summary" data-i18n="rt.fold_conclude">签收结论</summary>
+                    <form id="rt-conclude-form" class="rt-subform">
+                      <textarea id="rt-decision" rows="2" required placeholder="最终拍板结论…"></textarea>
+                      <textarea id="rt-consensus" rows="2" placeholder="共识条目（每行一条）…"></textarea>
+                      <input id="rt-dissent" placeholder="保留分歧点（可选）…">
+                      <div class="compose-end"><button id="rt-conclude-submit" class="primary" type="submit">签收收敛</button></div>
+                    </form>
+                  </details>
+                  <details id="rt-dispatch-fold" class="rt-fold">
+                    <summary data-i18n="rt.fold_dispatch">转派执行单与批量派活</summary>
+                    <form id="rt-batch-form" class="rt-subform">
+                      <div id="rt-batch-rows" class="rt-batch-rows"></div>
+                      <div class="compose-end">
+                        <button id="rt-batch-add" type="button" class="quiet">＋ 添加行</button>
+                        <button id="rt-batch-submit" class="primary" type="submit">批量转派</button>
+                      </div>
+                    </form>
+                    <hr class="subtle-divider">
+                    <form id="rt-spawn-form" class="rt-subform">
+                      <div class="rt-spawn-inline">
+                        <select id="rt-spawn-target" aria-label="目标成员"></select>
+                        <input id="rt-spawn-goal" required placeholder="单条独立派活目标…">
+                        <button class="primary" type="submit">创建派活单</button>
+                      </div>
+                    </form>
+                    <div id="rt-links"></div>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="rt-panel-handoffs" class="rt-tab-pane" hidden>
+            <div id="handoff-list"></div>
+          </section>
+          <section id="rt-panel-memory" class="rt-tab-pane" hidden>
+            <div id="project-memory-list"></div>
+          </section>
+        </main>
+        <main id="allowances-view" class="wide-view" hidden>
+          <header class="section-head gw-section-head">
+            <div class="head-title-inline">
+              <h1 data-i18n="allowances.title">订阅额度</h1>
+              <span id="allow-count-badge" class="count-pill"></span>
+            </div>
+            <div class="head-actions gw-actions">
+              <button id="allow-refresh" type="button" class="primary" data-i18n="allowances.refresh_probe">刷新探针</button>
+            </div>
+          </header>
+          <div class="view-subbar">
+            <div id="allow-tabs" class="segmented view-tabs" role="tablist" aria-label="额度视图切换">
+              <button type="button" role="tab" data-tab="quota" aria-selected="true" aria-controls="allow-panel-quota" data-i18n="allowances.tab_quota">配额监控</button>
+              <button type="button" role="tab" data-tab="context" aria-selected="false" aria-controls="allow-panel-context" tabindex="-1" data-i18n="allowances.tab_context">上下文剖析</button>
+            </div>
+            <div id="allow-filters" class="segmented" role="group" aria-label="筛选订阅">
+              <button type="button" data-filter="all" aria-pressed="true" data-i18n="common.all">全部</button>
+              <button type="button" data-filter="detected" aria-pressed="false" data-i18n="allowances.filter_detected">已检出</button>
+              <button type="button" data-filter="alerts" aria-pressed="false" data-i18n="allowances.filter_alerts">告警</button>
+            </div>
+          </div>
+          <p id="allow-state" class="state-note" role="status"></p>
+          <div id="allow-panel-quota">
+            <section id="allow-local-scan-bar" class="desk-work allow-local-scan-bar" aria-label="本机只读额度统计设置">
+              <div class="allow-local-scan-copy">
+                <strong>本机只读额度统计</strong>
+                <span id="allow-local-scan-desc" class="muted">仅在本地只读提取各工具的纯数值用量与重置时间戳，零凭据、零正文、绝不外发。</span>
+              </div>
+              <button id="allow-local-scan-toggle" type="button" role="switch" aria-checked="true" class="appearance-switch allow-local-scan-toggle">已开启</button>
+            </section>
+            <section class="desk-work" aria-label="订阅额度总览">
+              <div id="allow-kpis" class="gw-kpi-grid allow-kpi-grid"></div>
+            </section>
+            <section class="desk-work" aria-label="各订阅 5h 与 7d 消耗卡片">
+              <div id="allow-cards" class="allow-cards-grid"></div>
+            </section>
+            <section class="desk-work" aria-label="自定义订阅配额计划">
+              <details id="allow-plan-fold" class="rt-fold">
+                <summary>自定义订阅配额上限</summary>
+                <form id="allow-plan-form" class="rt-subform">
+                  <div class="rt-config-grid">
+                    <label>订阅 ID<input id="allow-plan-id" required maxlength="48" placeholder="codex"></label>
+                    <label>显示名称<input id="allow-plan-name" maxlength="64" placeholder="Codex Plus"></label>
+                    <label>单位
+                      <select id="allow-plan-unit">
+                        <option value="tokens">tokens</option>
+                        <option value="usd">usd</option>
+                        <option value="requests">requests</option>
+                      </select>
+                    </label>
+                    <label>5h 上限<input id="allow-plan-5h" type="number" min="0" step="any" placeholder="500000"></label>
+                    <label>7d 上限<input id="allow-plan-7d" type="number" min="0" step="any" placeholder="5000000"></label>
+                    <label>月度上限<input id="allow-plan-monthly" type="number" min="0" step="any" placeholder="可选"></label>
+                    <label>提醒阈值 (%)<input id="allow-plan-warn" type="number" min="1" max="99" value="80"></label>
+                    <label>严重阈值 (%)<input id="allow-plan-crit" type="number" min="1" max="100" value="95"></label>
+                  </div>
+                  <div class="compose-end">
+                    <button id="allow-plan-delete" type="button" class="danger-outline">移除覆盖</button>
+                    <button class="primary" type="submit">保存计划</button>
+                  </div>
+                </form>
+              </details>
+            </section>
+          </div>
+          <div id="allow-panel-context" hidden>
+            <section id="ctx-settings-card" class="desk-work rt-card-section ctx-settings-card" aria-label="上下文总量与阈值设置">
+              <div class="stream-head ctx-settings-head">
+                <div class="head-title-inline">
+                  <h2>上下文总量上限设置</h2>
+                  <span id="ctx-effective-pill" class="count-pill">读取中</span>
+                </div>
+                <span id="ctx-settings-source-badge" class="pill gw-stat-chip" hidden></span>
+              </div>
+              <form id="ctx-settings-form" class="rt-subform ctx-settings-form" autocomplete="off">
+                <div class="ctx-field-group">
+                  <span class="ctx-field-label">快捷预设档位</span>
+                  <div id="ctx-preset-pills" class="ctx-preset-pills" role="group" aria-label="常用上下文上限预设档位"></div>
+                </div>
+                <div class="ctx-limit-row">
+                  <label class="ctx-limit-input-wrap">全局默认上限 (tokens)
+                    <input id="ctx-default-limit" type="number" min="1024" max="10000000" step="1" required placeholder="1024 ~ 10000000">
+                  </label>
+                  <span id="ctx-default-limit-fmt" class="pill gw-stat-chip ctx-limit-fmt-badge"></span>
+                </div>
+                <p id="ctx-global-window-warn" class="ctx-window-warn" role="status" hidden></p>
+                <div class="ctx-thresholds-row">
+                  <label class="ctx-threshold-field">预警阈值 (%)
+                    <input id="ctx-warn-pct" type="number" min="10" max="100" step="1" required placeholder="70">
+                  </label>
+                  <label class="ctx-threshold-field">建议压缩阈值 (%)
+                    <input id="ctx-compact-pct" type="number" min="10" max="100" step="1" required placeholder="75">
+                  </label>
+                  <label class="ctx-threshold-field">危险告警阈值 (%)
+                    <input id="ctx-crit-pct" type="number" min="10" max="100" step="1" required placeholder="90">
+                  </label>
+                </div>
+                <div class="ctx-overrides-block">
+                  <div class="ctx-overrides-head">
+                    <span class="ctx-field-label">按模型 / 网关路由覆盖</span>
+                    <small class="muted">优先级高于全局默认；高于模型声明窗口时仅黄字提醒，仍允许保存。</small>
+                  </div>
+                  <div id="ctx-overrides-list" class="ctx-overrides-list" aria-label="按模型与路由上下文上限覆盖列表"></div>
+                  <div class="ctx-override-add-row">
+                    <input id="ctx-override-model" list="ctx-known-models-list" maxlength="128" spellcheck="false" autocapitalize="none" aria-label="模型名称或网关路由别名" placeholder="选择或输入模型名 / 网关路由别名（如 gemini-2.5-pro）">
+                    <datalist id="ctx-known-models-list"></datalist>
+                    <input id="ctx-override-limit" type="number" min="1024" max="10000000" step="1" aria-label="覆盖上下文上限 tokens" placeholder="上限 tokens（如 1000000）">
+                    <button id="ctx-override-add" type="button" class="quiet">＋ 添加覆盖</button>
+                  </div>
+                  <p id="ctx-override-hint" class="ctx-override-hint" role="status" hidden></p>
+                </div>
+                <details id="ctx-budgets-fold" class="rt-fold ctx-budgets-fold">
+                  <summary>圆桌与 Saber 独立预算微调（不随全局上限盲目放大）</summary>
+                  <div class="rt-config-grid ctx-budgets-grid">
+                    <label>圆桌原始区预算 (bytes)
+                      <input id="ctx-rt-raw-bytes" type="number" min="4096" max="262144" step="1" placeholder="24576">
+                    </label>
+                    <label>圆桌总上下文预算 (bytes)
+                      <input id="ctx-rt-total-bytes" type="number" min="8192" max="524288" step="1" placeholder="48000">
+                    </label>
+                    <label>Saber 历史上下文上限 (tokens)
+                      <input id="ctx-saber-history-tokens" type="number" min="256" max="128000" step="1" placeholder="6000">
+                    </label>
+                  </div>
+                </details>
+                <div class="compose-end ctx-settings-actions">
+                  <p id="ctx-settings-status" class="state-note ctx-settings-status" role="status"></p>
+                  <div class="ctx-settings-btns">
+                    <button id="ctx-settings-reset" type="button" class="quiet">恢复默认</button>
+                    <button id="ctx-settings-save" type="submit" class="primary">保存设置</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+            <section class="desk-work rt-card-section" aria-label="上下文窗口剖析">
+              <div class="stream-head"><h2>上下文结构</h2><div id="ctx-sources" class="ctx-sources-bar"></div></div>
+              <p id="ctx-anatomy-warn" class="ctx-window-warn" role="status" hidden></p>
+              <div id="ctx-scores" class="ctx-scores-grid"></div>
+              <div id="ctx-bar-host" class="ctx-bar-host"></div>
+              <div id="ctx-legend" class="ctx-legend-grid"></div>
+              <div class="ctx-tips-box">
+                <h3>优化建议</h3>
+                <div id="ctx-tips"></div>
+              </div>
+              <details class="rt-fold ctx-tester-fold">
+                <summary>负载测试器</summary>
+                <form id="ctx-analyze-form" class="rt-subform">
+                  <label>System / Skills<textarea id="ctx-input-system" rows="2" placeholder="粘贴系统提示或技能说明…"></textarea></label>
+                  <label>MCP Tools<textarea id="ctx-input-tools" rows="2" placeholder="粘贴工具声明…"></textarea></label>
+                  <label>对话与输出<textarea id="ctx-input-chat" rows="2" placeholder="粘贴会话文本…"></textarea></label>
+                  <div class="compose-end">
+                    <label class="ctx-limit-inline">上限<input id="ctx-input-limit" type="number" min="1024" max="10000000" placeholder="继承生效上限"></label>
+                    <button class="primary" type="submit">剖析</button>
+                  </div>
+                </form>
+              </details>
+            </section>
+          </div>
+        </main>
+        <main id="agents-view" class="wide-view" hidden>
+          <header class="section-head gw-section-head">
+            <div class="head-title-inline">
+              <h1 data-i18n="agents.title">Agent 生态</h1>
+              <span id="agents-count-badge" class="count-pill"></span>
+            </div>
+            <div class="head-actions gw-actions">
+              <div id="agents-filters" class="segmented" role="group" aria-label="筛选 Agent 类型">
+                <button type="button" data-filter="all" aria-pressed="true" data-i18n="common.all">全部</button>
+                <button type="button" data-filter="coding" aria-pressed="false">Coding</button>
+                <button type="button" data-filter="personal" aria-pressed="false">Personal</button>
+                <button type="button" data-filter="bridge" aria-pressed="false" data-i18n="agents.filter_bridge">桥接</button>
+                <button type="button" data-filter="installed" aria-pressed="false" data-i18n="agents.filter_installed">已安装</button>
+              </div>
+              <button id="agents-pair-btn" type="button" class="quiet" data-i18n="top.pair_btn" hidden>多端配对</button>
+              <button id="agents-rescan" type="button" class="quiet" data-i18n="agents.rescan">重扫本机 Agent</button>
+              <button id="agents-refresh" type="button" class="primary" data-i18n="common.refresh">刷新</button>
+            </div>
+          </header>
+          <p id="agents-state" class="state-note" role="status"></p>
+          <section class="desk-work" aria-label="生态适配总览">
+            <div id="agents-kpis" class="gw-kpi-grid allow-kpi-grid"></div>
+          </section>
+          <section class="desk-work" aria-label="零入站边缘拓扑">
+            <details id="agents-edge-fold" class="rt-fold">
+              <summary id="agents-edge-summary" data-i18n="agents.edge_summary">零入站边缘中继拓扑 · 纯本地模式</summary>
+              <div id="agents-edge-card" class="edge-card"></div>
+            </details>
+          </section>
+          <section class="desk-work" aria-label="Agent 适配器列表">
+            <div id="agents-grid" class="agents-list"></div>
+          </section>
+        </main>
+        <main id="library-view" class="wide-view" hidden></main>
+        <main id="connections-view" class="wide-view" hidden></main>
+        <main id="artifacts-view" class="wide-view" hidden></main>
+        <main id="extensions-view" class="wide-view" hidden>
+          <header class="section-head ext-head">
+            <h1><span>扩展</span><i aria-hidden="true">/</i>插件<i aria-hidden="true">/</i><strong id="extension-current">发现</strong></h1>
+            <div class="head-actions">
+              <button type="button" id="extensions-privacy" aria-pressed="false">隐私演示模式</button>
+              <button type="button" id="extensions-refresh">刷新</button>
+            </div>
+          </header>
+          <div id="extension-directory" class="gw-catalog">
+            <div class="gc-bar ext-tools">
+              <div id="gw-plugin-filters" class="segmented" role="group" aria-label="插件范围">
+                <button type="button" data-filter="builtin" aria-pressed="false">内置</button>
+                <button type="button" data-filter="discover" aria-pressed="true">发现</button>
+                <button type="button" data-filter="installed" aria-pressed="false">已安装</button>
+              </div>
+              <input id="gw-plugin-search" type="search" aria-label="搜索插件" placeholder="搜索名称、用途或作者" autocomplete="off" spellcheck="false" maxlength="64">
+              <button type="button" id="gw-plugin-import" disabled>导入清单</button>
+            </div>
+            <div id="extension-kinds" role="group" aria-label="按用途筛选"></div>
+            <p id="extensions-state" class="gc-feedback" role="status" aria-live="polite"></p>
+            <div id="gw-plugin-list"></div>
+            <section id="gw-registry" aria-label="查询公开插件" hidden>
+              <div class="gc-bar">
+                <h3>公开插件</h3>
+                <div class="segmented" id="extension-sources" role="group" aria-label="公开插件来源">
+                  <button type="button" data-registry="npm" aria-pressed="true">npm</button>
+                  <button type="button" data-registry="github" aria-pressed="false">GitHub</button>
+                </div>
+                <label class="confirm-line" id="extension-mirror"><input type="checkbox" id="gw-registry-mirror">国内镜像</label>
+                <button type="button" id="gw-registry-search">联网搜索</button>
+              </div>
+              <p class="muted" id="gw-registry-notice"></p>
+              <div id="gw-registry-results" aria-live="polite"></div>
+            </section>
+          </div>
+        </main>
+        <main id="workspace-extension-view" class="wide-view" hidden></main>
+        <main id="gateway-view" class="wide-view" hidden>
+          <header class="section-head gw-section-head">
+            <div class="gw-title-row"><h1 data-i18n="gateway.title">模型网关</h1><span id="gw-status-pill" class="pill gw-live-pill is-offline" data-i18n="gateway.status_checking">检测中</span></div>
+            <div class="head-actions gw-actions">
+              <button id="gw-unrest-all" type="button" data-i18n="gateway.unrest_all" hidden>解除冷却</button>
+              <button id="gw-reload" type="button" data-i18n="gateway.reload">热重载</button>
+              <button id="gw-privacy-toggle" type="button" aria-pressed="false" data-i18n="gateway.privacy_toggle">隐私模式</button>
+              <button id="gw-refresh" type="button" data-i18n="common.refresh">刷新</button>
+            </div>
+          </header>
+          <div id="gw-control-bar" class="gw-control-bar" role="toolbar" aria-label="本地模型网关运行控制"></div>
+          <p id="gw-state" class="state-note" role="status"></p>
+          <div class="view-subbar">
+            <div id="gw-tabs" class="segmented view-tabs" role="tablist" aria-label="模型网关视图切换">
+              <button id="gw-tab-overview" type="button" role="tab" data-tab="overview" aria-selected="true" aria-controls="gw-panel-overview">总览与路由</button>
+              <button id="gw-tab-groups" type="button" role="tab" data-tab="groups" aria-selected="false" aria-controls="gw-panel-groups" tabindex="-1">路由组</button>
+              <button id="gw-tab-providers" type="button" role="tab" data-tab="providers" aria-selected="false" aria-controls="gw-panel-providers" tabindex="-1">供应商</button>
+              <button id="gw-tab-keys" type="button" role="tab" data-tab="keys" aria-selected="false" aria-controls="gw-panel-keys" tabindex="-1">密钥与权限</button>
+              <button id="gw-tab-connect" type="button" role="tab" data-tab="connect" aria-selected="false" aria-controls="gw-panel-connect" tabindex="-1">接入配置</button>
+              <button id="gw-tab-activity" type="button" role="tab" data-tab="activity" aria-selected="false" aria-controls="gw-panel-activity" tabindex="-1">用量与日志</button>
+              <button id="gw-tab-privacy" type="button" role="tab" data-tab="privacy" aria-selected="false" aria-controls="gw-panel-privacy" tabindex="-1">脱敏</button>
+            </div>
+          </div>
+          <div id="gw-panel-overview" role="tabpanel" aria-labelledby="gw-tab-overview">
+            <section id="gw-offline-card" class="desk-work" hidden></section>
+            <section class="desk-work" aria-label="用量与速度总览">
+              <div id="gw-kpis" class="gw-kpi-grid"></div>
+            </section>
+            <section class="desk-work" aria-label="路由池与上游健康状态">
+              <div class="stream-head"><h2 data-i18n="gateway.pools_title">路由池</h2><span id="gw-pool-count" class="count-note"></span></div>
+              <div id="gw-pools" class="gw-pools-grid"></div>
+            </section>
+          </div>
+          <div id="gw-panel-providers" class="gw-catalog" role="tabpanel" aria-labelledby="gw-tab-providers" hidden>
+            <div class="gc-bar">
+              <h2>供应商</h2>
+              <input id="gw-provider-search" type="search" aria-label="搜索供应商" placeholder="搜索或粘贴地址与密钥" title="搜索仅在本机进行。粘贴地址和密钥时，请分两行，密钥将进入密码框。" autocomplete="off" spellcheck="false" maxlength="160">
+              <button type="button" id="gw-provider-import">导入模板</button>
+            </div>
+            <p class="gc-feedback" role="status"></p>
+            <div id="gw-provider-list"></div>
+          </div>
+          <div id="gw-panel-groups" class="gw-catalog" role="tabpanel" aria-labelledby="gw-tab-groups" hidden>
+            <div id="gw-groups"></div>
+          </div>
+          <div id="gw-panel-keys" role="tabpanel" aria-labelledby="gw-tab-keys" hidden></div>
+          <div id="gw-panel-connect" role="tabpanel" aria-labelledby="gw-tab-connect" hidden>
+            <section id="connection-ports" class="desk-work" hidden></section>
+            <section id="gw-snippets-section" class="desk-work gw-snippets-card" aria-label="客户端与 MCP 一键接入">
+              <div class="stream-head">
+                <h2>客户端与 MCP 接入</h2>
+                <button id="gw-snippet-copy" type="button" class="primary">复制配置</button>
+              </div>
+              <div id="gw-snippet-tabs" class="segmented gw-snippet-tabs" role="group" aria-label="选择客户端配置"></div>
+              <p id="gw-snippet-hint" class="muted gw-snippet-hint"></p>
+              <pre class="gw-snippet-pre"><code id="gw-snippet-code"></code></pre>
+              <p class="muted gw-snippet-note">仅引用本地环境变量或受控网关 Key，不含上游明文密钥。</p>
+            </section>
+            <section id="gw-providers-section" class="desk-work gw-providers-section">
+              <details id="gw-providers-drawer" class="rt-fold gw-providers-drawer">
+                <summary class="gw-providers-summary">
+                  <span class="gw-providers-summary-title" data-i18n="providers.drawer_summary">精选供应商与官方接入模板目录（可选折叠区）</span>
+                  <span id="gw-providers-badge" class="pill rt-meta-pill"></span>
+                </summary>
+                <div id="gw-providers-body" class="gw-providers-body">
+                  <div class="gw-providers-toolbar">
+                    <p class="muted gw-providers-note" data-i18n="providers.neutral_note">零默认路由、零后台静默联网。复制模板仅生成环境变量占位配置，绝不自动覆盖你的现有路由。</p>
+                    <div class="gw-providers-actions">
+                      <button id="gw-providers-verify-btn" type="button" class="quiet" data-i18n="providers.verify_btn">核验吊销状态</button>
+                      <button id="gw-providers-clean-btn" type="button" class="quiet" aria-pressed="false" data-i18n="providers.clean_toggle_hide">开启纯净模式（隐藏赞助商）</button>
+                    </div>
+                  </div>
+                  <div id="gw-revocation-banner" class="gw-revocation-banner" role="status"></div>
+                  <div id="gw-clean-mode-banner" class="gw-clean-mode-banner" role="status" hidden></div>
+                  <div id="gw-providers-list" class="gw-providers-list"></div>
+                </div>
+              </details>
+            </section>
+          </div>
+          <div id="gw-panel-privacy" role="tabpanel" aria-labelledby="gw-tab-privacy" hidden></div>
+          <div id="gw-panel-activity" role="tabpanel" aria-labelledby="gw-tab-activity" hidden>
+            <section class="desk-work" id="gw-runtime" aria-label="当前请求处理规则">
+              <div class="stream-head"><h2>请求处理状态</h2><button id="gw-open-extensions" type="button" class="quiet">管理扩展</button></div>
+              <div id="gw-plugins" class="gw-plugins-grid"></div>
+            </section>
+            <section class="desk-work" aria-label="最近调用明细">
+              <div class="stream-head">
+                <h2 data-i18n="gateway.recent_title">调用记录</h2>
+                <div id="gw-recent-filters" class="segmented" role="group" aria-label="筛选调用记录">
+                  <button type="button" data-filter="all" aria-pressed="true" data-i18n="common.all">全部</button>
+                  <button type="button" data-filter="errors" aria-pressed="false" data-i18n="gateway.filter_errors">失败/限流</button>
+                  <button type="button" data-filter="failover" aria-pressed="false" data-i18n="gateway.filter_failover">故障转移</button>
+                </div>
+              </div>
+              <div id="gw-breakdown" class="gw-breakdown" hidden></div>
+              <div id="gw-recent"></div>
+            </section>
+          </div>
+        </main>
+        <main id="activity-view" class="wide-view" hidden>
+          <header class="section-head">
+            <div class="head-title-inline"><h1 data-i18n="activity.title">交流动态</h1><span id="activity-count" class="count-pill"></span></div>
+            <button id="refresh-activity" type="button" data-i18n="common.refresh">刷新</button>
+          </header>
+          <div class="view-tools">
+            <label for="activity-filter" data-i18n="activity.filter_type">类型</label>
+            <select id="activity-filter"><option value="all" data-i18n="common.all">全部</option><option value="exchange" data-i18n="activity.filter_exchange">发言与派发</option><option value="progress" data-i18n="activity.filter_progress">接单与进度</option><option value="receipt" data-i18n="activity.filter_receipt">任务回执</option></select>
+            <label for="activity-member" data-i18n="activity.filter_member">成员</label>
+            <select id="activity-member"><option value="" data-i18n="activity.all_members">全部成员</option></select>
+          </div>
+          <p id="activity-state" class="state-note" role="status" data-i18n="activity.loading">正在读取原帖记录…</p>
+          <div id="activity-events" aria-label="各原帖的最新交流"></div>
+          <button id="activity-more" class="load-more" data-i18n="activity.load_more" hidden>加载更早记录</button>
+        </main>
+        <main id="grants-view" class="wide-view" hidden>
+          <header class="section-head">
+            <div class="head-title-inline"><h1 data-i18n="grants.title">成员授权</h1></div>
+            <div class="head-actions"><button id="refresh-grants" type="button" data-i18n="common.refresh">刷新</button>
+              <button id="grants-pair-btn" type="button" class="quiet" data-i18n="top.pair_btn" hidden>多端配对</button>
+              <button id="create-custom-member" type="button" class="primary" data-i18n="grants.create_custom" hidden>＋ 自定义成员</button>
+              <button id="invite-persona" class="primary" type="button" data-i18n="grants.invite" hidden>邀请成员</button></div>
+          </header>
+          <section id="custom-members-area" class="desk-work custom-members-section" hidden>
+            <div class="stream-head">
+              <div class="head-title-inline">
+                <h2 data-i18n="grants.custom_title">自定义成员角色</h2>
+                <span id="custom-members-count" class="count-pill"></span>
+              </div>
+              <div id="custom-member-filters" class="segmented" role="group" aria-label="筛选成员状态">
+                <button type="button" data-filter="active" aria-pressed="true" data-i18n="common.active">活跃</button>
+                <button type="button" data-filter="archived" aria-pressed="false" data-i18n="common.archived">已归档</button>
+                <button type="button" data-filter="all" aria-pressed="false" data-i18n="common.all">全部</button>
+              </div>
+            </div>
+            <p id="custom-members-state" class="state-note" role="status"></p>
+            <div id="custom-members-list" class="member-roster-grid" aria-label="自定义成员档案列表"></div>
+          </section>
+          <section id="governance-policy-area" class="desk-work gov-policy-card" hidden>
+            <div class="gov-policy-head">
+              <div class="gov-policy-title">
+                <h2 data-i18n="grants.gov_title">治理策略 · PR 合并闸门</h2>
+                <span id="gov-policy-badge" class="pill status-active" data-i18n="grants.gov_human_only">仅人工合并</span>
+              </div>
+              <span id="gov-relay-key" class="gov-key-chip" hidden></span>
+            </div>
+            <div class="gov-policy-controls">
+              <label for="gov-policy-select" class="gov-policy-label" data-i18n="grants.gov_policy_label">合并策略</label>
+              <select id="gov-policy-select">
+                <option value="human_only">仅人工合并 (human_only · 默认)</option>
+                <option value="staged_dev_auto">开发分支门禁自动合并 (staged_dev_auto)</option>
+                <option value="rollback_after_gate">门禁失败自动回滚 (rollback_after_gate)</option>
+              </select>
+              <button id="gov-policy-save" type="button" class="primary" data-i18n="grants.gov_save">保存策略</button>
+            </div>
+            <div id="gov-policy-meta" class="gov-policy-meta"></div>
+            <div id="gov-confirm-box" class="invite-terms gov-confirm-box" hidden>
+              <p id="gov-confirm-text"></p>
+              <div class="dialog-actions">
+                <button id="gov-confirm-cancel" type="button" data-i18n="common.cancel">取消</button>
+                <button id="gov-confirm-ok" type="button" class="primary" data-i18n="common.confirm">确认切换</button>
+              </div>
+            </div>
+            <p id="gov-policy-state" class="state-note" role="status" hidden></p>
+          </section>
+          <section id="mandate-area" hidden>
+            <div class="stream-head"><h2 data-i18n="grants.mandate_title">委托书</h2><button id="open-mandate" class="primary" data-i18n="grants.mandate_issue">签发委托</button></div>
+            <p id="mandate-state" class="state-note" role="status"></p>
+            <div id="mandate-list"></div>
+            <details id="registry"><summary>已登记的主体与设备</summary>
+              <div class="registry-section"><h3>主体</h3><button id="add-subject">登记主体</button></div><div id="registry-subjects"></div>
+              <div class="registry-section"><h3>设备</h3><button id="add-device">登记设备</button></div><div id="registry-devices"></div>
+            </details>
+            <div class="stream-head"><h2 data-i18n="grants.channels_title">成员通道</h2></div>
+          </section>
+          <p id="persona-state" class="state-note" role="status" data-i18n="grants.loading">正在读取授权记录…</p>
+          <div id="persona-list" aria-label="成员授权列表"></div>
+        </main>
+        <main id="discussion-view" class="conversation" hidden>
+          <div id="discussion-stage" class="discussion-stage">
+            <div id="empty-thread" class="empty hero-curtain-stage">
+              <div class="hero-centerpiece">
+                <div id="saber-empty-hero" class="hero-crest-head">
+                  <h1 class="hero-greeting" data-i18n="hero.greeting">阿瓦隆星海理想乡</h1>
+                  <p class="hero-subtitle" data-i18n="hero.subtitle">连接每一种智慧，从容开启下一段协作</p>
+                </div>
+                <div id="hero-star-ring" class="hero-star-ring" data-form="knight">
+                  <button id="hero-star-ring-stage" class="hero-star-ring-stage" type="button" aria-label="展开大星环与联邦节点详情" title="点击展开右侧星环与形态大星盘">
+                    <canvas id="hero-star-ring-canvas" class="hero-star-ring-canvas" width="184" height="184" aria-hidden="true"></canvas>
+                  </button>
+                  <div class="hero-star-ring-meta">
+                    <button id="hero-star-ring-status-btn" class="hero-star-ring-pill" type="button" title="点击展开星环与形态大星盘">
+                      <i class="hero-star-ring-live-dot" aria-hidden="true"></i>
+                      <span id="hero-star-ring-status" data-i18n="hero.star_ring_status">星环就绪 · 1 节点在线</span>
+                    </button>
+                    <button id="hero-star-ring-pair-btn" class="hero-star-ring-action" type="button" data-i18n="top.pair_btn" hidden>多端配对</button>
+                  </div>
+                </div>
+                <div id="hero-prompt-shell" class="hero-prompt-shell">
+                  <form id="hero-prompt-form" class="hero-prompt-bar" autocomplete="off">
+                    <label for="hero-topic-input" class="search-label" data-i18n="hero.topic_label">新讨论话题</label>
+                    <input id="hero-topic-input" type="text" maxlength="240" data-i18n-placeholder="hero.topic_placeholder" placeholder="输入话题开启新讨论…">
+                    <button id="hero-topic-submit" class="hero-prompt-submit" type="submit" data-i18n-aria-label="hero.topic_submit" data-i18n-title="hero.topic_submit" aria-label="开启新讨论" title="开启新讨论">
+                      <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-send"></use></svg>
+                    </button>
+                  </form>
+                </div>
+                <div class="hero-starter-pills" role="group" aria-label="快捷入口">
+                  <button id="empty-new" type="button" class="hero-pill" data-i18n="hero.pill_new_thread">新建讨论帖</button>
+                  <button id="hero-pill-roundtable" type="button" class="hero-pill" data-i18n="hero.pill_roundtable">发起 N 方圆桌</button>
+                  <button id="hero-pill-desk" type="button" class="hero-pill" data-i18n="hero.pill_desk">前往调度台</button>
+                </div>
+              </div>
+            </div>
+            <section id="thread-view" hidden>
+              <div class="thread-top-slab" data-glass-spot="1">
+                <header class="thread-head">
+                  <div class="thread-head-main">
+                    <h1 id="thread-title"></h1>
+                    <div class="thread-subline">
+                      <span class="crumb"><span id="scope"></span></span>
+                      <span class="thread-sub-sep" aria-hidden="true">·</span>
+                      <div id="thread-meta"></div>
+                      <select id="thread-guidance-picker" data-i18n-aria-label="guidance.choose" aria-label="选择要介入的交接单" hidden></select>
+                      <button id="thread-guidance" type="button" aria-haspopup="dialog" aria-controls="guidance-dialog" hidden></button>
+                    </div>
+                  </div>
+                  <div class="stream-head feed-tools">
+                    <div class="segmented" role="group" aria-label="会话记录筛选"><button id="show-talk" type="button" aria-pressed="true" data-i18n="thread.show_talk">对话</button><button id="show-events" type="button" aria-pressed="false" data-i18n="thread.show_events">全部记录</button></div>
+                    <button id="thread-peers" type="button" class="text-control" data-i18n="thread.peers" hidden>本帖互通</button>
+                    <button id="to-composer" type="button" class="text-control" data-i18n="thread.write_message">写消息</button>
+                    <button id="to-latest" type="button" class="tool-button" data-i18n-title="thread.to_latest" data-i18n-aria-label="thread.to_latest" title="跳到最新记录" aria-label="跳到最新记录"><svg class="glyph glyph-down" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-down"></use></svg></button>
+                    <button id="toggle-details" type="button" class="tool-button" data-i18n-title="thread.details" data-i18n-aria-label="thread.details" title="会话详情" aria-label="会话详情" aria-controls="task-rail" aria-expanded="false"><svg class="glyph glyph-detail" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-detail"></use></svg></button>
+                  </div>
+                </header>
+              </div>
+              <div id="feed" aria-label="原帖消息记录" tabindex="0"></div>
+              <section class="compose" data-glass-spot="1">
+                <section id="active-fleet-dock" class="v35-fleet-dock" aria-label="并发 Agent 实时状态" hidden></section>
+                <div id="mention-popover" class="mention-popover" role="listbox" aria-label="提及成员自动补全" hidden></div>
+                <section id="inline-telemetry-popover" class="v35-telemetry-popover" role="dialog" aria-label="轻量上下文与遥测剖析" hidden>
+                  <header class="v35-tele-pop-head">
+                    <strong data-i18n="composer.telemetry_title">上下文与遥测速览</strong>
+                    <button id="inline-telemetry-close" type="button" class="tool-button" data-i18n-aria-label="common.close" aria-label="关闭上下文速览">×</button>
+                  </header>
+                  <div id="inline-telemetry-source" class="v35-tele-source" hidden></div>
+                  <p id="inline-telemetry-warn" class="v35-tele-warn" role="status" hidden></p>
+                  <div id="inline-telemetry-bar"></div>
+                  <div id="inline-telemetry-kpis" class="v35-tele-kpis"></div>
+                  <p id="inline-telemetry-tip" class="v35-tele-tip" hidden></p>
+                  <div id="inline-telemetry-actions" class="v35-tele-actions"></div>
+                </section>
+                <form id="composer" class="compose-capsule">
+                  <div class="compose-bar-top">
+                    <div class="tabs" role="group" aria-label="发送方式">
+                      <button id="chat-tab" type="button" aria-pressed="true" data-i18n="composer.tab_chat">发消息</button>
+                      <button id="task-tab" type="button" aria-pressed="false" data-i18n="composer.tab_task">派任务</button>
+                    </div>
+                    <div class="compose-route">
+                      <div class="form-row">
+                        <label for="target" data-i18n="composer.target">接收者</label>
+                        <select id="target"></select>
+                      </div>
+                      <div id="chat-delivery" class="form-row" hidden>
+                        <label for="chat-intent" data-i18n="composer.intent">方式</label>
+                        <select id="chat-intent">
+                          <option value="note" data-i18n="composer.intent_note">留言</option>
+                          <option value="question" data-i18n="composer.intent_question">请回答</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="chat-project" hidden>
+                    <label for="chat-hint" data-i18n="composer.project_hint">项目线索</label>
+                    <input id="chat-hint" maxlength="2000">
+                  </div>
+                  <input type="hidden" id="reply-id">
+                  <div id="reply-preview" hidden>
+                    <span id="reply-label"></span>
+                    <button type="button" id="cancel-reply" data-i18n="composer.cancel_reply">取消引用</button>
+                  </div>
+                  <label for="body" id="body-label" data-i18n="composer.body_label">消息</label>
+                  <textarea id="body" rows="2" required maxlength="8000" data-i18n-placeholder="composer.body_placeholder" placeholder="发消息到原帖…"></textarea>
+                  <div id="task-fields" hidden>
+                    <label for="task-kind" data-i18n="composer.task_kind">协作方式</label>
+                    <select id="task-kind">
+                      <option value="task" data-i18n="composer.task_kind_task">执行指定动作</option>
+                      <option value="question" data-i18n="composer.task_kind_question">向一位 Agent 提问</option>
+                      <option value="consult" data-i18n="composer.task_kind_consult">两位 Agent 会商</option>
+                    </select>
+                    <div id="peer-field" hidden>
+                      <label for="peer" data-i18n="composer.peer_label">参与会商的另一位成员</label>
+                      <select id="peer"></select>
+                    </div>
+                    <label for="hint" data-i18n="composer.local_hint">本地项目线索</label>
+                    <input id="hint" maxlength="2000" placeholder="e.g. relay-sample">
+                    <label for="context" data-i18n="composer.context">相关上下文</label>
+                    <textarea id="context" rows="2" data-i18n-placeholder="composer.context_placeholder" placeholder="接单者需要知道什么？"></textarea>
+                    <label for="acceptance" data-i18n="composer.acceptance">验收标准</label>
+                    <input id="acceptance" data-i18n-placeholder="composer.acceptance_placeholder" placeholder="例如 返回版本和校验摘要">
+                    <div class="split">
+                      <label><span data-i18n="composer.action">动作</span><select id="action">
+                          <option value="inspect" data-i18n="composer.action_inspect">只读检查</option>
+                          <option value="permission" data-i18n="composer.action_permission">权限调整</option>
+                          <option value="release" data-i18n="composer.action_release">生产发布</option>
+                          <option value="irreversible" data-i18n="composer.action_irreversible">不可逆变更</option>
+                          <option value="product" data-i18n="composer.action_product">产品取舍</option>
+                        </select>
+                      </label>
+                      <label><span data-i18n="composer.action_version">动作版本</span><input id="version" value="v1" maxlength="128">
+                      </label>
+                    </div>
+                  </div>
+                  <div class="compose-end">
+                    <span id="compose-hint" data-i18n="composer.hint_default">提及助手只会发送消息</span>
+                    <button class="primary compose-send-btn" id="send" type="submit" data-i18n="composer.send">发送消息</button>
+                  </div>
+                </form>
+                <footer id="compose-stats-strip" class="compose-stats-strip" aria-label="工作区实时状态">
+                  <span id="compose-stat-actor" class="compose-stat-item" data-i18n="composer.stat_actor_ready">身份就绪</span>
+                  <span class="compose-stat-sep" aria-hidden="true">·</span>
+                  <span id="compose-stat-online" class="compose-stat-item" data-i18n="composer.stat_online_zero">0 在线</span>
+                  <span class="compose-stat-sep" aria-hidden="true">·</span>
+                  <span id="compose-stat-gw" class="compose-stat-item" data-i18n="composer.stat_gw_idle">网关待机</span>
+                  <button id="compose-stat-telemetry" type="button" class="v35-telemetry-pill" aria-expanded="false" aria-controls="inline-telemetry-popover" hidden></button>
+                  <span class="compose-stat-kbd" data-i18n="composer.stat_kbd">Ctrl+Enter 发送 · Ctrl+K 命令</span>
+                </footer>
+              </section>
+            </section>
+            <aside id="saber-stage-actor" class="saber-stage-actor" role="region" aria-label="圣光骑士 Saber 工作演出舞台" data-actor-phase="docked" data-actor-scenario="idle" hidden>
+              <div id="saber-stage-bubble" class="saber-stage-bubble" role="status" aria-live="polite" hidden><span class="saber-stage-bubble-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="saber-stage-bubble-text" class="saber-stage-bubble-text"></span></div>
+              <div class="saber-stage-actor-hit" id="saber-stage-actor-hit" role="button" tabindex="0" aria-label="点击轻拍圣光骑士或星冠企鹅互动">
+                <canvas id="saber-stage-actor-canvas" class="saber-stage-actor-canvas" width="400" height="472" aria-label="圣光骑士 2.5D 实时演出画布"></canvas>
+                <canvas id="saber-stage-actor-2d" class="saber-stage-actor-canvas" width="400" height="472" hidden aria-label="圣光骑士 2D 降级画布"></canvas>
+              </div>
+              <div class="saber-stage-actor-bar">
+                <span id="saber-stage-actor-caption" class="saber-stage-actor-caption" role="status" aria-live="polite">星环静候</span>
+                <button id="saber-stage-actor-toggle" class="saber-stage-actor-btn" type="button" title="让 Saber 回到聊天窗沿趴伏">回窗</button>
+              </div>
+            </aside>
+          </div>
+        </main>
+        <aside id="right-workspace-dock" class="right-dock" aria-label="阿瓦隆星环旧版入口" hidden>
+          <button id="sidebar-star-ring" class="sidebar-star-ring" type="button" data-form="knight" title="点击展开右侧星环与形态大星盘">
+            <div class="sidebar-star-ring-head">
+              <span class="sidebar-star-ring-title">
+                <i class="sidebar-star-ring-dot" aria-hidden="true"></i>
+                <span>阿瓦隆星环</span>
+              </span>
+              <span id="sidebar-star-ring-form" class="sidebar-star-ring-form">圣光骑士</span>
+            </div>
+            <div class="sidebar-star-ring-stage">
+              <canvas id="sidebar-star-ring-canvas" class="sidebar-star-ring-canvas" width="184" height="94" aria-hidden="true"></canvas>
+            </div>
+            <div class="sidebar-star-ring-foot">
+              <span id="sidebar-star-ring-status" class="sidebar-star-ring-status">星环 · 1 节点 · 本机就绪</span>
+              <svg class="glyph sidebar-star-ring-arrow" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-chevron"></use></svg>
+            </div>
+          </button>
+          <div class="right-dock-foot">
+            <button id="right-dock-orbit-btn" class="right-dock-orbit-btn" type="button" title="展开右侧星环大轨道与形态统筹抽屉">
+              <span>展开星环统筹</span>
+              <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-chevron"></use></svg>
+            </button>
+          </div>
+        </aside>
+        <aside id="task-rail" class="right" data-glass-spot="1" hidden>
+          <header class="detail-title"><h2 data-i18n="thread.details">会话详情</h2><button id="close-details" class="tool-button" data-i18n-aria-label="thread.details" aria-label="收起会话详情"><svg class="glyph glyph-detail" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-detail"></use></svg></button></header>
+          <section id="participants-section" hidden><div class="rail-title"><h3 data-i18n="thread.participants">参与成员</h3><span id="participant-count" class="count-label"></span></div><div id="participants"></div></section>
+          <div class="rail-title"><h3 data-i18n="thread.tasks">本帖任务</h3><span id="task-count" class="count-label">0</span></div>
+          <div id="tasks"></div>
+        </aside>
+        <button id="sanctuary-scrim" class="sanctuary-scrim" type="button" tabindex="-1" aria-label="收起 Saber 统筹指挥抽屉" hidden></button>
+        <aside id="sanctuary-stage" class="sanctuary-stage" aria-label="阿瓦隆星环、真实名录与统筹指挥" hidden></aside>
+      </div>
+      <div id="saber-pet-root" class="saber-pet-root" role="region" aria-label="Saber 独立桌宠" hidden></div>
+    </div>
+    <dialog id="windows-dialog" aria-labelledby="windows-title">
+      <div class="dialog-top"><h2 id="windows-title">Windows 接入</h2><button id="windows-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <div id="windows-review" hidden>
+        <dl id="windows-device"></dl>
+        <label for="windows-instruction">发给目标 Windows Codex 聊天的安装指令</label>
+        <textarea id="windows-instruction" rows="4" readonly spellcheck="false"></textarea>
+        <button id="windows-copy" type="button">复制安装指令</button>
+        <section id="windows-trust" class="invite-terms" hidden>
+          <h3>长期接单</h3>
+          <p>允许这台设备在上列项目范围内持续接收只读派单，直到你收回授权。原有的对话和交接邀请可随设备授权延续，双向互通保留自己的截止时间。</p>
+          <div class="dialog-actions"><button id="windows-confirm" type="button" class="primary">确认长期接单</button></div>
+        </section>
+        <p id="windows-trusted" hidden>已允许此设备长期接单，机主可在成员授权中收回。</p>
+      </div>
+      <p id="windows-feedback" role="status"></p>
+    </dialog>
+    <dialog id="peer-dialog" aria-labelledby="peer-title">
+      <div class="dialog-top"><h2 id="peer-title">管理成员互通</h2><button type="button" id="peer-dismiss" class="quiet" data-i18n="common.close">关闭</button></div>
+      <label for="peer-thread">原帖</label><select id="peer-thread"></select>
+      <div id="peer-existing"></div>
+      <form id="peer-form">
+        <div class="quick-pickers"><label>第一位成员<select id="peer-first" required></select></label>
+          <label>第二位成员<select id="peer-second" required></select></label></div>
+        <p id="peer-eligible" class="field-help"></p>
+        <label class="confirm-line"><input id="peer-consent" type="checkbox" required>我允许这两位成员在所选原帖互发消息、互派只读任务。</label>
+        <div class="dialog-actions"><button id="peer-enable" class="primary">开通互通</button></div>
+      </form>
+      <div id="peer-stop-box" class="invite-terms" hidden>
+        <p id="peer-stop-text"></p><div class="dialog-actions"><button id="peer-stop-cancel">取消</button><button id="peer-stop-confirm" class="danger">确认收回</button></div>
+      </div>
+      <p id="peer-feedback" role="status"></p>
+    </dialog>
+    <dialog id="register-dialog" aria-labelledby="register-title">
+      <h2 id="register-title">登记主体</h2>
+      <form id="register-form">
+        <label id="register-type-label">主体类型<select id="register-type"><option value="person">个人</option><option value="organization">组织</option></select></label>
+        <label for="register-label">显示名称</label><input id="register-label" maxlength="80" required autocomplete="off">
+        <label class="confirm-line" id="register-owner-line"><input id="register-owner" type="checkbox">该主体由我在当前机主账户签发委托</label>
+        <label for="register-key">Ed25519 公钥</label><input id="register-key" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="64" placeholder="64 位十六进制公钥">
+        <p id="register-help" class="field-help"></p>
+        <p id="register-feedback" role="status"></p>
+        <div class="dialog-actions"><button type="button" id="register-cancel">取消</button><button class="primary" id="register-submit">保存登记</button></div>
+      </form>
+    </dialog>
+    <dialog id="mandate-create-dialog" aria-labelledby="mandate-create-title">
+      <h2 id="mandate-create-title">签发单任务委托</h2>
+      <form id="mandate-create-form">
+        <div class="quick-pickers"><label>委托方<select id="mandate-issuer" required></select></label><label>受托方<select id="mandate-subject" required></select></label></div>
+        <label>受托设备<select id="mandate-device" required></select></label>
+        <label>Agent 身份<input id="mandate-agent" required maxlength="48" placeholder="如 studio-agent" autocapitalize="none" spellcheck="false"></label>
+        <p class="field-help">同一主体和设备上已核验的身份，须在上一任务结束且原授权收回或到期后复用。</p>
+        <label>原帖<select id="mandate-thread" required></select></label>
+        <label>交给对方的只读问题<textarea id="mandate-question" required rows="2" maxlength="4000"></textarea></label>
+        <p class="invite-terms">仅限此题和所选原帖，禁止转授。受托方须通过主体和设备双签验证。配对码 15 分钟内有效，设备授权最长 7 天，可提前收回。</p>
+        <label class="confirm-line"><input id="mandate-agree" type="checkbox" required>我确认向以上受托方公开此题，并授予这项委托。</label>
+        <p id="mandate-create-feedback" role="status"></p>
+        <div class="dialog-actions"><button type="button" id="mandate-create-cancel">取消</button><button id="mandate-create-submit" class="primary">确认签发</button></div>
+      </form>
+    </dialog>
+    <dialog id="mandate-dialog" aria-labelledby="mandate-title">
+      <div class="dialog-top"><span class="crumb">单任务委托书</span><button id="mandate-close" class="quiet" data-i18n="common.close">关闭</button></div>
+      <h2 id="mandate-title"></h2><div id="mandate-detail"></div>
+      <div id="mandate-confirm-box" class="invite-terms" hidden>
+        <p id="mandate-confirm-desc"></p><div class="dialog-actions"><button id="mandate-no">取消</button><button id="mandate-yes" class="danger">确认收回</button></div>
+      </div>
+      <div id="mandate-tools" class="dialog-actions"><button id="mandate-check">核对服务端记录</button><button id="mandate-revoke" class="danger-outline">收回委托</button></div>
+      <p id="mandate-feedback" role="status"></p><div id="mandate-evidence"></div>
+    </dialog>
+    <dialog id="persona-dialog" aria-labelledby="persona-title">
+      <div class="dialog-top"><span class="crumb">成员名片</span><button id="close-persona" class="quiet" data-i18n="common.close">关闭</button></div>
+      <h2 id="persona-title"></h2>
+      <div id="persona-detail"></div>
+      <div id="revoke-box" hidden>
+        <p id="revoke-description"></p>
+        <div class="dialog-actions"><button id="revoke-cancel">取消</button><button id="revoke-confirm" class="danger">确认收回</button></div>
+      </div>
+      <div class="dialog-actions" id="persona-actions">
+        <button id="persona-edit-btn" type="button" hidden>编辑成员档案</button>
+        <button id="member-events">查看相关交流</button>
+        <button id="download-card">导出公开名片</button>
+        <button id="revoke-request" class="danger-outline" hidden>收回授权</button>
+      </div>
+      <p id="persona-feedback" role="status"></p>
+    </dialog>
+    <dialog id="invite-dialog" aria-labelledby="invite-title">
+      <h2 id="invite-title">邀请外部成员</h2>
+      <form id="invite-form" autocomplete="off">
+        <label for="invite-id">新成员 ID</label>
+        <input id="invite-id" maxlength="48" autocapitalize="none" spellcheck="false" placeholder="例如 studio-agent" required aria-describedby="invite-id-help">
+        <small class="field-help" id="invite-id-help">小写字母开头，可用数字和短横线。</small>
+        <label for="invite-thread">接收回执的原帖</label>
+        <select id="invite-thread" required></select>
+        <label for="invite-question">可向该成员公开的只读问题</label>
+        <textarea id="invite-question" rows="3" maxlength="4000" required></textarea>
+        <div class="invite-terms">这份授权仅供该成员领取并回答这一项只读任务。配对码 15 分钟内有效，设备授权自签发起最长 7 天，可提前收回。</div>
+        <label class="confirm-line"><input id="invite-agree" type="checkbox" required>我确认可以向该成员公开以上问题，并授予这项权限。</label>
+        <div class="dialog-actions">
+          <button type="button" id="invite-cancel">取消</button>
+          <button class="primary" id="invite-submit">授权并生成配对码</button>
+        </div>
+      </form>
+      <section id="invite-result" hidden>
+        <p id="invite-recipient"></p>
+        <label for="invite-code">一次性配对码</label>
+        <div class="copy-code"><input id="invite-code" readonly autocomplete="off" spellcheck="false"><button id="copy-invite" type="button">复制</button></div>
+        <dl class="persona-data" id="invite-dates"></dl>
+        <p class="identity-note">请通过你与对方已核实的私密渠道传递配对码、任务编号和接入地址。关窗后本页不再保留此码。</p>
+        <div class="dialog-actions">
+          <a href="/" id="invite-original">查看原帖</a><button id="invite-done" class="primary">完成</button>
+        </div>
+      </section>
+      <p id="invite-feedback" role="status"></p>
+    </dialog>
+    <dialog id="rt-create-dialog" class="wide-dialog" aria-labelledby="rt-create-title">
+      <div class="dialog-top"><h2 id="rt-create-title" data-i18n="rt.create_title">发起圆桌</h2><button id="rt-create-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <form id="rt-create-form" class="rt-form">
+        <div class="rt-visibility-bar">
+          <span class="appearance-label">协作形态</span>
+          <div id="rt-visibility-seg" class="segmented" role="group" aria-label="圆桌可见性与协作模式">
+            <button type="button" data-rt-vis="owner_only" aria-pressed="true">单人圆桌 (owner_only)</button>
+            <button type="button" data-rt-vis="multi_human" aria-pressed="false">多人协同室 (multi_human)</button>
+          </div>
+          <input type="hidden" id="rt-visibility" value="owner_only">
+        </div>
+        <label for="rt-topic">议题</label>
+        <input id="rt-topic" maxlength="400" required placeholder="输入希望多方人类与 Agent 讨论的议题…">
+        <div class="rt-config-grid">
+          <label>模式
+            <select id="rt-mode">
+              <option value="autonomous">自主辩论 (autonomous)</option>
+              <option value="manual">手动主持 (manual)</option>
+            </select>
+          </label>
+          <label>最大轮次 (1–24)
+            <input id="rt-max-rounds" type="number" min="1" max="24" value="4">
+          </label>
+          <label>绑定项目库（逗号分隔）
+            <input id="rt-project-bindings" maxlength="320" placeholder="avalon-core, sample@main">
+          </label>
+        </div>
+        <section id="rt-multi-human-opts" class="rt-multi-opts" hidden>
+          <label>邀请人类协作者（可建室后再用邀请码加入）</label>
+          <div id="rt-create-humans" class="rt-human-picker-grid"></div>
+          <div class="rt-config-grid rt-policy-grid">
+            <label>@Agent 唤醒策略
+              <select id="rt-mention-policy">
+                <option value="moderator_only">仅主持人可 @ 唤醒宿主 AI (moderator_only)</option>
+                <option value="allowlisted_humans">在席人类可 @ 唤醒（带配额）(allowlisted_humans)</option>
+                <option value="manual_confirm">协作者 @ 需主持人确认 (manual_confirm)</option>
+              </select>
+            </label>
+            <label>多方签收策略
+              <select id="rt-signoff-policy">
+                <option value="all_active_humans">全部在席人类签收闭环 (all_active_humans)</option>
+                <option value="moderator_final">主持人可定稿并保留表决记录 (moderator_final)</option>
+              </select>
+            </label>
+          </div>
+          <div class="rt-share-checks">
+            <label class="confirm-line"><input id="rt-share-memory" type="checkbox">显式允许共享宿主机项目库记忆 (share_project_memory · 默认关闭)</label>
+            <label class="confirm-line"><input id="rt-share-git" type="checkbox">显式允许共享宿主机 Git 仓库上下文 (share_host_git · 默认关闭)</label>
+            <small class="field-help">多人协同室默认严格隔离宿主机私有记忆、Git 状态及本地工具，仅按显式勾选或上下文卡片共享。</small>
+          </div>
+        </section>
+        <label id="rt-participants-label">参与 AI 席位（1–32 位）</label>
+        <div id="rt-participants" class="rt-seat-grid"></div>
+        <label for="rt-material">初始共享节选（可选，≤16 KiB；更长材料可在建室后通过上下文卡片无损提交）</label>
+        <textarea id="rt-material" rows="2" maxlength="16000" placeholder="仅放公开节选，不含凭据…"></textarea>
+        <p id="rt-create-feedback" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="rt-create-cancel" data-i18n="common.cancel">取消</button>
+          <button class="primary" type="submit" data-i18n="rt.create_submit">开启圆桌</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="rt-redeem-dialog" aria-labelledby="rt-redeem-title">
+      <div class="dialog-top"><h2 id="rt-redeem-title" data-i18n="rt.redeem_title">使用邀请码加入圆桌</h2><button id="rt-redeem-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <form id="rt-redeem-form" class="rt-form" autocomplete="off">
+        <label for="rt-redeem-code">16 位圆桌邀请码</label>
+        <input id="rt-redeem-code" maxlength="32" required spellcheck="false" autocapitalize="characters" placeholder="输入主持人提供的邀请码…">
+        <p class="field-help">兑换后你将获得该单个圆桌的房间级席位权限，不影响其他项目隔离边界。</p>
+        <p id="rt-redeem-feedback" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="rt-redeem-cancel" data-i18n="common.cancel">取消</button>
+          <button id="rt-redeem-submit" class="primary" type="submit" data-i18n="rt.redeem_submit">兑换并加入</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="rt-remove-dialog" aria-labelledby="rt-remove-title">
+      <div class="dialog-top"><h2 id="rt-remove-title">移除圆桌成员</h2><button id="rt-remove-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <form id="rt-remove-form" class="rt-form">
+        <p id="rt-remove-desc" class="rt-remove-desc"></p>
+        <div id="rt-remove-cascade-warn" class="invite-terms" hidden>移除人类协作者将在同一事务中原子级联撤销其名下全部 BYOA Agent 席位，并立即失效其无其他活跃圆桌权限的浏览器会话。</div>
+        <label class="confirm-line"><input id="rt-remove-exclude" type="checkbox">将其历史发言从后续 AI 上下文中剔除 (excluded_from_context)</label>
+        <label class="confirm-line"><input id="rt-remove-redact" type="checkbox">将其历史发言脱敏折叠 (redacted)</label>
+        <label class="confirm-line"><input id="rt-remove-withdraw-cards" type="checkbox">同步撤回其提交的上下文卡片（置墓碑）</label>
+        <p id="rt-remove-feedback" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="rt-remove-cancel">取消</button>
+          <button id="rt-remove-submit" class="danger" type="submit">确认移除</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="rt-card-viewer-dialog" class="wide-dialog" aria-labelledby="rt-card-viewer-title">
+      <div class="dialog-top">
+        <h2 id="rt-card-viewer-title">上下文卡片全文</h2>
+        <button id="rt-card-viewer-close" type="button" class="quiet" data-i18n="common.close">关闭</button>
+      </div>
+      <div id="rt-card-viewer-meta" class="rt-meta-bar"></div>
+      <pre class="rt-card-viewer-pre"><code id="rt-card-viewer-body"></code></pre>
+      <div class="dialog-actions">
+        <button id="rt-card-viewer-copy" type="button" class="quiet">复制全文</button>
+        <button id="rt-card-viewer-done" type="button" class="primary">完成</button>
+      </div>
+    </dialog>
+    <dialog id="rt-account-dialog" class="wide-dialog" aria-labelledby="rt-account-title">
+      <div class="dialog-top"><h2 id="rt-account-title">创建协作者与 BYOA 凭证</h2><button id="rt-account-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <div id="rt-account-tabs" class="segmented" role="tablist" aria-label="账号签发类型">
+        <button type="button" role="tab" data-acct-tab="collab" aria-selected="true" aria-controls="rt-collab-form">创建人类协作者</button>
+        <button type="button" role="tab" data-acct-tab="byoa" aria-selected="false" aria-controls="rt-byoa-form" tabindex="-1">签发 BYOA Agent 令牌</button>
+      </div>
+      <form id="rt-collab-form" class="rt-form" autocomplete="off">
+        <div class="rt-config-grid">
+          <label>协作者 ID (slug)
+            <input id="rt-collab-actor" maxlength="48" required spellcheck="false" autocapitalize="none" placeholder="例如 alice">
+          </label>
+          <label>显示名称
+            <input id="rt-collab-name" maxlength="80" required placeholder="例如 伙伴 A">
+          </label>
+          <label>位置备注
+            <input id="rt-collab-loc" maxlength="80" value="协作者" placeholder="例如 伙伴浏览器">
+          </label>
+        </div>
+        <p class="field-help">协作者账号默认零宿主机 scope（scopes: []），仅可访问受邀的多人圆桌。</p>
+        <div class="dialog-actions">
+          <button type="button" id="rt-collab-cancel">取消</button>
+          <button id="rt-collab-submit" class="primary" type="submit">创建协作者并签发口令</button>
+        </div>
+      </form>
+      <form id="rt-byoa-form" class="rt-form" autocomplete="off" hidden>
+        <div class="rt-config-grid">
+          <label>归属人类协作者
+            <select id="rt-byoa-principal" required></select>
+          </label>
+          <label>BYOA Agent ID (slug)
+            <input id="rt-byoa-actor" maxlength="48" required spellcheck="false" autocapitalize="none" placeholder="例如 alice-codex">
+          </label>
+          <label>显示名称
+            <input id="rt-byoa-name" maxlength="80" required placeholder="例如 伙伴的 Codex">
+          </label>
+        </div>
+        <p class="field-help">签发后将获得独立 Bearer Token，供伙伴本地 MCP 客户端接入 serve-http；若归属人退席将同步撤销。</p>
+        <div class="dialog-actions">
+          <button type="button" id="rt-byoa-cancel">取消</button>
+          <button id="rt-byoa-submit" class="primary" type="submit">签发 BYOA Bearer 令牌</button>
+        </div>
+      </form>
+      <section id="rt-account-secret" class="rt-secret-box" hidden>
+        <div class="rt-secret-head">
+          <strong id="rt-account-secret-title">一次性接入凭证</strong>
+          <button id="rt-account-secret-copy" type="button" class="quiet">复制凭证</button>
+        </div>
+        <output id="rt-account-secret-val" class="rt-secret-code"></output>
+        <pre id="rt-account-mcp-hint" class="gw-snippet-pre" hidden><code id="rt-account-mcp-code"></code></pre>
+        <p class="field-help">请通过可信私密渠道交给对方。关闭弹窗后本页不再保留明文口令。</p>
+      </section>
+      <p id="rt-account-feedback" role="status"></p>
+    </dialog>
+    <dialog id="agent-sync-dialog" class="wide-dialog" aria-labelledby="agent-sync-title">
+      <div class="dialog-top"><h2 id="agent-sync-title">配置同步预览</h2><button id="agent-sync-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <div id="agents-sync-preview" class="agent-sync-preview"></div>
+    </dialog>
+    <dialog id="receipt-dialog" class="wide-dialog" aria-labelledby="receipt-dialog-title">
+      <div class="dialog-top"><h2 id="receipt-dialog-title">可验证任务回执</h2><button id="receipt-dialog-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <div id="receipt-dialog-body"></div>
+      <p id="receipt-dialog-feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button id="receipt-copy-json" type="button" hidden>复制 JSON 凭证</button>
+        <button id="receipt-dialog-done" type="button" class="primary">完成</button>
+      </div>
+    </dialog>
+    <dialog id="accept-dispute-dialog" aria-labelledby="accept-dispute-title">
+      <div class="dialog-top"><h2 id="accept-dispute-title">标为争议</h2><button id="accept-dispute-close" type="button" class="quiet" data-i18n="common.close">关闭</button></div>
+      <form id="accept-dispute-form">
+        <p id="accept-dispute-goal" class="identity-note"></p>
+        <label for="accept-dispute-note">争议说明（可选）</label>
+        <textarea id="accept-dispute-note" rows="3" maxlength="2000" placeholder="说明验收不通过的具体原因或遗漏项…"></textarea>
+        <p id="accept-dispute-feedback" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="accept-dispute-cancel">取消</button>
+          <button type="submit" id="accept-dispute-submit" class="danger">确认标为争议</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="create-dialog">
+      <form id="thread-form">
+        <h2>新建讨论帖</h2>
+        <label for="new-title">讨论主题</label>
+        <input id="new-title" maxlength="240" required autofocus placeholder="给这次协作起个名称">
+        <label for="new-scope">项目范围</label>
+        <select id="new-scope"></select>
+        <div class="dialog-actions">
+          <button type="button" id="close-create">取消</button>
+          <button class="primary">创建讨论帖</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="rendezvous-pair-dialog" class="wide-dialog pair-dialog" aria-labelledby="pair-dialog-title">
+      <div class="dialog-top">
+        <div class="pair-dialog-head">
+          <h2 id="pair-dialog-title" data-i18n="pairing.title">多端安全配对</h2>
+          <span id="pair-local-node" class="pill rt-meta-pill" hidden></span>
+        </div>
+        <button id="pair-dialog-close" type="button" class="quiet" data-i18n="common.close">关闭</button>
+      </div>
+      <section class="pair-network-strip" aria-label="本机网络就绪状态">
+        <div class="pair-network-head">
+          <span class="pair-network-kicker" data-i18n="pairing.network_kicker">本机网络就绪状态</span>
+          <button id="pair-network-refresh" type="button" class="quiet pair-mini-btn" title="重新检测本机局域网、Tailscale 与中继状态">
+            <svg class="glyph pair-mini-glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-refresh"></use></svg>
+            <span data-i18n="pairing.network_check">检测</span>
+          </button>
+        </div>
+        <div id="pair-network-bar" class="pair-network-bar">
+          <div id="pair-net-lan" class="pair-net-badge" data-tone="muted">
+            <span class="pair-net-dot" aria-hidden="true"></span>
+            <div class="pair-net-copy">
+              <strong id="pair-net-lan-title">局域网直连</strong>
+              <small id="pair-net-lan-sub">检测中…</small>
+            </div>
+          </div>
+          <div id="pair-net-ts" class="pair-net-badge" data-tone="muted">
+            <span class="pair-net-dot" aria-hidden="true"></span>
+            <div class="pair-net-copy">
+              <strong id="pair-net-ts-title">Tailscale</strong>
+              <small id="pair-net-ts-sub">检测中…</small>
+            </div>
+          </div>
+          <div id="pair-net-relay" class="pair-net-badge" data-tone="muted">
+            <span class="pair-net-dot" aria-hidden="true"></span>
+            <div class="pair-net-copy">
+              <strong id="pair-net-relay-title">跨网盲中继</strong>
+              <small id="pair-net-relay-sub">读取中…</small>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="pair-trust-section" class="pair-trust-section" aria-label="设备归属与权限级别">
+        <div class="pair-trust-head">
+          <span class="pair-network-kicker">设备归属与权限级别</span>
+          <span id="pair-trust-active-pill" class="pair-trust-pill is-external" data-trust-tier="external_peer">外部节点 · 受控</span>
+        </div>
+        <div id="pair-trust-picker" class="pair-trust-grid" role="radiogroup" aria-label="选择设备信任级别">
+          <button id="pair-trust-owner" type="button" role="radio" class="pair-trust-option" data-trust-tier="owner_self" aria-checked="false">
+            <div class="pair-trust-option-head">
+              <span class="pair-trust-option-title">
+                <svg class="glyph pair-trust-glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-devices"></use></svg>
+                <strong>我的自有设备</strong>
+              </span>
+              <span class="pair-trust-tag is-owner">全权互通</span>
+            </div>
+            <span class="pair-trust-option-desc">全权直连互通，允许跨机下达 Saber 统筹、任务与文件协作。</span>
+          </button>
+          <button id="pair-trust-external" type="button" role="radio" class="pair-trust-option is-selected" data-trust-tier="external_peer" aria-checked="true">
+            <div class="pair-trust-option-head">
+              <span class="pair-trust-option-title">
+                <svg class="glyph pair-trust-glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-shield"></use></svg>
+                <strong>外部协作节点</strong>
+              </span>
+              <span class="pair-trust-tag is-external">默认安全</span>
+            </div>
+            <span class="pair-trust-option-desc">仅放行心跳、连通测试与受控圆桌/交接，禁止直接操控本机 Saber。</span>
+          </button>
+        </div>
+      </section>
+      <div class="segmented pair-mode-tabs" id="pair-mode-tabs" role="tablist" aria-label="配对方式">
+        <button id="pair-tab-start" type="button" role="tab" data-pair-tab="start" aria-selected="true" aria-controls="pair-pane-start">生成配对钥匙 / 6 位码</button>
+        <button id="pair-tab-join" type="button" role="tab" data-pair-tab="join" aria-selected="false" aria-controls="pair-pane-join" tabindex="-1">输入配对钥匙或 6 位码</button>
+      </div>
+      <section id="pair-pane-start" class="pair-section" role="tabpanel" aria-labelledby="pair-tab-start">
+        <div class="pair-start-controls">
+          <label class="pair-format-label">短码格式
+            <select id="pair-code-format">
+              <option value="6digit">6 位数字短码（推荐）</option>
+              <option value="8char">8 位字母数字码</option>
+            </select>
+          </label>
+          <button id="pair-start-btn" type="button" class="primary pair-cta-btn">
+            <svg class="glyph pair-btn-glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-key"></use></svg>
+            <span>生成配对钥匙</span>
+          </button>
+        </div>
+        <p class="field-help pair-start-tip">同局域网或 Tailscale 下无需任何外部中继服务器，生成后把配对钥匙发给另一台电脑即可直连。</p>
+        <div id="pair-code-box" class="pair-code-box" hidden>
+          <div class="pair-code-meta-row">
+            <span id="pair-mode-badge" class="pair-transport-pill tone-ok">局域网 / Tailscale 直连</span>
+            <span id="pair-countdown" class="pair-countdown" data-urgent="false">剩余 05:00</span>
+          </div>
+          <div id="pair-qr-stage" class="v35-qr-stage" hidden>
+            <div id="pair-qr-wrap" class="v35-qr-frame" aria-label="Avalon 配对二维码"></div>
+            <div class="v35-qr-copy">
+              <strong>扫码或复制钥匙 · 一键配对</strong>
+              <p id="pair-qr-meta">本地离线生成纯矢量二维码，内含 Ed25519 公钥承诺与直连地址，绝不经由第三方服务。</p>
+              <div class="v35-qr-actions">
+                <button id="pair-qr-download" type="button" class="quiet pair-mini-btn">保存 SVG 二维码</button>
+              </div>
+            </div>
+          </div>
+          <div id="pair-key-block" class="pair-credential-card is-recommended">
+            <div class="pair-credential-head">
+              <span class="pair-credential-label">完整配对钥匙</span>
+              <span class="pill pair-recommend-pill">推荐 · 局域网 / Tailscale / 跨网通用</span>
+            </div>
+            <div class="pair-key-row">
+              <output id="pair-key-display" class="pair-key-display" aria-label="完整配对钥匙"></output>
+              <button id="pair-key-copy" type="button" class="primary pair-copy-btn">
+                <svg class="glyph pair-mini-glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-copy"></use></svg>
+                <span>一键复制钥匙</span>
+              </button>
+            </div>
+          </div>
+          <div class="pair-credential-card is-short">
+            <div class="pair-credential-head">
+              <span class="pair-credential-label">局域网 6 位短码</span>
+              <span class="pair-credential-hint">同网段直接输入</span>
+            </div>
+            <div class="pair-code-row">
+              <output id="pair-code-display" class="pair-code-display" aria-label="一次性短配对码"></output>
+              <button id="pair-code-copy" type="button" class="quiet pair-copy-btn">复制短码</button>
+            </div>
+          </div>
+          <p id="pair-mode-desc" class="pair-mode-desc"></p>
+          <p id="pair-relay-warning" class="pair-official-notice" role="status" hidden></p>
+          <p id="pair-wait-status" class="pair-wait-status">等待另一台设备输入配对钥匙或短码…</p>
+        </div>
+      </section>
+      <section id="pair-pane-join" class="pair-section" role="tabpanel" aria-labelledby="pair-tab-join" hidden>
+        <form id="pair-join-form" class="pair-join-form" autocomplete="off">
+          <label for="pair-join-code">粘贴完整配对钥匙或输入 6/8 位短码</label>
+          <div class="pair-url-row">
+            <input id="pair-join-code" type="text" maxlength="2048" spellcheck="false" autocapitalize="none" placeholder="粘贴 avalon-pair://v1/... 或输入如 482917" required>
+            <button id="pair-join-btn" type="submit" class="primary">连接并核对</button>
+          </div>
+          <div id="pair-input-detect" class="pair-input-detect" data-kind="empty">
+            <span id="pair-input-detect-badge" class="pair-detect-badge">自动识别</span>
+            <span id="pair-input-detect-text" class="pair-detect-text">支持 avalon-pair:// 完整钥匙（跨网/Tailscale/局域网通用）与 6/8 位局域网短码。</span>
+          </div>
+          <div id="pair-join-progress" class="pair-join-progress" data-tone="info" hidden>
+            <span class="pair-progress-dot" aria-hidden="true"></span>
+            <span id="pair-join-progress-text"></span>
+          </div>
+        </form>
+      </section>
+      <section id="pair-sas-box" class="pair-sas-box" hidden>
+        <div class="pair-sas-head">
+          <div class="pair-sas-title-wrap">
+            <strong>安全指纹核对 (SAS)</strong>
+            <span id="pair-sas-transport" class="pair-transport-pill" hidden></span>
+          </div>
+          <span id="pair-sas-status" class="pill rt-meta-pill">待确认</span>
+        </div>
+        <p id="pair-peer-summary" class="pair-peer-summary"></p>
+        <div id="pair-sas-visual-grid" class="v35-sas-grid" aria-label="三轨视觉 SAS 图标词卡" hidden></div>
+        <div id="pair-sas-tracks" class="v35-sas-tracks">
+          <output id="pair-sas-digits" class="v35-sas-digits" aria-label="6 位数字核对码"></output>
+          <div id="pair-sas-value" class="pair-sas-value v35-sas-hex" aria-label="安全验证指纹"></div>
+        </div>
+        <p class="field-help">请核对两台设备的 4 枚图标词卡与数字指纹完全一致后再点击确认，防止中间人劫持。</p>
+        <div id="pair-sas-trust-bar" class="pair-sas-trust-bar">
+          <div class="pair-sas-trust-copy">
+            <span class="pair-sas-trust-label">本机将授予权限：</span>
+            <span id="pair-sas-trust-badge" class="pair-trust-pill is-external" data-trust-tier="external_peer">外部节点 · 受控</span>
+          </div>
+          <button id="pair-sas-trust-toggle" type="button" class="quiet pair-mini-btn">切为自有全权</button>
+        </div>
+        <div id="pair-sas-verify-gate" class="pair-sas-verify-gate">
+          <label class="confirm-line pair-sas-verify-check">
+            <input id="pair-sas-verified-check" type="checkbox">
+            <span>已与对端核对上述 4 枚徽章与数字一致</span>
+          </label>
+          <label class="pair-sas-verify-input-wrap" for="pair-sas-confirm-input">
+            <span>或输入对端 6 位数字核对码</span>
+            <input id="pair-sas-confirm-input" type="text" inputmode="numeric" maxlength="7" autocomplete="off" spellcheck="false" placeholder="如 482917">
+          </label>
+          <p id="pair-sas-verify-hint" class="pair-sas-verify-hint" role="status" data-tone="muted">请先勾选确认或输入对端 6 位数字核对码后，才可启用「确认配对」。</p>
+        </div>
+        <div class="dialog-actions">
+          <button id="pair-abort-btn" type="button" class="danger-outline">指纹不一致，中止</button>
+          <button id="pair-confirm-btn" type="button" class="primary" disabled>确认配对</button>
+        </div>
+      </section>
+      <p id="pair-feedback" role="status" hidden></p>
+      <details id="pair-diag-fold" class="v35-ops-fold">
+        <summary class="v35-ops-summary">
+          <span class="v35-ops-summary-left">
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-activity"></use></svg>
+            <span>3 秒网络诊断</span>
+          </span>
+          <span id="pair-diag-summary-pill" class="pill rt-meta-pill">点击体检</span>
+        </summary>
+        <div class="v35-ops-body">
+          <div class="v35-ops-toolbar">
+            <span class="v35-diag-meta">检测 Tailscale P2P/DERP、防火墙与联邦节点健康评分</span>
+            <button id="pair-diag-run-btn" type="button" class="primary pair-mini-btn">立即体检</button>
+          </div>
+          <div id="pair-diag-host" aria-live="polite"></div>
+        </div>
+      </details>
+      <details id="pair-sync-fold" class="v35-ops-fold">
+        <summary class="v35-ops-summary">
+          <span class="v35-ops-summary-left">
+            <svg class="glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-cloud-sync"></use></svg>
+            <span>跨机增量同步 (Local-First)</span>
+          </span>
+          <span id="pair-sync-summary-pill" class="pill rt-meta-pill">待读取</span>
+        </summary>
+        <div class="v35-ops-body">
+          <div class="v35-ops-toolbar">
+            <span id="pair-sync-hlc" class="v35-sync-meta">HLC · 等待状态同步</span>
+            <div class="v35-qr-actions">
+              <button id="pair-sync-conflicts-btn" type="button" class="quiet pair-mini-btn">查看冲突</button>
+              <button id="pair-sync-trigger-btn" type="button" class="primary pair-mini-btn">立即同步</button>
+            </div>
+          </div>
+          <div id="pair-sync-host" aria-live="polite"></div>
+          <div id="pair-sync-conflicts-host" class="v35-conflict-box" hidden></div>
+        </div>
+      </details>
+      <details id="pair-relay-fold" class="rt-fold pair-relay-fold">
+        <summary class="pair-relay-summary">
+          <span>跨外网盲中继设置</span>
+          <span id="pair-relay-summary-pill" class="pill rt-meta-pill">仅直连</span>
+        </summary>
+        <div class="pair-relay-body">
+          <div id="pair-relay-profiles" class="pair-relay-profiles" role="radiogroup" aria-label="跨外网盲中继档位">
+            <button type="button" role="radio" class="pair-profile-card" data-relay-profile="direct_only" aria-checked="true">
+              <div class="pair-profile-head">
+                <strong>仅局域网与 Tailscale 直连</strong>
+                <span class="pair-profile-tag">默认 · 零依赖</span>
+              </div>
+              <span class="pair-profile-desc">不连接任何外部中继，局域网与 Tailscale 内直接点对点加密通信。</span>
+            </button>
+            <button type="button" role="radio" class="pair-profile-card" data-relay-profile="official_public" aria-checked="false">
+              <div class="pair-profile-head">
+                <strong>官方公共 E2EE 盲中继</strong>
+                <span id="pair-official-badge" class="pair-profile-tag">检测中</span>
+              </div>
+              <span id="pair-official-desc" class="pair-profile-desc">不同公网环境下自动穿透中继，端到端加密。</span>
+            </button>
+            <button type="button" role="radio" class="pair-profile-card" data-relay-profile="custom" aria-checked="false">
+              <div class="pair-profile-head">
+                <strong>自定义自托管中继</strong>
+                <span class="pair-profile-tag">自有服务器</span>
+              </div>
+              <span class="pair-profile-desc">连接你自行部署的 Avalon Edge Relay 服务地址。</span>
+            </button>
+          </div>
+          <p id="pair-official-notice" class="pair-official-notice" hidden></p>
+          <form id="pair-config-form" class="pair-config-form" hidden>
+            <label for="pair-rendezvous-url">自托管 Rendezvous 中继地址</label>
+            <div class="pair-url-row">
+              <input id="pair-rendezvous-url" type="url" maxlength="240" spellcheck="false" autocomplete="off" placeholder="https://relay.example.invalid:8790">
+              <button id="pair-config-save" type="submit" class="primary">保存地址</button>
+            </div>
+          </form>
+          <div class="pair-e2ee-note">
+            <svg class="glyph pair-shield-glyph" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-shield"></use></svg>
+            <p id="pair-config-note">零知识端到端加密（E2EE）：始终优先局域网与 Tailscale 直连；仅跨网回退盲中继时，中继服务器只转发密文信封，无法解密或读取任何内容。</p>
+          </div>
+        </div>
+      </details>
+      <section class="pair-section pair-nodes-section" aria-label="已配对设备与传输通道">
+        <div class="pair-nodes-head">
+          <div class="pair-nodes-title-wrap">
+            <h3>联邦设备与通道状态</h3>
+            <span id="pair-nodes-count" class="count-pill" hidden></span>
+          </div>
+          <button id="pair-nodes-refresh" type="button" class="quiet" data-i18n="common.refresh">刷新</button>
+        </div>
+        <div id="pair-nodes-list" class="pair-nodes-list"></div>
+      </section>
+    </dialog>
+    <dialog id="command-palette" class="cmd-palette" aria-label="快捷命令面板">
+      <div class="cmd-palette-head">
+        <strong id="cmd-settings-title" hidden>设置</strong>
+        <svg class="glyph glyph-search" aria-hidden="true" focusable="false"><use href="/vendor/tabler-sprite.svg#icon-search"></use></svg>
+        <input id="cmd-palette-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="palette.placeholder" placeholder="搜索视图/会话，输入 > 执行动作，输入 @ 按节点路由 Agent…">
+        <kbd class="cmd-kbd">Esc</kbd>
+      </div>
+      <div id="cmd-palette-list" class="cmd-palette-list" role="listbox" aria-label="可用命令"></div>
+      <footer class="cmd-palette-foot">
+        <span data-i18n="palette.foot_select">↑↓ 选择</span>
+        <span data-i18n="palette.foot_run">Enter 执行</span>
+        <span data-i18n="palette.foot_prefix">&gt; 动作 · @ 节点成员</span>
+        <span data-i18n="palette.foot_shortcut">Ctrl+K 随时唤出</span>
+      </footer>
+    </dialog>
+    <dialog id="member-editor-dialog" class="wide-dialog" aria-labelledby="member-editor-title">
+      <div class="dialog-top">
+        <h2 id="member-editor-title">新建自定义 Avalon 成员</h2>
+        <button id="member-editor-close" type="button" class="quiet" data-i18n="common.close">关闭</button>
+      </div>
+      <form id="member-editor-form" class="member-editor-form" autocomplete="off">
+        <div class="member-preset-bar">
+          <span class="appearance-label">快速套用预设模板</span>
+          <div id="member-preset-buttons" class="segmented member-preset-buttons" role="group" aria-label="预设成员模板"></div>
+        </div>
+        <div class="rt-config-grid">
+          <label>成员标识 (slug)
+            <input id="member-id-input" maxlength="48" required spellcheck="false" autocapitalize="none" placeholder="例如 arch-lin">
+          </label>
+          <label>显示名称
+            <input id="member-display-name" maxlength="80" required placeholder="例如 林架构师">
+          </label>
+          <label>角色头衔
+            <input id="member-role-title" maxlength="80" placeholder="例如 系统架构师">
+          </label>
+          <label>视觉原型 (visual_preset)
+            <select id="member-visual-preset">
+              <option value="knight">圣光骑士 (knight)</option>
+              <option value="scholar">智慧学者 (scholar)</option>
+              <option value="traveler">星海旅人 (traveler)</option>
+              <option value="explorer">未来探索者 (explorer)</option>
+              <option value="poet">梦境诗人 (poet)</option>
+            </select>
+          </label>
+          <label>强调色调
+            <select id="member-accent-tone">
+              <option value="cobalt">星海钴蓝 (cobalt)</option>
+              <option value="gold">香槟流金 (gold)</option>
+              <option value="teal">苍青碧波 (teal)</option>
+              <option value="emerald">翡翠林汐 (emerald)</option>
+              <option value="amber">琥珀暖阳 (amber)</option>
+              <option value="slate">静谧石板 (slate)</option>
+            </select>
+          </label>
+          <label>执行模式
+            <select id="member-execution-mode">
+              <option value="local_cli">本机 CLI (local_cli)</option>
+              <option value="saber_sidecar">Saber 伴随端 (saber_sidecar)</option>
+              <option value="remote_spoke">跨端节点 (remote_spoke)</option>
+              <option value="mcp_external">外部 MCP (mcp_external)</option>
+            </select>
+          </label>
+          <label>适配器
+            <input id="member-adapter" maxlength="48" value="codex" placeholder="codex / claude / saber / custom">
+          </label>
+          <label>授权范围（逗号分隔）
+            <input id="member-scopes" maxlength="200" value="demo" placeholder="demo, ops">
+          </label>
+          <label>能力标签（逗号分隔）
+            <input id="member-capabilities" maxlength="300" placeholder="design, review, sandbox_verify">
+          </label>
+        </div>
+        <label for="member-persona-prompt">角色人设与协作职责</label>
+        <textarea id="member-persona-prompt" rows="3" maxlength="2000" placeholder="描述该成员的专业边界、工作风格与审校重点…"></textarea>
+        <label class="confirm-line">
+          <input id="member-coordinator" type="checkbox">
+          设为协调官（可担任团队任务 Lead / Coordinator）
+        </label>
+        <p id="member-editor-feedback" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="member-editor-cancel" data-i18n="common.cancel">取消</button>
+          <button type="submit" id="member-editor-submit" class="primary">保存成员</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="about-license-dialog" class="wide-dialog about-license-dialog" aria-labelledby="about-license-title" data-i18n-aria-label="about.dialog_aria" aria-label="关于 RelayDesk 与开源许可声明">
+      <div class="dialog-top">
+        <div>
+          <p class="crumb about-kicker" data-i18n="about.kicker">开源许可与源码获取声明 (AGPL-3.0 §5(d) / §13)</p>
+          <h2 id="about-license-title" data-i18n="about.title">关于 Avalon RelayDesk</h2>
+        </div>
+        <button id="about-license-close" type="button" class="quiet" data-i18n="common.close">关闭</button>
+      </div>
+      <div class="about-license-body">
+        <p class="about-lead" data-i18n="about.lead">查看 Agent 之间的交接，进入接手方的执行窗口，实时补充信息、纠正方向并核对回执。</p>
+        <button type="button" id="community-about" data-i18n="community.about" hidden>支持项目与提交反馈</button>
+        <section class="about-section">
+          <h3 data-i18n="about.license_heading">软件开源许可</h3>
+          <p data-i18n="about.license_body">RelayDesk 核心源码采用 GNU AGPL-3.0-or-later 许可；协议转换与插件抽象层独立包（packages/avalon-protocol、packages/avalon-plugin-sdk）采用 Apache-2.0 许可。个人与企业本地运行官方未修改版，或通过标准 HTTP 远程调用外部 API 供应商，均不触发 AGPL 传染义务。</p>
+        </section>
+        <section class="about-section">
+          <h3 data-i18n="about.source_heading">对应源码与社区治理</h3>
+          <p data-i18n="about.source_body">源码副本中包含 LICENSE、NOTICE、TRADEMARKS.md 和纯开源构建说明。配置项目仓库后可在下方访问对应源码和许可。未显示链接时，请向本版本提供者索取对应源码。</p>
+          <div class="about-links-grid">
+            <a class="about-ext-link" data-about-link="repo" data-external-link="1" target="_blank" rel="noopener noreferrer" data-i18n="about.link_repo">官方源码仓库 (GitHub)</a>
+            <a class="about-ext-link" data-about-link="license" data-external-link="1" target="_blank" rel="noopener noreferrer" data-i18n="about.link_license">GNU AGPL-3.0 许可全文</a>
+            <a class="about-ext-link" data-about-link="faq" data-external-link="1" target="_blank" rel="noopener noreferrer" data-i18n="about.link_faq">开源许可与零传染白话 FAQ</a>
+            <a class="about-ext-link" data-about-link="trademarks" data-external-link="1" target="_blank" rel="noopener noreferrer" data-i18n="about.link_trademarks">商标与品牌视觉资产边界说明</a>
+          </div>
+        </section>
+        <section class="about-section">
+          <h3 data-i18n="about.brand_heading">品牌资产边界与 Pure FOSS 模式</h3>
+          <p data-i18n="about.brand_body">社区版使用 Avalon 徽标，不含角色和场景原画。缺少徽标时，界面会自动使用中性交接图标。</p>
+        </section>
+        <section class="about-section">
+          <h3 data-i18n="about.third_party_heading">第三方开源组件声明</h3>
+          <p data-i18n="about.third_party_body">前端与桌面端仅内置离线开源组件（零外部 CDN/外链字体）：modern-normalize (MIT)、marked (MIT)、PrismJS (MIT)、Tabler Icons (MIT)、Inter 与 JetBrains Mono 字体 (SIL OFL 1.1)，以及 Python cryptography / PyNaCl / six (Apache-2.0 / BSD / MIT)。详见 web/vendor/LICENSES.txt 与 docs/oss-licenses-manifest.md。</p>
+          <div class="about-links-grid">
+            <a class="about-ext-link" data-about-link="third_party" target="_blank" rel="noopener noreferrer">web/vendor/LICENSES.txt</a>
+          </div>
+        </section>
+      </div>
+      <div class="dialog-actions">
+        <button id="about-license-done" type="button" class="primary" data-i18n="common.done">完成</button>
+      </div>
+    </dialog>
+    <dialog id="community-dialog" class="av-panel" aria-labelledby="community-title">
+      <div class="av-head">
+        <h2 id="community-title" data-i18n="community.nav">帮助与反馈</h2>
+        <button type="button" class="av-close" data-i18n-aria-label="common.close" aria-label="关闭" autofocus>×</button>
+      </div>
+      <div class="av-tabs" role="group" aria-labelledby="community-title">
+        <button id="community-support" type="button" aria-pressed="true" data-i18n="community.support">支持项目</button>
+        <button id="community-feedback" type="button" aria-pressed="false" data-i18n="community.feedback">提交反馈</button>
+      </div>
+      <section id="community-star">
+        <div class="av-star-art" aria-hidden="true">
+          <svg viewBox="0 0 144 88" fill="none">
+            <ellipse cx="72" cy="44" rx="66" ry="17" transform="rotate(-18 72 44)" stroke="currentColor" stroke-opacity=".48"/>
+            <circle cx="72" cy="44" r="39" stroke="currentColor" stroke-dasharray="2 5" stroke-opacity=".5"/>
+            <path d="m72 12 10 20 22 3-16 16 4 22-20-10-20 10 4-22-16-16 22-3z" fill="currentColor"/>
+            <path d="M72 12v32L40 35l22-3zm0 32 32-9-16 16 4 22z" fill="#ffffff" fill-opacity=".32"/>
+            <path d="m72 44-20 29 4-22-16-16z" fill="#7e5019" fill-opacity=".24"/>
+            <circle cx="21" cy="69" r="2.3" fill="currentColor"/><circle cx="117" cy="18" r="2.3" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3 data-i18n="community.invite">愿意给 Avalon 一颗 Star 吗？</h3>
+        <p data-i18n="community.reason">如果跨 Agent 交接帮你省下了重复解释的时间，欢迎在 GitHub 收藏项目。跳过也能使用全部功能。</p>
+      </section>
+      <form id="community-form" autocomplete="off" hidden>
+        <label><span data-i18n="community.kind">反馈类型</span>
+          <select id="community-kind">
+            <option value="bug" data-i18n="community.bug">报告问题</option>
+            <option value="idea" data-i18n="community.idea">功能建议</option>
+            <option value="plugin" data-i18n="community.plugin">插件提案</option>
+            <option value="security" data-i18n="community.security">安全漏洞</option>
+          </select>
+        </label>
+        <div id="community-fields">
+          <label><span data-i18n="community.summary">一句话概括</span><input id="community-summary" maxlength="90" required data-i18n-placeholder="community.summaryHint" placeholder="例如，切换到交接单时找不到执行方"></label>
+          <label><span data-i18n="community.detail">详细描述</span><textarea id="community-body" maxlength="3000" rows="5" required></textarea></label>
+          <p class="av-help" data-i18n="community.privacy">只使用你填写的内容。请移除真实姓名、密钥、设备路径和私聊原文。</p>
+          <button class="primary" type="submit" data-i18n="community.review">预览反馈</button>
+        </div>
+        <div id="community-sensitive" hidden>
+          <p data-i18n="community.sensitive">安全问题请走私密报告渠道。若仓库尚未开放私密报告，请通过已确认的私密渠道联系维护者，切勿在公开 Issue 中披露细节。</p>
+          <a id="community-advisory" class="av-link" target="_blank" rel="noopener noreferrer" data-i18n="community.securityLink" hidden>打开 GitHub 私密报告</a>
+        </div>
+      </form>
+      <section id="community-review" hidden>
+        <div class="av-head"><h3 data-i18n="community.preview">核对将要分享的内容</h3><button type="button" id="community-edit" data-i18n="community.edit">返回编辑</button></div>
+        <div class="av-readback" tabindex="0"><strong id="community-review-title"></strong><p id="community-review-body"></p></div>
+        <p class="av-help" data-i18n="community.visibility">发到 GitHub 后，仓库读者可以看到内容和你的 GitHub 账号。仓库公开后，所有人都可能看到。</p>
+        <button type="button" id="community-copy" data-i18n="community.copy">复制反馈</button>
+      </section>
+      <section id="community-actions">
+        <p id="community-repo" class="av-repo"></p>
+        <div id="community-device" hidden>
+          <p data-i18n="community.authorize">在 GitHub 输入下方设备码。授权完成后，请回到此处确认操作。</p>
+          <code id="community-code"></code>
+          <a id="community-login" class="av-link" target="_blank" rel="noopener noreferrer" data-i18n="community.device">打开 GitHub 授权页</a>
+        </div>
+        <p id="community-direct-note" class="av-help" data-i18n="community.directNote" hidden>登录后仍需确认 Star 或发布 Issue。授权令牌仅在中继服务内存中保留，最多 15 分钟。请只在信任的中继上连接。</p>
+        <div class="av-row">
+          <button type="button" id="community-direct" class="primary" hidden></button>
+          <a id="community-web" class="av-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          <button id="community-disconnect" type="button" class="quiet" data-i18n="community.disconnect" hidden>断开连接</button>
+          <button id="community-skip" type="button" class="quiet" data-i18n="community.skip">暂时跳过</button>
+        </div>
+        <p id="community-web-note" class="av-help" data-i18n="community.webNote" hidden>跳转不会带上填写的内容。请先复制反馈，在 GitHub 选择模板、粘贴并确认提交。</p>
+      </section>
+      <p id="community-status" class="av-status" role="status" aria-live="polite"></p>
+      <a id="community-ticket" class="av-link" target="_blank" rel="noopener noreferrer" data-i18n="community.track" hidden>到 GitHub 查看反馈 ↗</a>
+    </dialog>
+    <dialog id="guidance-dialog" class="av-panel" aria-labelledby="guidance-title">
+      <div class="av-head"><h2 id="guidance-title" data-i18n="guidance.title">执行窗口</h2><button type="button" class="av-close" data-i18n-aria-label="common.close" aria-label="关闭">×</button></div>
+      <div class="av-route"><strong id="guidance-route"></strong><span id="guidance-state"></span></div>
+      <p id="guidance-goal"></p>
+      <p id="guidance-next" class="av-help" hidden></p>
+      <div id="guidance-notes" aria-live="polite"></div>
+      <form id="guidance-form" autocomplete="off">
+        <div class="av-tabs" role="group" aria-labelledby="guidance-title">
+          <button type="button" id="guidance-context" aria-pressed="true" data-i18n="guidance.context">补充信息</button>
+          <button type="button" id="guidance-correction" aria-pressed="false" data-i18n="guidance.correction">纠正方向</button>
+        </div>
+        <p id="guidance-rule" class="av-help" data-i18n="guidance.pendingRule" hidden>执行方确认收到纠偏后，才能将此单标为完成。</p>
+        <textarea id="guidance-text" rows="4" required maxlength="1000" data-i18n-aria-label="guidance.message" aria-label="发给执行方的内容"></textarea>
+        <p class="av-help" data-i18n="guidance.privacy">正文只对机主和接手方可见。原帖仅留通知，结单后移除正文。指引不会自动暂停任务或扩大权限。</p>
+        <div class="av-row"><button class="primary" id="guidance-submit" type="submit"></button><button type="button" id="guidance-thread" data-i18n="guidance.thread">查看原帖</button></div>
+      </form>
+      <p id="guidance-status" role="status" class="av-status"></p>
+    </dialog>
+    <p id="notice" role="status" aria-live="polite" hidden></p>
+  </body>
+</html>

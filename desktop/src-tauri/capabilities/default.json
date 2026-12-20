@@ -1,0 +1,54 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Avalon Desktop capabilities for bundled offline splash and local loopback RelayDesk console",
+  "windows": [
+    "main",
+    "quick-panel",
+    "dynamic-island",
+    "saber-pet"
+  ],
+  "local": true,
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:8765/*",
+      "http://localhost:8765/*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-ignore-cursor-events",
+    "notification:default",
+    "allow-check-relay-health",
+    "allow-get-desktop-info",
+    "allow-set-relay-port",
+    "allow-start-local-relay",
+    "allow-open-quick-panel",
+    "allow-toggle-quick-panel",
+    "allow-toggle-dynamic-island",
+    "allow-toggle-saber-pet",
+    "allow-pet-start-drag",
+    "allow-set-pet-hit-rect",
+    "allow-island-start-drag",
+    "allow-island-set-dock",
+    "allow-island-get-dock",
+    "allow-island-reset-position",
+    "allow-set-island-hit-rect",
+    "allow-show-island-menu",
+    "allow-set-color-scheme",
+    "allow-quit-app",
+    "allow-set-auto-island-on-minimize",
+    "allow-focus-main-window",
+    "allow-send-native-notification",
+    "allow-window-minimize",
+    "allow-window-toggle-maximize",
+    "allow-window-close",
+    "allow-window-start-drag",
+    "allow-island-renderer-ready",
+    "allow-get-desktop-prefs",
+    "allow-set-desktop-prefs",
+    "allow-set-island-ignore-cursor",
+    "allow-open-external-url"
+  ]
+}

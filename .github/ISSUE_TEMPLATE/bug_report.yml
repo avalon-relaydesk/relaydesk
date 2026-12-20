@@ -1,0 +1,56 @@
+name: Bug Report / 问题反馈
+description: Report a reproducible bug in RelayDesk / Avalon (English or 中文 welcome).
+labels:
+  - "triage:new"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug! Both **English and 中文** are equally welcome.
+        Please redact any API keys, tokens, real hostnames, Tailscale IPs, or personal file paths before submitting.
+        For security vulnerabilities, **do not open a public issue** — use GitHub Private Vulnerability Reporting (see `SECURITY.md`).
+
+  - type: input
+    id: version
+    attributes:
+      label: RelayDesk / Avalon Version & OS
+      description: Output of `python3 --version` and your OS (Windows 11 / Ubuntu 24.04 / macOS).
+      placeholder: "v3.5.0 / Python 3.12 / Windows 11"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述
+      description: Clear, concise summary of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      description: Exact commands or UI clicks needed to reproduce the issue.
+      placeholder: |
+        1. Start RelayDesk via `...`
+        2. Send request / click `...`
+        3. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior / 预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted Logs / Traceback (Optional)
+      description: Paste ONLY redacted text logs (images/screenshots are not processed by automated triage).
+      render: text
+    validations:
+      required: false

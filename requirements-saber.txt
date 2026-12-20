@@ -1,0 +1,18 @@
+# Optional SDK versions retained for earlier ADK integration experiments.
+# The current Saber service always uses its Native-Lite implementation.
+# Installing these packages does not switch the engine. The Windows installer
+# starts Saber using the relay's interpreter without installing this file.
+#
+# Tested baseline (Linux `.saber-venv`, Python 3.12):
+google-adk>=2.16.0
+a2a-sdk>=1.4.0
+google-genai>=3.7.0
+starlette>=1.10.0
+uvicorn>=0.55.0
+sse-starlette>=3.7.1
+httpx>=0.29.0
+openai>=3.65.0
+pydantic>=2.14.0
+mcp>=2.3.0
+cryptography>=42.0.0
+typing-extensions>=4.12.0

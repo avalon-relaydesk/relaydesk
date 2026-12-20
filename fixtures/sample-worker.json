@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "scope": "demo",
+      "alias": "relay-sample",
+      "hints": ["示例仓库", "sample"],
+      "path": "sample",
+      "discussion_files": ["client-requirements.json"]
+    }
+  ]
+}

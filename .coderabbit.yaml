@@ -1,0 +1,35 @@
+# CodeRabbit low-noise configuration for RelayDesk / Avalon
+# Governance rule: CodeRabbit is strictly a NEGATIVE risk detector (never a security sign-off).
+# All Layer C changes and repeated-module touches still require manual line-by-line human audit.
+language: "en-US"
+early_access: false
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: false
+    base_branches:
+      - "main"
+  path_filters:
+    - "!**/*.lock"
+    - "!**/*.webp"
+    - "!**/*.woff2"
+    - "!docs/assets/*.svg"
+    - "!web/vendor/**"
+  path_instructions:
+    - path: "desk/**"
+      instructions: "Flag SSRF, DNS rebinding, path traversal, auth bypass, secret redaction leaks, and unbounded streaming memory. Never suggest relaxing security checks."
+    - path: "web/**"
+      instructions: "Enforce Strict-CSP (default-src 'self'): reject inline <script>, onclick=, style=, and untrusted innerHTML. Require document.createElement + textContent."
+    - path: ".github/workflows/**"
+      instructions: "Verify 40-char SHA pinning, persist-credentials: false, no untrusted ${{ github.event.* }} interpolation inside run:, and zero pull_request_target checkout."
+chat:
+  auto_reply: false

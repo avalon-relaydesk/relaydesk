@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "local.my-studio",
+  "name": "我的工作站",
+  "version": "1.0.0",
+  "description": "为本机运行的 OpenAI Chat 兼容服务添加供应商模板。",
+  "providers": [
+    {
+      "id": "my-studio",
+      "name": "本地模型",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "protocols": [
+        "chat"
+      ]
+    }
+  ]
+}
