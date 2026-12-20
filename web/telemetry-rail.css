@@ -146,7 +146,10 @@ html[data-telemetry-rail-standalone="1"] body > *:not(#avalon-telemetry-rail) { 
 }
 
 /* The standalone desktop window sizes itself to this entire box, including the existing composer mascot. Keep its transparent margins draggable. */
-.tr-root.is-standalone { --tr-scale: 1; --tr-mascot-scale: 1; --tr-rim: calc(62px * var(--tr-mascot-scale));
+.tr-root.is-standalone { --tr-scale: 1; --tr-mascot-scale: 1;
+  /* Both 512 × 384 layers meet the panel at peekingTorso.rimY. The panel has its own zoom. */
+  --tr-mascot-height: calc(78px * var(--tr-mascot-scale));
+  --tr-rim: calc(var(--tr-mascot-height) * 311 / 384);
   --tr-face: linear-gradient(150deg,#fffefaef,#f7fafff5 47%,#f3f8fff7);
   --tr-ink: #192c45; --tr-muted: #54667e; --tr-faint: #dce4ed; --tr-hover: #587fba16; --tr-line: #203b5c1c;
   --tr-numbers: "Cascadia Mono",Consolas,monospace; --tr-tint: #387ca0;
@@ -160,10 +163,16 @@ html[data-color-scheme="dark"] .tr-root.is-standalone { --tr-face: linear-gradie
 .tr-root[data-rail-scale="140"] { --tr-scale: 1.40; --tr-mascot-scale: 1.56; }
 .tr-root.is-standalone[data-rail-scale="140"].is-dock-right { right: 7px; } .tr-root.is-standalone[data-rail-scale="140"].is-dock-left { left: 7px; }
 .tr-root.is-standalone .tr-rail { position: relative; isolation: isolate; flex: none; width: calc(116px * var(--tr-scale)); padding: var(--tr-rim) 0 0; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; touch-action: none; color: var(--tr-ink); }
-.tr-mascot,.tr-paws { position: absolute; left: calc(50% - 52px * var(--tr-mascot-scale)); top: 0; width: calc(104px * var(--tr-mascot-scale)); height: calc(78px * var(--tr-mascot-scale)); pointer-events: none; }
+.tr-mascot,.tr-paws { position: absolute; left: calc(50% - 52px * var(--tr-mascot-scale)); top: 0; width: calc(104px * var(--tr-mascot-scale)); height: var(--tr-mascot-height); pointer-events: none; }
 .tr-rail .tr-mascot { border: 0; padding: 0; background: transparent; pointer-events: auto; cursor: inherit; border-radius: 45% 45% 20% 20%; filter: drop-shadow(0 3px 4px #14264236); }
 .tr-mascot > * { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.tr-mascot.is-ready .tr-still { display: none; } .tr-paws { z-index: 2; filter: drop-shadow(0 1px 1px #271c4229); }
+.tr-mascot.is-ready .tr-still { display: none; }
+/* Minimal builds return the same square mark for both optional layers. Show it once above the readout. */
+html[data-brand-assets-mode="minimal"] .tr-mascot .tr-still, .tr-rail .tr-mascot .tr-still.is-minimal-brand-mark {
+  width: 48%; height: 64%; margin: 0 auto; padding: 0; object-fit: contain; background: none;
+}
+.tr-paws { visibility: hidden; z-index: 2; filter: drop-shadow(0 1px 1px #271c4229); }
+html[data-brand-assets-mode="full"] .tr-mascot:is(.is-ready, :not(:has(.tr-still.is-minimal-brand-mark))) ~ .tr-paws:not(.is-minimal-brand-mark) { visibility: visible; }
 .tr-panel { zoom: var(--tr-scale); display: flex; flex-direction: column; max-height: calc((302px - var(--tr-rim)) / var(--tr-scale));
   position: relative; z-index: 1; background: var(--tr-face); color: var(--tr-ink); width: 116px; padding: 10px 8px 4px; border-radius: 15px;
   box-shadow: inset 0 0 0 1px #ffffff2e,0 0 0 .5px #15253d20,0 4px 9px -2px #0b1c3f38; }
