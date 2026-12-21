@@ -496,7 +496,7 @@ class OpsAndPortableBundleTests(unittest.TestCase):
 
     def test_windows_avalon_bundle_build_integrity_and_zero_secrets(self):
         with tempfile.TemporaryDirectory(prefix="v31-bundle-") as tmp:
-            out_zip = Path(tmp) / "Avalon-Windows-Portable-v3.5.3.zip"
+            out_zip = Path(tmp) / "Avalon-Windows-Portable-v3.5.4.zip"
             meta = windows_avalon_bundle.build_portable_bundle(
                 out_zip,
                 root=REPO_ROOT,
@@ -600,10 +600,10 @@ class OpsAndPortableBundleTests(unittest.TestCase):
         cargo = (tauri_dir / "Cargo.toml").read_text(encoding="utf-8")
         relay_rs = (tauri_dir / "src" / "relay.rs").read_text(encoding="utf-8")
 
-        self.assertEqual(conf["version"], "3.5.3")
-        self.assertEqual(pkg["version"], "3.5.3")
-        self.assertIn('version = "3.5.3"', cargo)
-        self.assertIn('APP_VERSION: &str = "3.5.3"', relay_rs)
+        self.assertEqual(conf["version"], "3.5.4")
+        self.assertEqual(pkg["version"], "3.5.4")
+        self.assertIn('version = "3.5.4"', cargo)
+        self.assertIn('APP_VERSION: &str = "3.5.4"', relay_rs)
         self.assertNotIn("python3", conf["build"]["beforeBuildCommand"])
         self.assertIn("desk.service", relay_rs)
         self.assertIn("--auto-discover-agents", relay_rs)

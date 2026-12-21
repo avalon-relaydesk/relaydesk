@@ -64,6 +64,7 @@ function setNativeWindowVisible(isVisible) {
   if (window.__avalonWindowVisible === shown) return;
   window.__avalonWindowVisible = shown;
   if (!shown) {
+    originReady = false;
     clearTimeout(timer);
     timer = null;
     disconnectEventStream();
@@ -1143,7 +1144,7 @@ function renderList() {
   const threadsNode = byId('threads');
   if (!threadsNode) return;
   const query = (byId('thread-search')?.value || '').trim().toLowerCase();
-  const snapshot = JSON.stringify([view, selected, query, threads]);
+  const snapshot = JSON.stringify([view, selected, query, threads, originItems, originError]);
   if (threadListSnapshot === snapshot) return;
   threadListSnapshot = snapshot;
   const found = threads.filter(item => (item.title + ' ' + item.scope).toLowerCase().includes(query));
@@ -1151,10 +1152,12 @@ function renderList() {
     const link = button(null, () => openThread(item.id), 'thread-link');
     link.append(el('span', item.title, 'thread-link-title'));
     link.title = item.title + ' · ' + item.scope + ' · ' + time(item.updated_at);
-    link.setAttribute('aria-current', String(view === 'discussion' && item.id === selected));
+    link.setAttribute('aria-current', String(view === 'discussion' && !originDialog && item.id === selected));
     link.append(el('small', time(item.updated_at) + ' · ' + item.scope));
     return link;
   });
+  const entry = originEntry(query);
+  if (entry) rows.unshift(entry);
   if (!rows.length) rows.push(el('p', query ? '没有匹配的讨论帖' : '暂无讨论帖', 'muted'));
   threadsNode.replaceChildren(...rows);
 }
@@ -1265,6 +1268,7 @@ function configureMode(next) {
 }
 
 function openThread(id, message = '', {requireVisible = false} = {}) {
+  leaveOriginInbox();
   sourceThread = requireVisible ? id : '';
   closeMentionPopover();
   heroNewSession = false;
@@ -1287,6 +1291,7 @@ function openThread(id, message = '', {requireVisible = false} = {}) {
 }
 
 function enterHeroNewSession() {
+  leaveOriginInbox();
   sourceThread = pendingMessage = '';
   closeMentionPopover();
   saveDraft();
@@ -1410,11 +1415,12 @@ async function refresh() {
     const rtOnly = isRoundtableOnlyUser(me);
     const allowThreads = canUseThreads(me);
     if (allowThreads) {
-      const list = await api('/threads');
+      const [list] = await Promise.all([api('/threads'), !originReady && refreshOriginInbox(epoch)]);
       if (epoch !== generation) return;
       threads = Array.isArray(list?.threads) ? list.threads : [];
     } else {
       threads = [];
+      clearOriginInbox();
     }
     applyRoleNavigation();
     renderMembers();
@@ -1521,6 +1527,7 @@ async function refresh() {
 }
 
 function loggedOut() {
+  clearOriginInbox();
   window.avalonCommunity?.reset();
   window.avalonPairing?.clearMeasurements?.();
   window.AvalonNavPreferences?.reset();
@@ -2289,10 +2296,12 @@ function connectEventStream() {
   try {
     const src = new EventSource(buildSseStreamUrl(), {withCredentials: true});
     sseSource = src;
+    const localInboxChanged = bindOriginEvents(src);
     sseHandshakeComplete = false;
     sseServerHeartbeatEvents = false;
     resetSseWatchdog();
     src.addEventListener('hello', ev => {
+      if (sseSource === src) localInboxChanged(ev);
       if (sseSource !== src) return;
       sseConnected = true;
       sseHandshakeComplete = true;
@@ -2327,6 +2336,7 @@ function connectEventStream() {
     src.addEventListener('heartbeat', onNamedHeartbeat);
     src.addEventListener('ping', onNamedHeartbeat);
     src.addEventListener('stream.resync', ev => {
+      if (sseSource === src) localInboxChanged(ev);
       if (sseSource !== src) return;
       sseConnected = true;
       sseHandshakeComplete = true;
@@ -3502,6 +3512,7 @@ function canShowView(requested) {
 }
 
 function setView(next, reload = true) {
+  if (originDialog && next !== 'discussion') leaveOriginInbox();
   if (next === 'team') next = 'grants';
   if (!canShowView(next)) return;
   closeDrawer(false);

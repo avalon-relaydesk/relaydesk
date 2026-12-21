@@ -13,6 +13,11 @@
     ['#15877f', '#399785', '#238372', '#42958f', '#178b98'],
     ['#8772b6', '#9a72ac', '#7c6daf'],
   ];
+  const nightColors = new Map(palettes.flat().map((ink, index) => [ink, [
+    '#8bcaff', '#69adff', '#a1b5ff', '#83ddff', '#79c1ee',
+    '#69e0ce', '#81d3c4', '#6ccda9', '#8ce0da', '#66d6e4',
+    '#c9abff', '#efa9e0', '#acaaff',
+  ][index]]));
   const platforms = new Map([['linux', 'Linux'], ['windows', 'Windows'], ['macos', 'Mac'], ['darwin', 'Mac']]);
   const rosterTopics = new Set(['presence.seen', 'presence.updated', 'members.updated', 'nodes.updated']);
   const text = value => typeof value === 'string' ? value.trim() : '';
@@ -243,6 +248,7 @@
       if (destroyed) return;
       destroyed = true;
       mounts.delete(canvas);
+      themeObserver?.disconnect();
       clearInterval(timer);
       window.removeEventListener('avalon:saber-signal', signal);
       document.removeEventListener('visibilitychange', tick);
@@ -251,6 +257,9 @@
       known.clear();
     }
 
+    const themeObserver = typeof MutationObserver === 'function'
+      ? new MutationObserver(view.repaint) : null;
+    themeObserver?.observe(document.documentElement, {attributes: true, attributeFilter: ['data-color-scheme']});
     setPreferences(preferences);
     const api = {destroy, getSnapshot, setPreferences, focus: view.focus, pick: view.pick};
     mounts.set(canvas, api);
@@ -302,11 +311,13 @@
     const unit = x => Math.max(0, Math.min(1, x));
     let raf = 0, focusId = '', layout = 'local';
 
+    let night = false;
+    const ink = color => night ? nightColors.get(color) || color : color;
     function dot(x, y, radius, color, alpha) {
       ctx.globalAlpha = unit(alpha);
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, 2 * Math.PI);
-      ctx.fillStyle = color;
+      ctx.fillStyle = ink(color);
       ctx.fill();
     }
     function trace(a, b, level, alpha, weight, start = 0, end = 1) {
@@ -319,13 +330,14 @@
         const next = point(a, b, level, start + (end - start) * i / steps);
         ctx.lineTo(next.x, next.y);
       }
-      ctx.strokeStyle = a.color;
+      ctx.strokeStyle = ink(a.color);
       ctx.globalAlpha = alpha;
       ctx.lineWidth = weight;
       ctx.stroke();
     }
     function paint(now) {
       if (!ctx) return;
+      night = document.documentElement?.dataset?.colorScheme === 'dark';
       ctx.setTransform(4, 0, 0, 4, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = ctx.lineJoin = 'round';
@@ -343,12 +355,12 @@
         ctx.stroke();
       }
       const edge = ctx.createLinearGradient(0, 5.5, 0, 24.5);
-      edge.addColorStop(0, layout === 'stack' ? '#437bb768' : '#9cabc389');
-      edge.addColorStop(.5, '#9cabc370');
-      edge.addColorStop(1, layout === 'stack' ? '#2d93876b' : '#aab9cebd');
+      edge.addColorStop(0, night ? '#84bfffa0' : layout === 'stack' ? '#437bb768' : '#9cabc389');
+      edge.addColorStop(.5, night ? '#a6baff50' : '#9cabc370');
+      edge.addColorStop(1, night ? '#80e3d092' : layout === 'stack' ? '#2d93876b' : '#aab9cebd');
       if (layout === 'split') {
-        ring(5.5, 47.5, '#437bb77a');
-        ring(60.5, 102.5, '#2d93877a');
+        ring(5.5, 47.5, night ? '#89bfffa6' : '#437bb77a');
+        ring(60.5, 102.5, night ? '#72dbc2a6' : '#2d93877a');
       } else ring(5.5, 102.5, edge);
 
       for (let i = fading.length - 1; i >= 0; i--) {
@@ -386,7 +398,8 @@
         const dim = focusId && focusId !== id && !active ? .46 : 1;
         if (active) dot(x, y, 3.3 + 1.8 * active, color, .09 + .11 * active);
         const r = (places.size > 8 ? 1.65 : 2.06) + active * .37;
-        dot(x, y, r + .63, '#fbfdff', dim);
+        if (night) dot(x, y, r + 1.55, color, dim * .14);
+        dot(x, y, r + .63, night ? '#0b1431' : '#fbfdff', dim);
         dot(x, y, r, color, dim * (.87 + active * .13));
       });
       for (const p of packets) {
@@ -472,7 +485,7 @@
       });
       return match;
     }
-    return {arrange, enqueue, clear, pick, focus};
+    return {arrange, enqueue, clear, pick, focus, repaint: () => paint(performance.now())};
   }
 
   window.AvalonTelemetryOrbit = Object.freeze({mount});
@@ -1523,11 +1536,17 @@
 
   function bindDragHandlers() {
     if (!railEl || !rootEl) return;
+    railEl.addEventListener('dragstart', ev => ev.preventDefault());
     railEl.addEventListener('pointerdown', ev => {
-      if (ev.button !== 0) return;
+      if (ev.button !== 0 || ev.isPrimary === false || state.dragging) return;
       const target = ev.target instanceof Element ? ev.target : null;
       if (target && target.closest('input, select, textarea')) return;
+      // Keep a fast move on the tiny rail until WebView2 hands off to Windows.
+      // Capture on the button, so a tap still goes to its original control.
+      const capture = target?.closest('button') || railEl;
+      try { capture.setPointerCapture?.(ev.pointerId); } catch { /* pointer already released */ }
       state.dragging = {
+        capture,
         pointerId: ev.pointerId,
         startX: ev.clientX,
         startY: ev.clientY,
@@ -1545,6 +1564,7 @@
         closeContextMenu();
         if (isStandaloneRail && window.__AVALON_NATIVE__?.islandStartDrag) {
           state.dragging = null;
+          if (d.capture.hasPointerCapture?.(d.pointerId)) d.capture.releasePointerCapture(d.pointerId);
           window.__AVALON_NATIVE__.islandStartDrag();
           return;
         }
@@ -1563,8 +1583,8 @@
       }
     }, {passive: true});
 
-    const finishDrag = () => {
-      if (!state.dragging) return;
+    const finishDrag = ev => {
+      if (!state.dragging || (ev.pointerId != null && ev.pointerId !== state.dragging.pointerId)) return;
       const wasActive = state.dragging.active;
       state.dragging = null;
       if (wasActive) {
@@ -1576,6 +1596,8 @@
     };
     window.addEventListener('pointerup', finishDrag);
     window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('lostpointercapture', finishDrag);
+    window.addEventListener('blur', finishDrag);
 
     // Double-click grip/footer in standalone overlay to restore Avalon main window
     railEl.addEventListener('dblclick', ev => {

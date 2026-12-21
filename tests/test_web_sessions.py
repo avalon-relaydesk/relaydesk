@@ -107,6 +107,29 @@ class PersistentWebSessionsTests(unittest.TestCase):
         th.join(timeout=3.0)
         self._active_relays = [(r, t) for r, t in self._active_relays if r is not relay_srv]
 
+    def test_inbox_only_for_local_owner_session(self):
+        relay, _, url = self._start_relay()
+        endpoint = url + "/api/origin-inbox"
+        self.assertEqual(_http_call(endpoint)[0], 401)
+        self.assertEqual(_http_call(endpoint, token=self.owner_tok)[0], 403)
+        backend = (self.state / "tokens" / "backend").read_text(encoding="utf8").strip()
+        self.assertEqual(_http_call(endpoint, token=backend)[0], 403)
+        status, _, hdrs = _http_call(url + "/api/login", method="POST", payload={"token": self.owner_tok})
+        self.assertEqual(status, 200)
+        cookie, _ = _extract_session_cookie(hdrs)
+        status, body, headers = _http_call(endpoint, cookie=cookie)
+        self.assertEqual((status, body), (200, {"items": []}))
+        self.assertIn("no-store", headers["Cache-Control"])
+        self.assertFalse((self.state / "origin-return-v1").exists())
+        self.assertEqual(_http_call(endpoint + "?key=../secret", cookie=cookie)[0], 400)
+        self.assertEqual(_http_call(endpoint, cookie=cookie, method="POST", payload={})[0], 405)
+        exchange = endpoint + "/exchange"
+        self.assertEqual(_http_call(exchange, method="POST", payload={}, token=self.owner_tok)[0], 403)
+        self.assertEqual(_http_call(exchange, method="POST", payload={}, cookie=cookie)[0], 403)
+        self.assertEqual(_http_call(exchange, cookie=cookie)[0], 405)
+        with mock.patch.object(relay, "authority", "outside.example", create=True):
+            self.assertNotEqual(_http_call(endpoint, cookie=cookie)[0], 200)
+
     def test_login_persists_hash_only_survives_restart_sliding_renews_and_logs_out(self):
         relay1, th1, url1 = self._start_relay()
 

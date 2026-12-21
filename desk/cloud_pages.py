@@ -333,7 +333,7 @@ def review_source(db, box, task, source, message, confirmed_review=None, *, one_
         return {"status": "confirmed", "message": message}
 
 
-def deliver(db, box, task, source):
+def deliver(db, box, task, source, *, select=candidate):
 
     # Persist intent before the independent mailbox write. A stopped process can
     # recognize a previously published matching file even after the bridge withdrew its request.
@@ -344,7 +344,9 @@ def deliver(db, box, task, source):
         pin = (db.execute("SELECT * FROM pages_reply_confirmation WHERE actor=? AND task=?", (box.actor, task)).fetchone()
                or source_pin(db, row))
         try:
-            origin, text = candidate(first, replies, row, pin)
+            # The private desktop adapter also journals verified follow-ups in
+            # this transaction. The general mailbox still requires one answer.
+            origin, text = select(first, replies, row, pin)
         except Pending as pending:
             if row["message"] is not None:
                 raise SourceError("已登记的回复来源与当前连接器结果不一致") from None

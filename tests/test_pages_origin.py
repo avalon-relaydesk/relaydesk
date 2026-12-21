@@ -1,5 +1,6 @@
 """Offline origin round trips with simulated native Pages and desktop journal records."""
 import json
+from contextlib import closing
 import os
 from pathlib import Path
 import tempfile
@@ -8,6 +9,7 @@ from unittest.mock import patch
 import uuid
 
 from desk import pages_origin as origin
+from desk import pages_workbench as workbench
 from tests.test_pages_bridge import Pages
 
 
@@ -40,14 +42,143 @@ class OriginTests(unittest.TestCase):
         self.append(dict(type="response_item", timestamp=origin.proof.stamp(), payload=dict(
             type=role, call_id="call_example", output=[{"type": "input_text", "text": json.dumps(item)}])))
 
-    def invoke(self, action, **more):
+    def invoke(self, action, *, contact=None, **more):
         pages = self.api
         args = dict(page_id=pages.page)
         data = dict(page=pages.page, owner=pages.owner, block=pages.block, prompt=self.label + " sample",
                     get_page_sharing=pages.call("get_page_sharing", args),
                     read_page=pages.call("read_page", dict(args, block_ids=[pages.block])),
                     list_page_comments=origin.bridge.snapshot(pages, pages.target))
-        return origin.run(self.root / "private", "reviewer", self.label, action, data | more)
+        return origin.run(self.root / "private", "reviewer", self.label, action, data | more, contact=contact)
+
+    def test_local_inbox_is_private_chronological_and_does_not_acknowledge(self):
+        root = self.root / "private"
+        self.assertEqual(origin.desktop_inbox(root), {"items": []})
+        self.assertFalse(root.exists())
+        self.post(self.invoke("prepare")["body"])
+        self.assertFalse(origin.desktop_inbox(root)["items"][0]["bound"])
+        self.pin()
+        self.api.reply("unrelated agent", kind="chatgpt")
+        self.api.reply("sender follow-up " + self.sid, kind="chatgpt")
+        self.api.records[0]["messages"][-1].update(conversation_id=self.sid, createdAt="2026-11-30T03:00:00Z")
+        self.api.reply(self.label + "｜second answer", kind="o")
+        self.invoke("collect", contact="Reviewer")
+        self.invoke("collect")
+        listing = origin.desktop_inbox(root)["items"][0]
+        self.assertEqual((listing["contact"], listing["total"], listing["confirmed"]), ("Reviewer", 2, 0))
+        self.assertNotIn("events", listing)
+        detail = origin.desktop_inbox(root, self.label)["items"][0]
+        self.assertEqual([m["side"] for m in detail["events"]], ["out", "in", "in", "out"])
+        self.assertIn("second answer", detail["events"][2]["text"])
+        self.assertNotIn(self.sid, json.dumps(detail))
+        self.assertNotIn("unrelated agent", json.dumps(detail))
+        self.assertFalse(self.invoke("status")["opened"])
+        self.output(self.invoke("read"))
+        self.invoke("ack")
+        self.assertEqual(origin.desktop_inbox(root)["items"][0]["confirmed"], 1)
+        self.assertEqual(origin.desktop_inbox(root, "MISSING"), {"items": []})
+        reply, = (root / "mailbox/replies").glob("*.json")
+        reply.write_text("{}", encoding="utf8")
+        with self.assertRaises(ValueError):
+            origin.desktop_inbox(root, self.label)
+
+    def test_outbound_only_does_not_imply_receipt(self):
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        self.label = "OPS-002"
+        self.post(self.invoke("prepare")["body"])
+        self.invoke("collect")
+        item = origin.desktop_inbox(self.root / "private", self.label)["items"][0]
+        self.assertTrue(item["bound"])
+        self.assertTrue(item["checked"])
+        self.assertEqual((item["total"], item["confirmed"]), (0, 0))
+        self.assertEqual(len(item["events"]), 1)
+
+    def test_owner_participation_uses_original_thread_and_checks_for_ack(self):
+        from contextlib import nullcontext
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        root = self.root / "private"
+        form = dict(action="post", key=self.label, text="Please check the scope.", ref=uuid.uuid4().hex)
+        check = dict(action="check", key=self.label)
+        sent = []
+        old = self.api.call
+        def connector(name, args):
+            if name != "manage_page_comment":
+                return old(name, args)
+            self.assertEqual(args["thread_id"], self.api.records[0]["id"])
+            self.assertEqual(args["action"], "reply")
+            sent.append(args["body"])
+            self.api.reply(args["body"], kind="chatgpt")
+            self.api.records[0]["messages"][-1].update(conversation_id="transport", createdAt="2026-11-30T03:00:00Z")
+            raise origin.bridge.TransportError("lost provider response")
+        def submit(data):
+            return workbench.execute(root, data, lambda: nullcontext(self.api))
+        self.api.call = connector
+        with patch.dict(os.environ, CODEX_THREAD_ID=""):
+            self.assertEqual(submit(form)["status"], "posted")
+            self.assertEqual(submit(form)["status"], "posted")
+            self.assertEqual(len(sent), 1)
+            with self.assertRaises(ValueError):
+                submit(dict(form, text="something else"))
+            proof = origin.desktop_inbox(root, self.label)["items"][0]
+            self.assertFalse(proof["confirmed"])
+            self.assertEqual(proof["events"][-1]["side"], "owner")
+            self.assertFalse(proof["events"][-1]["confirmed"])
+            self.api.reply(self.label + "｜已收到指引 " + form["ref"][:12], kind="o")
+            self.api.records[0]["messages"][-1]["createdAt"] = "2026-11-30T04:00:00Z"
+            self.assertEqual(submit(check)["status"], "checked")
+            self.assertTrue(origin.desktop_inbox(root, self.label)["items"][0]["events"][-2]["confirmed"])
+        self.assertIsNone(self.invoke("status")["opened"])
+        self.assertEqual(self.invoke("status")["total"], 2)
+
+    def test_owner_cannot_change_target_force_receipt_or_send_to_shared_page(self):
+        from contextlib import nullcontext
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        root = self.root / "private"
+        request = dict(action="post", key=self.label, text="check the scope", ref=uuid.uuid4().hex)
+        self.api.share["shares"] = [{"id": "other"}]
+        for payload in (request, dict(request, thread_id="another"), dict(request, action="ack"),
+                        dict(request, text="Bearer sk-forbidden"), dict(request, key="missing")):
+            with self.assertRaises(ValueError):
+                workbench.execute(root, payload, lambda: nullcontext(self.api))
+        self.assertEqual(self.api.actions, ["add"])
+        note = origin.desktop_inbox(root, self.label)["items"][0]["events"][-1]
+        self.assertFalse(note["attempted"])
+        self.assertIsNone(self.invoke("status")["opened"])
+
+    @unittest.skipUnless(os.name == "nt", "Windows local event")
+    def test_commit_signal_is_owner_only_and_is_not_a_read_receipt(self):
+        import queue
+        import threading
+        from unittest.mock import Mock
+        root = self.root / "private"
+        self.post(self.invoke("prepare")["body"])
+        self.assertEqual(self.invoke("collect")["status"], "source-review-required")
+        stop = threading.Event()
+        events = queue.Queue()
+        bus = Mock()
+        bus.publish.side_effect = lambda kind, body, **kw: events.put((kind, body, kw))
+        listener = origin.watch_inbox(root, bus, stop)
+        try:
+            origin.notify_inbox(root)
+            with self.assertRaises(queue.Empty):
+                events.get(timeout=.15)
+            self.pin()
+            self.assertEqual(events.get(timeout=5), ("origin.arrived", {}, {"owner_only": True}))
+            self.assertFalse(self.invoke("status")["opened"])
+            self.output(self.invoke("read"))
+            self.invoke("ack")
+            self.assertEqual(events.get(timeout=5)[0], "origin.changed")
+            self.invoke("collect")
+            self.assertEqual(events.get(timeout=5)[0], "origin.changed")
+            self.assertTrue(events.empty())
+        finally:
+            stop.set()
+            origin.notify_inbox(root)
+            listener.join(2)
+        self.assertFalse(listener.is_alive())
 
     def post(self, body):
         api = self.api
@@ -103,8 +234,90 @@ class OriginTests(unittest.TestCase):
         self.api.reply(self.label + "｜accepted", kind="o")
         self.assertEqual(self.invoke("collect")["status"], "mailbox-received")
         self.api.reply(self.label + "｜another", kind="o")
+        self.assertEqual(self.invoke("collect")["total"], 2)
+        first = self.invoke("read")
+        self.output(first)
+        self.assertEqual(self.invoke("ack")["status"], "mailbox-received")
+        another = self.invoke("read")
+        self.assertEqual(another["body"], self.label + "｜another")
+        self.assertNotEqual(first["receipt"], another["receipt"])
+        self.output(first)
+        self.assertEqual(self.invoke("ack")["status"], "awaiting-transcript")
+        self.output(another)
+        self.assertEqual(self.invoke("ack")["status"], "origin-received")
+        self.assertEqual(self.invoke("collect")["confirmed"], 2)
+        self.api.reply(self.label + "｜third", kind="o")
+        self.assertEqual(self.invoke("collect")["status"], "mailbox-received")
+        self.assertEqual(self.invoke("read")["body"], self.label + "｜third")
+
+    def test_two_before_first_pull_and_reference_to_preceding_message(self):
+        self.post(self.invoke("prepare")["body"])
+        self.api.reply(self.label + "｜first", kind="o")
+        messages = self.api.records[-1]["messages"]
+        message = messages[1]["id"] = str(uuid.uuid4())
+        self.api.reply(self.label + "｜reference " + message, kind="o")
+        messages[2]["createdAt"] = "2026-11-30T02:00:02Z"
+        messages[1], messages[2] = messages[2], messages[1]
+        review = self.invoke("collect", message=message)["review"]
+        result = self.invoke("collect", message=message, confirmed_review=review)
+        self.assertEqual((result["total"], result["confirmed"]), (2, 0))
+        self.assertEqual(self.invoke("collect")["total"], 2)
+        item = self.invoke("read")
+        self.assertEqual(item["body"], messages[2]["body"])
+        self.output(item)
+        self.assertEqual(self.invoke("ack")["confirmed"], 1)
+        second = self.invoke("read")
+        self.assertEqual(second["body"], messages[1]["body"])
+        self.output(dict(second, receipt=item["receipt"]))
+        self.assertEqual(self.invoke("ack")["confirmed"], 1)
+        self.output(second)
+        self.assertEqual(self.invoke("ack")["confirmed"], 2)
+        self.assertEqual(self.invoke("read")["status"], "origin-received")
+        messages[1]["body"] += "changed"
         with self.assertRaises(ValueError):
             self.invoke("collect")
+        messages.pop(1)
+        with self.assertRaises(ValueError):
+            self.invoke("collect")
+
+    def test_invalid_followup_rolls_back_batch_and_does_not_reopen(self):
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        self.output(self.invoke("read"))
+        self.invoke("ack")
+        self.api.reply(self.label + "｜valid", kind="o")
+        self.api.reply(self.label + "｜bad", kind="o")
+        messages = self.api.records[-1]["messages"]
+        for body in ("OPS-002｜wrong", self.label + "｜" + str(uuid.uuid4()),
+                     self.label + "｜Bearer test-private", self.label + "｜" + "x"*4000):
+            messages[-1]["body"] = body
+            with self.assertRaises(ValueError):
+                self.invoke("collect")
+            self.assertEqual(self.invoke("status")["total"], 1)
+        messages[-1] = dict(messages[-2])
+        with self.assertRaises(ValueError):
+            self.invoke("collect")
+        messages[-1]["id"] = uuid.uuid4().hex
+        self.assertEqual(self.invoke("collect")["total"], 3)
+        messages[-1]["editedAt"] = "edited"
+        with self.assertRaises(ValueError):
+            self.invoke("collect")
+
+    def test_supplement_tampering_and_route_change(self):
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        self.api.reply(self.label + "｜extra", kind="o")
+        self.invoke("collect")
+        self.output(self.invoke("read"))
+        self.invoke("ack")
+        with patch("desk.pages_origin.socket.gethostname", return_value="different"):
+            with self.assertRaises(ValueError):
+                self.invoke("read")
+        with closing(origin.sqlite3.connect(self.root / "private/proof/pages.sqlite")) as db, db:
+            db.execute("UPDATE pages_origin_extra SET body=body || 'modified'")
+        with self.assertRaises(ValueError):
+            self.invoke("read")
+        self.assertIsNone(self.invoke("status")["opened"])
 
     def test_wrong_sender_host_session_and_incomplete_capture(self):
         self.post(self.invoke("prepare")["body"])

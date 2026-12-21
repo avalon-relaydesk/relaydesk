@@ -1039,10 +1039,17 @@ fn compute_island_snap_layout(
     let cy = win_y as f64 + hy_phys + hh_phys / 2.0;
     let edge_px = ISLAND_EDGE_SNAP_THRESHOLD * s;
 
-    let dock = if cx <= gx as f64 + edge_px {
-        "left"
-    } else if cx >= (gx + gw) as f64 - edge_px {
-        "right"
+    // Use the visible edge, not a centre-only 96px strip. A large rail
+    // previously had just a few pixels of usable drop area on either side.
+    let left_gap = win_x as f64 + hx_phys - gx as f64;
+    let right_gap = (gx + gw) as f64 - (win_x as f64 + hx_phys + hw_phys);
+    let dock = if left_gap.min(right_gap) <= edge_px {
+        if left_gap < right_gap { "left" } else { "right" }
+    } else if hw_phys <= 190.0 * s && hh_phys >= 110.0 * s
+        && win_y as f64 + hy_phys > gy as f64 + edge_px
+    {
+        // A side rail dropped away from the top belongs on the nearer side.
+        if cx < gx as f64 + gw as f64 * 0.5 { "left" } else { "right" }
     } else {
         "top"
     };
@@ -1211,11 +1218,36 @@ fn navigate_if_changed(window: &WebviewWindow, target_url: &str) -> Result<(), S
     Ok(())
 }
 
+fn can_resume_main(url: &Url, port: u16, requested: Option<&str>) -> bool {
+    requested.is_none()
+        && is_allowed_relay_origin(url, port)
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.path() == "/"
+        && !url.query_pairs().any(|(key, _)| {
+            matches!(key.as_ref(), "island" | "rail" | "pet" | "panel" | "compact")
+        })
+}
+
+fn reveal_main_window(app: &AppHandle, window: &WebviewWindow) -> Result<(), String> {
+    show_and_focus(window)?;
+    notify_window_visibility(window, true);
+    app.state::<DesktopState>().set_main_minimized(false);
+    hide_island_if_unpinned(app);
+    Ok(())
+}
+
 fn open_main_with_view(app: &AppHandle, port: u16, view: Option<&str>) -> Result<(), String> {
     let Some(window) = app.get_webview_window(MAIN_LABEL) else {
         return Err("主窗口尚未初始化".to_string());
     };
 
+    // The workbench stores view, thread and tab state via history.replaceState.
+    // Navigating to "/" on a plain restore would flash the initial artwork and
+    // discard the live document. Keep the splash and explicit deep links intact.
+    if window.url().is_ok_and(|url| can_resume_main(&url, port, view)) {
+        return reveal_main_window(app, &window);
+    }
     let clean_view = sanitize_view(view);
     let health = probe_relay(port);
     let target = relay_view_url(port, clean_view, false);
@@ -1230,10 +1262,7 @@ fn open_main_with_view(app: &AppHandle, port: u16, view: Option<&str>) -> Result
         let _ = window.eval(&format!("window.__avalonSetTargetView?.({view:?});"));
     }
 
-    show_and_focus(&window)?;
-    notify_window_visibility(&window, true);
-    app.state::<DesktopState>().set_main_minimized(false);
-    hide_island_if_unpinned(app);
+    reveal_main_window(app, &window)?;
     let _ = window.emit(
         "avalon://navigate",
         NavigateEvent {
@@ -1345,19 +1374,27 @@ fn position_island_window(app: &AppHandle, window: &WebviewWindow, prefer_primar
     position_island_window_with_logical_size(window, &layout, None, prefer_primary);
 }
 
-fn snap_island_after_drag(app: &AppHandle) {
+fn snap_island_after_drag(app: &AppHandle, release: Option<PhysicalPosition<f64>>) {
     let state = app.state::<DesktopState>();
     if !state.is_island_dragging() {
         return;
     }
-    state.set_island_dragging(false);
     let Some(window) = app.get_webview_window(ISLAND_LABEL) else {
         return;
     };
     let Ok(pos) = window.outer_position() else {
         return;
     };
-    let Some((gx, gy, gw, gh, scale)) = resolve_window_work_area(&window, false) else {
+    // A window straddling two monitors can still belong to the previous
+    // monitor. Use the physical pointer at release, before the settle delay.
+    let drop_area = release
+        .and_then(|p| window.monitor_from_point(p.x, p.y).ok().flatten())
+        .map(|m| {
+            let area = m.work_area();
+            (area.position.x, area.position.y, area.size.width as i32,
+             area.size.height as i32, m.scale_factor())
+        });
+    let Some((gx, gy, gw, gh, scale)) = drop_area.or_else(|| resolve_window_work_area(&window, false)) else {
         return;
     };
     let s = scale.max(0.5);
@@ -1389,25 +1426,11 @@ fn snap_island_after_drag(app: &AppHandle) {
 
     {
         let _snap_guard = IslandSnapGuard::enter(&state);
-        #[cfg(target_os = "windows")]
-        {
-            if next_layout.dock != prev_layout.dock {
-                let _ = window.set_size(LogicalSize::new(ISLAND_STAGE_W, ISLAND_STAGE_H));
-                position_island_window_with_logical_size(
-                    &window,
-                    &next_layout,
-                    Some((ISLAND_STAGE_W, ISLAND_STAGE_H)),
-                    false,
-                );
-            } else {
-                let _ = window.set_position(PhysicalPosition::new(target_x, target_y));
-            }
-        }
-        #[cfg(not(target_os = "windows"))]
-        {
-            let _ = window.set_position(PhysicalPosition::new(target_x, target_y));
-        }
+        // Move at the current size. Growing to the full 520px stage here
+        // could move the window onto another monitor and undo a right drop.
+        let _ = window.set_position(PhysicalPosition::new(target_x, target_y));
     }
+    state.set_island_dragging(false);
     notify_island_dock_js(&window, &next_layout.dock);
     sync_tray_menu_states(app);
 }
@@ -1429,6 +1452,7 @@ fn ensure_island_drag_watcher(app: AppHandle, start_seq: u64) {
         .spawn(move || {
             let st = app_for_thread.state::<DesktopState>();
             let _drag_guard = IslandDragGuard { state: &st };
+            let mut release = None;
 
             loop {
                 std::thread::sleep(Duration::from_millis(45));
@@ -1444,17 +1468,22 @@ fn ensure_island_drag_watcher(app: AppHandle, start_seq: u64) {
 
                 if elapsed_ms >= ISLAND_DRAG_MAX_MS {
                     if moved {
-                        snap_island_after_drag(&app_for_thread);
+                        snap_island_after_drag(&app_for_thread, release);
                     }
                     break;
                 }
 
                 if mouse_down {
+                    release = None;
                     continue;
                 }
 
+                #[cfg(target_os = "windows")]
+                if moved && release.is_none() {
+                    release = app_for_thread.cursor_position().ok();
+                }
                 if moved && idle_ms >= ISLAND_DRAG_SETTLE_MS {
-                    snap_island_after_drag(&app_for_thread);
+                    snap_island_after_drag(&app_for_thread, release);
                     break;
                 }
 
@@ -1496,13 +1525,7 @@ fn apply_island_dock_internal(
         #[cfg(target_os = "windows")]
         {
             let _snap_guard = IslandSnapGuard::enter(&state);
-            let _ = window.set_size(LogicalSize::new(ISLAND_STAGE_W, ISLAND_STAGE_H));
-            position_island_window_with_logical_size(
-                &window,
-                &layout,
-                Some((ISLAND_STAGE_W, ISLAND_STAGE_H)),
-                false,
-            );
+            position_island_window_with_logical_size(&window, &layout, None, false);
         }
         #[cfg(not(target_os = "windows"))]
         {
@@ -3097,6 +3120,54 @@ pub fn run() {
 #[cfg(test)]
 mod island_dock_tests {
     use super::*;
+
+    #[test]
+    fn double_click_resumes_live_workspace_without_reloading_or_stealing_deep_links() {
+        for current in [
+            "http://127.0.0.1:8765/",
+            "http://127.0.0.1:8765/?view=discussion&thread=sample",
+            "http://localhost:8765/?view=gateway&gatewayTab=routes#details",
+        ] {
+            let url = Url::parse(current).unwrap();
+            assert!(can_resume_main(&url, 8765, None));
+            assert!(!can_resume_main(&url, 8765, Some("roundtable")));
+            assert!(!can_resume_main(&url, 8766, None));
+        }
+        for current in [
+            "tauri://localhost/",
+            "http://tauri.localhost/",
+            "http://127.0.0.1:8765/?island=1&dock=right",
+            "http://127.0.0.1:8765/?panel=quick",
+            "http://127.0.0.1:8765/?pet=1",
+            "http://127.0.0.1:8765/?rail=1",
+            "http://127.0.0.1:8765/api/healthz",
+            "http://example.invalid:8765/",
+        ] {
+            assert!(!can_resume_main(&Url::parse(current).unwrap(), 8765, None));
+        }
+    }
+
+    #[test]
+    fn rail_snaps_by_visible_edge_and_target_monitor_at_mixed_dpi() {
+        for s in [1.0, 1.25, 1.5, 2.0] {
+            let hit = IslandHitRect { x: 0.0, y: 0.0, w: 176.0, h: 212.0 };
+            let w = (176.0 * s) as i32;
+            let h = (212.0 * s) as i32;
+            for gx in [-2560, 0, 1920] {
+                let work = (gx, -120, 2560, 1400);
+                for offset in [0, 48, 460] {
+                    let (right, x, y) = compute_island_snap_layout(
+                        gx + 2560 - w - offset, 420, w, h, hit, work, s, 0.5);
+                    assert_eq!((right.dock.as_str(), x, y), ("right", gx + 2560 - w, 420));
+                    let (left, x, _) = compute_island_snap_layout(
+                        gx + offset, 420, w, h, hit, work, s, 0.5);
+                    assert_eq!((left.dock.as_str(), x), ("left", gx));
+                }
+                let (top, _, _) = compute_island_snap_layout(gx + 1150, -100, w, h, hit, work, s, 0.5);
+                assert_eq!(top.dock, "top");
+            }
+        }
+    }
 
     #[test]
     fn island_snap_handles_edges_and_multi_monitor_work_area() {

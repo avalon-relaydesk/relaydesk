@@ -105,6 +105,7 @@ from .store import Fault, Store, credential_revision, is_archived, timestamp
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 STATIC = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/mark.svg": "mark.svg"}
+STATIC["/origin-inbox.js"] = "origin-inbox.js"
 STATIC["/native-bridge.js"] = "native-bridge.js"
 STATIC["/markdown.js"] = "markdown.js"
 STATIC["/personal.js"] = "personal.js"
@@ -601,6 +602,14 @@ class Relay(ExclusiveTCPServerMixin, RelayAuthMixin, ThreadingHTTPServer):
             if hasattr(self.store, "set_sync_hook"):
                 self.store.set_sync_hook(self._on_store_sync_mutation)
         super().__init__(address, Handler)
+        self._origin_watcher = None
+        if is_main_relay and os.name == "nt" and _is_loopback_hostname(self._bind_host):
+            try:
+                from .pages_origin import watch_inbox
+                self._origin_watcher = watch_inbox(
+                    Path(self.state).absolute() / "origin-return-v1", self.event_bus, self._stop_event)
+            except (OSError, ImportError, AttributeError):
+                pass  # An unsupported desktop signal must never prevent the relay from starting.
         if is_main_relay and self._peer_runtime_enabled:
             self._start_peer_runtime(peer_port=peer_port, enable_udp_discovery=enable_udp_discovery)
 
@@ -920,6 +929,11 @@ class Relay(ExclusiveTCPServerMixin, RelayAuthMixin, ThreadingHTTPServer):
 
     def server_close(self):
         self._stop_event.set()
+        watcher = getattr(self, "_origin_watcher", None)
+        if watcher and watcher.is_alive():
+            from .pages_origin import notify_inbox
+            notify_inbox(Path(self.state).absolute() / "origin-return-v1")
+            watcher.join(timeout=1)
         if getattr(self, "community", None):
             self.community.close()
         self._stop_managed_gateway()
@@ -1329,7 +1343,10 @@ class Handler(BaseHTTPRequestHandler):
                         self.wfile.flush()
                     return
                 last_agent_touch = time.monotonic()
+                local_owner = is_owner and session_hash and self._desktop_request()
                 for chunk in sub.iter_sse(stop_event=self.server._stop_event):
+                    if not local_owner and b"event: origin." in chunk:
+                        continue
                     if is_agent and (time.monotonic() - last_agent_touch >= 30.0):
                         last_agent_touch = time.monotonic()
                         self.server.record_contact(actor, publish=False)
@@ -1696,6 +1713,38 @@ class Handler(BaseHTTPRequestHandler):
             if method != "GET":
                 raise Fault(405, "仅支持 GET 订阅实时事件流")
             return self.stream_events(actor, url.query)
+        if path in ("/api/origin-inbox", "/api/origin-inbox/exchange"):
+            self.server.store.check_access(actor)
+            if (actor != self.server.store.owner_id or not self._desktop_request()
+                    or not getattr(self, "_auth_session_hash", None)):
+                raise Fault(403, "仅供本机已登录的机主查看")
+            if path.endswith("/exchange"):
+                if method != "POST" or url.query:
+                    raise Fault(405, "仅支持明确提交操作")
+                if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
+                        or self.headers.get("Sec-Fetch-Site") != "same-origin"):
+                    raise Fault(403, "请使用本机工作台")
+                from .pages_workbench import invoke
+                try:
+                    result = invoke(Path(self.server.state).absolute() / "origin-return-v1", data)
+                except (ValueError, KeyError, TypeError):
+                    raise Fault(400, "请核对单号，正文不超过 1600 字，勿包含凭据或私人标识") from None
+                return self.reply(200, result)
+            if method != "GET":
+                raise Fault(405, "仅支持查看")
+            args = parse_qs(url.query, keep_blank_values=True)
+            keys = args.get("key", [])
+            if args and (set(args) != {"key"} or len(keys) != 1
+                         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{2,79}", keys[0])):
+                raise Fault(400, "交接单号无效")
+            from .pages_origin import desktop_inbox
+
+            try:
+                result = desktop_inbox(Path(self.server.state).absolute() / "origin-return-v1",
+                                       keys[0] if keys else None)
+            except (ValueError, OSError, KeyError, TypeError, sqlite3.Error, RecursionError):
+                raise Fault(503, "本机交接记录暂时无法核验") from None
+            return self.reply(200, result)
         if path == "/api/partnerships":
             self._require_node_privilege(actor, owner_only=True, label="合作与赞助")
             if method != "GET":

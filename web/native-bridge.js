@@ -40,7 +40,7 @@
 
   const info = Object.freeze({
     platform: 'tauri',
-    version: '3.5.3',
+    version: '3.5.4',
     frameless: false,
     backdrop_blur_supported: true,
     auto_island_on_minimize: true,

@@ -2,6 +2,9 @@
 /* Hide in-window top Dynamic Island when Avalon desktop main window is open */
 html[data-desktop-main="1"] #dynamic-island { display: none; }
 html[data-telemetry-rail-standalone="1"], html[data-telemetry-rail-standalone="1"] body { background: transparent; overflow: hidden; margin: 0; padding: 0; }
+/* Don't let WebView2 paint its default dark canvas behind the transparent
+   window. Native dark controls are scoped to the visible panel below. */
+html[data-telemetry-rail-standalone="1"][data-color-scheme] { color-scheme: only light; }
 html[data-telemetry-rail-standalone="1"] body > *:not(#avalon-telemetry-rail) { display: none; }
 .tr-root { position: fixed; z-index: 90; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; user-select: none; -webkit-user-select: none; font-family: var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1), left 220ms cubic-bezier(0.22, 1, 0.36, 1), right 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .tr-root[hidden] { display: none; }
@@ -154,8 +157,14 @@ html[data-telemetry-rail-standalone="1"] body > *:not(#avalon-telemetry-rail) { 
   --tr-ink: #192c45; --tr-muted: #54667e; --tr-faint: #dce4ed; --tr-hover: #587fba16; --tr-line: #203b5c1c;
   --tr-numbers: "Cascadia Mono",Consolas,monospace; --tr-tint: #387ca0;
   font-family: "Segoe UI Variable","Segoe UI","Microsoft YaHei UI",sans-serif; transition: none; }
-html[data-color-scheme="dark"] .tr-root.is-standalone { --tr-face: linear-gradient(150deg,#253145fa,#172131f7 65%,#1b2638f7);
-  --tr-ink: #edf4ff; --tr-muted: #b4c4d9; --tr-faint: #414d61; --tr-hover: #b6dcff14; --tr-line: #d1e3ff24; }
+html[data-color-scheme="dark"] .tr-root.is-standalone {
+  color-scheme: dark;
+  --tr-face: linear-gradient(165deg,#131b2b,#0d1422 60%,#0b111c);
+  --tr-frame: #03060c;
+  --tr-ink: #f1f5ff; --tr-muted: #abbad2; --tr-faint: #303e55;
+  --tr-hover: #91b6e815; --tr-line: #aec7ff26;
+  --tr-rim-ink: #ffda91; --tr-ice: #8bd7ff;
+}
 /* Zoom only the compact panel. The mascot canvas gets real layout dimensions for its drawing buffer; the details card stays inside the 520 × 420 stage. */
 .tr-root[data-rail-scale="115"] { --tr-scale: 1.15; --tr-mascot-scale: 1.22; }
 .tr-root[data-rail-scale="125"] { --tr-scale: 1.25; --tr-mascot-scale: 1.36; }
@@ -243,3 +252,44 @@ html[data-color-scheme="dark"] :is(.tr-panel .tr-ring-wrap,.tr-initial) { color:
 .tr-member { color: var(--tr-muted); font-size: 11.5px; } .tr-member:hover { color: var(--tr-ink); } .tr-member svg { flex: none; }
 .tr-history { margin-top: 7px; border-top: 1px solid var(--tr-line); padding-top: 7px; } .tr-transfer { gap: 9px; min-height: 22px; }
 .tr-transfer time { color: var(--tr-muted); font: 11px var(--tr-numbers); }
+
+/* Leave the hand and torso layers aligned with the same rim at every scale. */
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-panel {
+  background: var(--tr-face);
+  box-shadow: inset 0 0 0 1.35px var(--tr-frame),
+    0 2px 4px #02061538, 0 5px 9px -4px #02071885;
+}
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-mascot {
+  filter: drop-shadow(0 2px 2px #050812aa);
+}
+.tr-root.is-standalone :is(.tr-mascot img, .tr-paws) { -webkit-user-drag: none; }
+html[data-color-scheme="dark"] .tr-root.is-standalone :where(.tr-panel .tr-row, .tr-quota-entry) {
+  --tr-lit: color-mix(in srgb,var(--tr-tint) 50%,white);
+}
+html[data-color-scheme="dark"] .tr-root.is-standalone [data-agent-id="codex"] { --tr-lit: var(--tr-ice); }
+html[data-color-scheme="dark"] .tr-root.is-standalone [data-agent-id="antigravity"] { --tr-lit: #70ebcd; }
+html[data-color-scheme="dark"] .tr-root.is-standalone [data-agent-id="claude"] { --tr-lit: #ffbc91; }
+html[data-color-scheme="dark"] .tr-root.is-standalone [data-agent-id="gemini_cli"] { --tr-lit: #c0b4ff; }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-panel .tr-row.is-low { --tr-lit: var(--tr-rim-ink); }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-panel .tr-row.is-critical { --tr-lit: #ff889b; }
+html[data-color-scheme="dark"] .tr-root.is-standalone :is(.tr-panel .tr-ring-wrap, .tr-initial) { color: var(--tr-lit, var(--tr-ice)); }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-list .tr-ring-arc { stroke-width: 2.4; }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-list .tr-num {
+  color: var(--tr-ink); font-variant-numeric: tabular-nums; letter-spacing: -.035em;
+}
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-orbit {
+  background: #070d1780;
+  box-shadow: inset 0 1px 1px #01040a40;
+}
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-orbit:hover { background: var(--tr-hover); }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-card {
+  border-color: var(--tr-frame);
+  box-shadow: inset 0 0 0 .5px var(--tr-frame),0 5px 13px -4px #02071887;
+}
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-mode[aria-pressed="true"] {
+  background: #22304a; color: #e1edff; box-shadow: inset 0 0 0 1px #101928;
+}
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-device-check { accent-color: #80caff; }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-device:nth-child(even) .tr-device-check { accent-color: #72ddc8; }
+html[data-color-scheme="dark"] .tr-root.is-standalone .tr-member svg { filter: brightness(1.55) saturate(.87); }
+html[data-color-scheme="dark"] .tr-root.is-standalone :focus-visible { outline: 1.5px solid var(--tr-rim-ink); outline-offset: -1px; }

@@ -20,7 +20,7 @@ Covers:
 5. Diagnostics accurate Windows firewall detection (Registry & >256 KiB rules,
    `LocalPort`/`Program`/`Profile` matching, `LocalSubnet` guidance), DNS SSRF defense,
    `EdgeClient` MCP `resources/*` & `prompts/*`, `EdgeRelayServer` bounded post-TLS
-   timeout & 3.5.3 version, and `probes.publication_check` `/32` CIDR detection.
+   timeout & 3.5.4 version, and `probes.publication_check` `/32` CIDR detection.
 """
 from __future__ import annotations
 
@@ -1122,7 +1122,7 @@ class TestDiagnosticsSsrfEdgeTeamCollabAndPubCheck(unittest.TestCase):
         })
         self.assertEqual(init_res["status"], 200)
         init_result = init_res["body"]["result"]
-        self.assertEqual(init_result["serverInfo"]["version"], "3.5.3")
+        self.assertEqual(init_result["serverInfo"]["version"], "3.5.4")
         self.assertIn("resources", init_result["capabilities"])
         self.assertIn("prompts", init_result["capabilities"])
 

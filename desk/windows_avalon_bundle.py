@@ -1,6 +1,6 @@
 """Reproducible builder for the Portable Full Windows Avalon v3.5 bundle.
 
-Produces `Avalon-Windows-Portable-v3.5.3.zip` containing:
+Produces `Avalon-Windows-Portable-v3.5.4.zip` containing:
 - Complete `desk/`, `saber_agent/`, `web/`, `assets/`, `fixtures/` (zero secrets!)
 - `Install-Avalon.ps1`: idempotent one-click Windows installer (Python/.venv/.saber-venv
   bootstrap, Saber form assignment, boot-time CLI auto-discovery, optional Hub pairing,
@@ -34,7 +34,7 @@ from .public_text import PRIVATE_MATERIAL
 from .store import Fault
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE_VERSION = "3.5.3"
+BUNDLE_VERSION = "3.5.4"
 UTF8_BOM = b"\xef\xbb\xbf"
 
 EXCLUDED_DIRS = frozenset({
@@ -1150,7 +1150,7 @@ def build_portable_bundle(
     personas: list[dict[str, Any]] | dict[str, Any] | None = None,
     state_dir: str | Path | None = None,
 ) -> dict:
-    """Build a reproducible, secret-free `Avalon-Windows-Portable-v3.5.3.zip` atomically."""
+    """Build a reproducible, secret-free `Avalon-Windows-Portable-v3.5.4.zip` atomically."""
     try:
         clean_form = normalize_form_id(default_form, default="traveler")
     except Fault as exc:

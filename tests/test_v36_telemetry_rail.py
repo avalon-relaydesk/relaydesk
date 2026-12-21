@@ -308,7 +308,9 @@ function makeDom(search, withTauri, initialStorage = {}) {
       setItem: (k, v) => storage.set(k, String(v)),
     },
     Element: function Element() {},
-    addEventListener() {},
+    addEventListener(type, fn) { (this.events[type] ??= []).push(fn); },
+    events: {},
+    dispatch(type, event) { for (const fn of this.events[type] || []) fn(event); },
     requestAnimationFrame: fn => fn(),
     setTimeout: () => 1,
     clearTimeout() {},
@@ -461,6 +463,33 @@ function makeDom(search, withTauri, initialStorage = {}) {
     if (railApi.getState().agents.length || !orbitView.hidden || orbitButton.title.includes('SampleSender')) {
       throw new Error('Late telemetry revived an expired session');
     }
+  }
+
+  // Loose pointer moves, cancellation and blur must not leave a sticky drag.
+  const rail = find('tr-rail')[0];
+  rail.dispatch('dblclick', {target: find('tr-mascot')[0]});
+  const restored = deskOverlay.invokes.filter(x => x.cmd === 'focus_main_window');
+  if (restored.length !== 1 || restored[0].args.view !== null) throw new Error('A plain double click must only focus the existing workspace');
+  const pointer = {pointerId: 42, button: 0, clientX: 15, clientY: 20};
+  const moves = () => deskOverlay.invokes.filter(x => x.cmd === 'island_start_drag').length;
+  let captured = null;
+  rail.setPointerCapture = id => { captured = id; };
+  rail.hasPointerCapture = id => id === captured;
+  rail.releasePointerCapture = () => { captured = null; };
+  for (const end of ['pointerup','blur','pointercancel','lostpointercapture']) {
+    rail.dispatch('pointerdown', {...pointer});
+    deskOverlay.win.dispatch('pointermove', {...pointer, clientX: 18});
+    deskOverlay.win.dispatch(end, end === 'blur' ? {} : pointer);
+    deskOverlay.win.dispatch('pointermove', {...pointer, clientX: 155});
+  }
+  if (moves()) throw new Error('Cancelled press leaked a drag');
+  rail.dispatch('pointerdown', {...pointer});
+  if (captured !== 42) throw new Error('Fast pointer movement can escape the rail');
+  for (const clientX of [24,100,340]) deskOverlay.win.dispatch('pointermove', {...pointer,clientX});
+  if (moves() !== 1 || captured !== null) throw new Error('Native drag must take over exactly once');
+  for (const side of ['left','right']) {
+    deskOverlay.win.__avalonSetIslandDock(side);
+    if (railApi.getState().dock !== side || !root.classList.contains('is-dock-' + side)) throw new Error('Dock mismatch');
   }
 
   // 3. Web standalone (?rail=1): right-click opens DOM context menu containing 完全退出 Avalon
