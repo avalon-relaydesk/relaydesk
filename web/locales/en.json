@@ -36,7 +36,7 @@
   "login.heading": "Sign in to Workspace",
   "login.token_label": "Personal Token",
   "login.token_placeholder": "Enter workspace personal token",
-  "login.help_prefix": "Run ",
+  "login.help_prefix": "Windows owners can open Avalon Login from Start or the extracted folder. For source installs, run ",
   "login.help_suffix": " in the relay host directory to obtain your token.",
   "login.submit": "Enter Avalon RelayDesk",
   "login.win_controls_aria": "Login window controls",

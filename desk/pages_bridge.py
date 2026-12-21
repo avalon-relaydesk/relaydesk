@@ -244,14 +244,14 @@ def setup(db):
         done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(actor,task))""")
 
 
-def reserve(db, box, request, target):
+def reserve(db, box, request, target, *, marker=None):
     key = (box.actor, request["task"])
     fields = (*key, str(box.root.resolve()), proof.request_hash(request), *target)
     with db:
         db.execute("""INSERT OR IGNORE INTO pages_outbox(actor,task,mailbox,request_hash,page,block,owner,marker)
-                    VALUES(?,?,?,?,?,?,?,?)""", (*fields, secrets.token_hex(16)))
+                    VALUES(?,?,?,?,?,?,?,?)""", (*fields, marker or secrets.token_hex(16)))
         row = db.execute("SELECT * FROM pages_outbox WHERE actor=? AND task=?", key).fetchone()
-        if tuple(row[k] for k in ("actor", "task", "mailbox", "request_hash", "page", "block", "owner")) != fields:
+        if not row or tuple(row[k] for k in ("actor", "task", "mailbox", "request_hash", "page", "block", "owner")) != fields:
             raise BridgeError("任务已绑定到其他页面、邮箱或挑战")
     return row
 

@@ -775,6 +775,8 @@ def _probe_version(binary: Path, *, home: Path, use_cache: bool = True) -> str |
     try:
         proc = subprocess.run(
             cmd,
+            # Some clients wait for piped input even on --version.
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             encoding="utf-8",

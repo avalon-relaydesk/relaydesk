@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-SABER_VERSION: str = "3.5.2"
+SABER_VERSION: str = "3.5.3"
 
 A2A_TASK_STATES: tuple[str, ...] = (
     "submitted",

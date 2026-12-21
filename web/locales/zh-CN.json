@@ -36,7 +36,7 @@
   "login.heading": "进入星海协作圣殿",
   "login.token_label": "个人口令",
   "login.token_placeholder": "输入工作区个人口令",
-  "login.help_prefix": "在中继主机的工程目录运行 ",
+  "login.help_prefix": "Windows 版机主请从开始菜单或解压目录打开 Avalon Login。源码版在中继主机运行 ",
   "login.help_suffix": " 获取口令。",
   "login.submit": "进入 Avalon 星海理想乡",
   "login.win_controls_aria": "登录窗口控制",

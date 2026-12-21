@@ -102,7 +102,7 @@ async function redirect(search, initial, later) {
     def test_desktop_info_and_entry_rendering(self):
         info = avalon_native.desktop_info(8765, frameless=True)
         self.assertEqual(info["runtime"], "gtk3-webkit2-native")
-        self.assertEqual(info["version"], "3.5.2")
+        self.assertEqual(info["version"], "3.5.3")
         self.assertTrue(info["frameless"])
         self.assertEqual(info["theme"], "sanctuary-dark")
         self.assertEqual(info["relay_url"], "http://127.0.0.1:8765")
@@ -229,7 +229,7 @@ async function redirect(search, initial, later) {
     def test_tauri_v23_config_and_rust_parity(self):
         tauri_dir = Path(__file__).resolve().parent.parent / "desktop" / "src-tauri"
         conf = json.loads((tauri_dir / "tauri.conf.json").read_text(encoding="utf-8"))
-        self.assertEqual(conf["version"], "3.5.2")
+        self.assertEqual(conf["version"], "3.5.3")
         windows = {win["label"]: win for win in conf["app"]["windows"]}
         self.assertEqual(windows["main"]["title"], "Avalon")
         self.assertTrue(windows["main"]["decorations"])
@@ -252,7 +252,7 @@ async function redirect(search, initial, later) {
 
         relay_rs = (tauri_dir / "src" / "relay.rs").read_text(encoding="utf-8")
         self.assertIn("pub fn relay_pet_url", relay_rs)
-        self.assertIn('APP_VERSION: &str = "3.5.2"', relay_rs)
+        self.assertIn('APP_VERSION: &str = "3.5.3"', relay_rs)
 
         lib_rs = (tauri_dir / "src" / "lib.rs").read_text(encoding="utf-8")
         self.assertIn('const PET_LABEL: &str = "saber-pet";', lib_rs)
@@ -344,7 +344,7 @@ async function redirect(search, initial, later) {
             self.assertIn(token, splash_js)
         self.assertIn("html.is-transparent-overlay", splash_css)
         self.assertIn("background: transparent !important;", splash_css)
-        self.assertIn("Avalon v3.5.2", splash_html)
+        self.assertIn("Avalon v3.5.3", splash_html)
         self.assertIn("<title>Avalon</title>", splash_html)
         self.assertNotIn("style=", splash_html)
 

@@ -17,7 +17,7 @@ pub const DEFAULT_MODEL_GATEWAY_PORT: u16 = 8771;
 pub const DEFAULT_MCP_PORT: u16 = 8775;
 pub const DEFAULT_PEER_PORT: u16 = 8768;
 pub const DEFAULT_SABER_PORT: u16 = 8779;
-pub const APP_VERSION: &str = "3.5.2";
+pub const APP_VERSION: &str = "3.5.3";
 pub const PROBE_TIMEOUT_MS: u64 = 1500;
 pub const DESKTOP_PREFS_FILENAME: &str = "desktop-prefs.json";
 pub const DESKTOP_PREFS_SCHEMA_VERSION: u32 = 2;
@@ -1051,7 +1051,23 @@ pub fn build_macos_augmented_path(existing_path: Option<&str>, home: Option<&str
     entries.join(":")
 }
 
+// Standalone Windows distributions keep the interpreter and the two Python
+// packages together in resources/. A child launched with -m has no inherited
+// sys.path, so it must find both packages without enabling site or the CWD.
+fn standalone_windows_resources(repo: &Path) -> bool {
+    cfg!(target_os = "windows")
+        && repo.file_name().and_then(OsStr::to_str) == Some("resources")
+        && repo.join("python313._pth").is_file()
+        && repo.join("python313.zip").is_file()
+}
+
 fn resolve_python_binary(repo: &Path) -> PathBuf {
+    #[cfg(target_os = "windows")]
+    if standalone_windows_resources(repo) {
+        // Fail closed on an incomplete install. Do not fall back to a Python
+        // interpreter found on the user's PATH.
+        return repo.join("pythonw.exe");
+    }
     #[cfg(target_os = "windows")]
     let candidates: Vec<PathBuf> = vec![
         repo.join(".venv").join("Scripts").join("pythonw.exe"),
@@ -1682,7 +1698,12 @@ fn build_service_args_with_prefs(
         DEFAULT_MCP_PORT.to_string(),
         "--auto-discover-agents".to_string(),
     ];
-    let resolved_peer_port = if lan_peer_disabled() {
+    let local_only = standalone_windows_resources(repo)
+        && !matches!(
+            std::env::var("AVALON_ENABLE_LAN_PEER").as_deref(),
+            Ok("1")
+        );
+    let resolved_peer_port = if local_only || lan_peer_disabled() {
         args.push("--no-lan-peer".to_string());
         None
     } else {
@@ -1918,6 +1939,11 @@ pub fn ensure_windows_autostart_with_resource(
     let Some(repo) = find_repo_root_with_resource(resource_dir) else {
         return Err("未定位 Avalon 根目录，无法注册开机计划任务".to_string());
     };
+    // Neither extracting the portable ZIP nor starting the per-user desktop
+    // should leave a scheduled task behind on this computer.
+    if standalone_windows_resources(&repo) {
+        return Ok(());
+    }
     let python = resolve_python_binary(&repo);
     let args = build_service_args(&repo, "install-windows", port);
     use std::os::windows::process::CommandExt;
@@ -2140,6 +2166,29 @@ mod tests {
     use std::net::TcpListener;
     use std::thread;
 
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn standalone_runtime_prefers_the_embedded_interpreter_and_skips_startup() {
+        let root = std::env::temp_dir().join(format!("avalon-packaged-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let repo = root.join("resources");
+        fs::create_dir(&repo).unwrap();
+        assert!(!standalone_windows_resources(&repo));
+        for file in ["python313._pth", "python313.zip"] {
+            fs::write(repo.join(file), b"").unwrap();
+        }
+        assert!(standalone_windows_resources(&repo));
+        assert_eq!(resolve_python_binary(&repo), repo.join("pythonw.exe"));
+        fs::create_dir(repo.join("desk")).unwrap();
+        fs::write(repo.join("desk/server.py"), b"").unwrap();
+        assert!(ensure_windows_autostart_with_resource(8765, Some(&root)).is_ok());
+        if std::env::var("AVALON_ENABLE_LAN_PEER").as_deref() != Ok("1") {
+            let args = build_service_args(&repo, "run", 8765);
+            assert!(args.iter().any(|a| a == "--no-lan-peer"));
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn port_validation_rejects_zero() {
         assert!(normalize_port(Some(0), 8765).is_err());
@@ -2186,7 +2235,7 @@ mod tests {
         assert!(!should_auto_hide_island_on_restore(true, false, true));
 
         let info = build_desktop_info(8765, false);
-        assert_eq!(info.version, "3.5.2");
+        assert_eq!(info.version, "3.5.3");
         assert!(!info.frameless);
         assert!(info.island_supported);
         assert!(info.pet_supported);

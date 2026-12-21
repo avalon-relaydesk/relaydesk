@@ -96,7 +96,7 @@ def _parse_json_float_strict(value: str) -> float:
     return parsed
 SUPPORTED_PROTOCOL_VERSIONS = ("2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL_VERSION = "2025-11-25"
-SERVER_VERSION = "3.5.2"
+SERVER_VERSION = "3.5.3"
 SKILL_NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
 MAX_SKILL_RESOURCE_BYTES = 64 * 1024
 MCP_SESSION_TTL_SECONDS = 1800.0

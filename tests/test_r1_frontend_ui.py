@@ -2947,8 +2947,8 @@ run().catch(e => { console.error(e); process.exit(1); });
         self.assertNotIn("MutationObserver", app_js)
         self.assertLessEqual(len(app_js.splitlines()), 5700, f"app.js must shrink by >=1500 lines, got {len(app_js.splitlines())}")
 
-        # 2. Native bridge version 3.5.2 & desktop-prefs methods + DOM mounts in index.html
-        self.assertIn("version: '3.5.2'", native_js)
+        # 2. Native bridge version 3.5.3 & desktop-prefs methods + DOM mounts in index.html
+        self.assertIn("version: '3.5.3'", native_js)
         for fn_name in ("getDesktopPrefs", "setDesktopPrefs", "toggleDesktopIsland"):
             self.assertIn(fn_name, native_js)
         for dom_id in (
@@ -3313,7 +3313,7 @@ run().catch(e => { console.error(e); process.exit(1); });
             )
             self.assertEqual(len(out["confirmCalls"]), 1)
             self.assertEqual(out["confirmCalls"][0]["sas_code"], "482-917")
-            self.assertEqual(out["nativeVersion"], "3.5.2")
+            self.assertEqual(out["nativeVersion"], "3.5.3")
             self.assertTrue(out["prefsVisibleInShell"])
             self.assertTrue(out["afterToggle"]["close_to_tray"])
             self.assertTrue(out["afterEvent"]["island_enabled"])

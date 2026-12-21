@@ -57,7 +57,7 @@ if should_disable_webkit_dmabuf():
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
-APP_VERSION = "3.5.2"
+APP_VERSION = "3.5.3"
 APP_TITLE = "Avalon"
 MAIN_BG_DARK_HEX = "#141418"
 MAIN_BG_LIGHT_HEX = "#ecedf2"

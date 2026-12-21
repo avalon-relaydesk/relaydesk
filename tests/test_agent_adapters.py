@@ -16,6 +16,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class AgentAdaptersTests(unittest.TestCase):
+    def test_version_probe_does_not_inherit_relay_input(self):
+        result = subprocess.CompletedProcess([], 0, stdout="Agent 1.0", stderr="")
+        for filename in ("agent.exe", "agent.cmd"):
+            with self.subTest(filename=filename), patch.object(subprocess, "run", return_value=result) as run:
+                version = agent_adapters._probe_version(
+                    Path(filename), home=REPO_ROOT, use_cache=False
+                )
+                self.assertEqual(version, "Agent 1.0")
+                self.assertEqual(run.call_args.kwargs.get("stdin"), subprocess.DEVNULL)
+
     def test_sanitize_version_strips_paths_and_private_material(self):
         fake_home = Path("/tmp/fake-user-home-xyz")
         raw = (

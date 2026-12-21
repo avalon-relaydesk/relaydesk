@@ -624,7 +624,7 @@ class EdgeClient:
                             "resources": {"subscribe": False, "listChanged": False},
                             "prompts": {"listChanged": False},
                         },
-                        "serverInfo": {"name": "avalon-relaydesk-edge", "version": "3.5.2"},
+                        "serverInfo": {"name": "avalon-relaydesk-edge", "version": "3.5.3"},
                         "instructions": INSTRUCTIONS,
                     },
                 },

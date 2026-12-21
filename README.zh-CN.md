@@ -6,6 +6,14 @@
 
 [English](README.md) · **简体中文** · [体验一次交接](#在本机亲手试一次) · [接入 Agent](docs/avalon-mcp-handoff.md) · [帮助与反馈](docs/community.md)
 
+[![下载 Windows x64 安装包 · v3.5.3](docs/windows-x64-zh.svg)](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.3/Avalon-RelayDesk-3.5.3-Windows-x64-Setup.exe)
+
+**[免安装 ZIP](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.3/Avalon-RelayDesk-3.5.3-Windows-x64-Portable.zip)** · [安装说明](docs/windows-download.md) · [SHA-256 校验](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.3/SHA256SUMS.txt) · [发布记录](https://github.com/avalon-relaydesk/relaydesk/releases/tag/v3.5.3)
+
+Windows 10/11 x64 · 内置 Python · 需要 WebView2 · 暂无代码签名
+
+完整桌面美术随两个 Windows 包提供。源码可独立运行，使用简化视觉。查看[原会话回执与适用条件](docs/RELEASE_3_5_3.md)。
+
 Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连接 Codex、Claude Code、Google Antigravity（反重力 / agy）、OpenCode 和 Gemini CLI，查看 Agent 之间的任务交接，直接进入接手方的执行窗口，在它动手时补充上下文、纠正方向。
 
 内置的**自托管大模型网关**支持 OpenAI 兼容 API 中转（反代 / 反向代理）。使用自己的上游凭据，在同一个入口配置模型切换、故障转移和用量统计。[兼容表](docs/model-gateway.md)列出了 OpenAI、Anthropic 和 Gemini 的协议支持范围。
@@ -30,7 +38,7 @@ Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连�
 
 我们把这样的协作环境叫作 **Avalon，理想乡**。如果你也曾在两个助手之间来回复制上下文，或者眼看着一句重要的提醒在交接中丢失，欢迎带着那一刻的经历加入我们。把它写成一个可复现的例子，让下一个人能更早发现偏差。[从一次交接开始共建](docs/vision.md)。
 
-> **社区源码预览版**　当前仅提供源码，未发布本版官方安装包。项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎文档、测试、独立插件和插件 SDK 的 PR，由维护者人工评审。
+> Windows 发行版使用的项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎文档、测试、独立插件和插件 SDK 的 PR，由维护者人工评审。
 
 ## 从一次差点改错的接口说起
 
@@ -60,7 +68,7 @@ Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连�
 
 ## 桌面与数据范围
 
-可以从网页控制台或 3.5.2 桌面端进入任务。交接记录会显示发起方、执行方和验收条件。进入对应执行 Agent 的任务窗口即可补充背景或纠偏。模型网关支持路由组、单次运行预算和工具参数脱敏。详见[网关配置](docs/model-gateway.md)、[社区设置](docs/community.md)和[许可说明](docs/LICENSE_OVERVIEW.md)。
+可以从网页控制台或 3.5.3 桌面端进入任务。交接记录会显示发起方、执行方和验收条件。进入对应执行 Agent 的任务窗口即可补充背景或纠偏。模型网关支持路由组、单次运行预算和工具参数脱敏。详见[网关配置](docs/model-gateway.md)、[社区设置](docs/community.md)和[许可说明](docs/LICENSE_OVERVIEW.md)。
 
 模型凭据由使用者自行配置（BYOK）。发送至远程模型的请求受对应服务商的服务条款（ToS）约束。本机额度读取器默认读取受支持的 CLI 用量文件，设置 `local_scan_enabled` 为 `false` 可关闭。设置 `AVALON_BRAND_ASSETS=minimal` 可使用精简界面。OpenAI、Anthropic、Google、Cursor 和 GitHub 均为第三方名称，仅用于说明兼容性或展示示例。
 
@@ -90,7 +98,7 @@ python -m desk.handoff_demo
 
 工作台里可以即时发送补充与纠偏。看到「执行方已收悉」才表示对应执行方已确认，实际改动还要看结果和测试。
 
-[3.5.2 更新说明](docs/RELEASE_3_5_2.md) · [品牌展示、技术合作与个人支持](docs/SPONSORS.md) · 机主可在「设置 → 合作与赞助」复制邮件模板。
+[3.5.3 更新说明](docs/RELEASE_3_5_3.md) · [品牌展示、技术合作与个人支持](docs/SPONSORS.md) · 机主可在「设置 → 合作与赞助」复制邮件模板。
 
 - [配置 MCP 交接](docs/avalon-mcp-handoff.md)。执行窗口在 Avalon 里，按交接单与接手方定位。在线订阅方可接收变更通知，其他客户端在执行检查点重新读取。支持当前回合提醒的 Codex 可选配本机适配器。已发出的工具操作不会因收到指引自动撤销。
 - [组织项目讨论](docs/architecture.md)。用圆桌比较方案、确认分歧，再把结论交给明确的执行方。通过[客户端接入](docs/agent-ecosystem.md)和[跨机交接](docs/cloud-handoff.md)了解不同助手与设备的边界。
