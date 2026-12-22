@@ -167,6 +167,8 @@ class OriginTests(unittest.TestCase):
                 events.get(timeout=.15)
             self.pin()
             self.assertEqual(events.get(timeout=5), ("origin.arrived", {}, {"owner_only": True}))
+            self.assertEqual(events.get(timeout=5), ("origin.transfer", {"direction": "out"}, {"owner_only": True}))
+            self.assertEqual(events.get(timeout=5), ("origin.transfer", {"direction": "in"}, {"owner_only": True}))
             self.assertFalse(self.invoke("status")["opened"])
             self.output(self.invoke("read"))
             self.invoke("ack")
@@ -340,6 +342,127 @@ class OriginTests(unittest.TestCase):
         with patch.dict(os.environ, AVALON_ENABLE_EXPERIMENTAL_BRIDGES="0"):
             with self.assertRaises(ValueError):
                 self.invoke("status")
+
+    def test_explicit_peer_change_does_not_rebind_original_or_accept_spoofs(self):
+        root = self.root / "private"
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        self.label = "OPS-002"
+        self.post(self.invoke("prepare")["body"])
+        self.api.reply(self.label + "｜reply", kind="o")
+        msg = self.api.records[-1]["messages"][-1]
+        msg["conversation_id"] = "verified-peer-two"
+        self.assertEqual(self.invoke("collect")["status"], "bound")
+        self.assertTrue(origin.desktop_inbox(root, self.label)["items"][0]["review"])
+        digest = self.invoke("collect", review_peer=msg["id"])["review"]
+        msg["body"] += "!"
+        with self.assertRaises(ValueError):
+            self.invoke("collect", approve_peer=digest)
+        msg["body"] = msg["body"][:-1]
+        self.assertEqual(self.invoke("collect", approve_peer=digest)["total"], 1)
+        self.assertEqual(self.invoke("read")["body"], msg["body"])
+        self.assertFalse(origin.desktop_inbox(root, self.label)["items"][0]["review"])
+        self.label = "OPS-003"
+        self.post(self.invoke("prepare")["body"])
+        self.api.reply(self.label + "｜reply", kind="o")
+        self.api.records[-1]["messages"][-1]["conversation_id"] = "verified-peer-two"
+        self.assertEqual(self.invoke("collect")["total"], 1)
+        self.assertEqual(len(origin.desktop_inbox(root)["items"]), 3)
+        self.label = "OPS-001"
+        self.assertEqual(self.invoke("collect")["total"], 1)
+        self.label = "OPS-004"
+        self.post(self.invoke("prepare")["body"])
+        self.api.reply(self.label + "｜reply", kind="o")
+        self.api.records[-1]["messages"][-1]["conversation_id"] = "other"
+        self.assertEqual(self.invoke("collect")["status"], "bound")
+
+    def test_rotated_single_reply_is_not_a_persistent_peer(self):
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        for suffix in ("002","003"):
+            self.label = "OPS-" + suffix
+            self.post(self.invoke("prepare")["body"])
+            self.api.reply(self.label + "｜reply", kind="o")
+            msg = self.api.records[-1]["messages"][-1]
+            msg["conversation_id"] = "temporary-peer"
+            self.assertEqual(self.invoke("collect")["status"], "bound")
+            if suffix == "002":
+                digest = self.invoke("collect", review_peer=msg["id"])["review"]
+                self.assertEqual(self.invoke("collect", approve_once=digest)["total"], 1)
+        origin.desktop_inbox(self.root / "private")
+
+    @unittest.skipUnless(os.name == "nt", "Windows event")
+    def test_wait_is_event_driven_and_requires_separate_transcript(self):
+        import threading
+        self.post(self.invoke("prepare")["body"])
+        self.pin()
+        self.label = "OPS-002"
+        self.post(self.invoke("prepare")["body"])
+        self.invoke("collect")
+        self.api.reply(self.label + "｜event", kind="o")
+        root = self.root / "private"
+        self.assertEqual(origin.wait_return(root, "reviewer", self.label, .05)["status"], "timeout")
+        signal = threading.Timer(.2, self.invoke, args=("collect",))
+        signal.start()
+        result = origin.wait_return(root, "reviewer", self.label, 5)
+        signal.join()
+        self.assertEqual(result["body"], self.label + "｜event")
+        self.assertEqual(self.invoke("ack")["confirmed"], 0)
+        self.output(result)
+        self.assertEqual(self.invoke("ack")["confirmed"], 1)
+
+    def test_post_waits_for_reads_and_takes_precedence(self):
+        import threading
+        from unittest.mock import patch, Mock
+        payload = dict(action="post", key=self.label, text="test", ref=uuid.uuid4().hex)
+        with patch.object(workbench, "_busy", threading.Lock()), patch.object(workbench, "_owner_post", threading.Lock()), \
+             patch.object(workbench.subprocess, "run", return_value=Mock(returncode=0, stdout=b'{"status":"posted"}')) as run:
+            result = []
+            with workbench._busy:
+                th = threading.Thread(target=lambda: result.append(workbench.invoke(self.root, payload)))
+                th.start()
+                for _ in range(20):
+                    if workbench._owner_post.locked():
+                        break
+                    threading.Event().wait(.01)
+                self.assertTrue(workbench._owner_post.locked())
+                self.assertEqual(workbench.invoke(self.root, dict(action="check",key=self.label))["status"],"busy")
+                self.assertFalse(result)
+            th.join(3)
+            self.assertEqual(result,[{"status":"posted"}])
+            self.assertEqual(run.call_count,1)
+
+    def test_activity_limits_and_receipts(self):
+        import time, threading
+        from unittest.mock import Mock
+        checks = workbench.ActiveChecks(self.root, Mock(), threading.Event())
+        checks.start_locked = Mock()
+        item = dict(last_sent=origin.proof.stamp(), last_reply=None, bound=True, review=False, total=0,
+                    owner_sent=0, outbound=1)
+        before = {"example": item}
+        checks.observe(before)
+        self.assertTrue(checks.state("example"))
+        self.assertEqual(list(origin.transfers(None, before)), [])
+        later = {"example": dict(item, total=1, last_reply=origin.proof.stamp())}
+        checks.observe(later)
+        self.assertFalse(checks.active)
+        self.assertEqual(list(origin.transfers(before, later)), [("example","in")])
+        self.assertEqual(list(origin.transfers(later, later)), [])
+        self.assertEqual(list(origin.transfers(later, {"example": dict(later["example"], owner_sent=1)})),
+                         [("example","owner")])
+        checks.observe({"expired": dict(item, last_sent="2025-01-01T00:00:00Z")})
+        self.assertFalse(checks.active)
+        calls = []
+        def simulate(root, payload):
+            calls.append(payload)
+            checks.observe(later)
+            return {"status": "checked"}
+        checks.seen.clear()
+        checks.active["example"] = [time.time() + 60, 0, 0]
+        with patch.object(workbench, "invoke", simulate):
+            checks.run()
+        self.assertEqual(calls, [dict(action="check", key="example")])
+        self.assertFalse(checks.active)
 
     def test_edited_reply_and_tampered_mailbox(self):
         self.post(self.invoke("prepare")["body"])

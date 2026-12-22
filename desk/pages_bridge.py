@@ -86,6 +86,7 @@ class AppServer:
         require_experimental_bridge()
         args = ["app-server", "proxy"] if self.proxy else ["app-server", "--listen", "stdio://"]
         self.proc = subprocess.Popen([*codex_command(), *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                                      stderr=subprocess.DEVNULL, env={k: v for k, v in os.environ.items()
                                                                     if not k.startswith("RELAY_")})
         self.reader = threading.Thread(target=self._drain, daemon=True)

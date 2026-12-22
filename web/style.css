@@ -6484,6 +6484,36 @@ dialog {
 #origin-inbox .origin-head span, #origin-inbox .origin-meta time,
 #origin-inbox .origin-meta span { color: var(--muted); font-size: 12px; }
 #origin-inbox .origin-head button { margin-left: auto; }
+#origin-inbox .origin-head { flex-wrap: wrap; }
+#origin-inbox #origin-follow:not([hidden]) + button { margin-left: 0; }
+#origin-inbox #origin-follow[hidden] { display: none; }
+body:has(.tr-launcher:not([hidden])) #origin-inbox .origin-bar { padding-right: 100px; }
+.sanctuary-orbit-block .origin-transfer {
+  position: absolute; bottom: 7px; left: 9px; right: 9px; z-index: 2;
+  display: flex; gap: 10px; align-items: center; padding: 5px 8px;
+  font-size: 11px; font-weight: 600; pointer-events: none;
+  color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px;
+  --from: #418cfc; --to: #c47a18;
+}
+.origin-transfer > span:last-child { max-width: 36%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.origin-transfer-track { height: 2px; position: relative; flex: 1; background: linear-gradient(90deg, var(--from), var(--to)); }
+.origin-transfer-track::before, .origin-transfer-track::after, .origin-transfer-track i {
+  content: ""; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 8px currentColor; color: var(--from);
+}
+.origin-transfer-track::before { left: -3px; }
+.origin-transfer-track::after { right: -3px; color: var(--to); }
+.origin-transfer-track i { left: calc(100% - 4px); border: 1px solid #fff; z-index: 1;
+  animation: origin-flight 2.7s ease-in-out both; }
+.origin-transfer[data-direction="in"] .origin-transfer-track i { animation-direction: reverse; }
+@keyframes origin-flight {
+  from { left: -4px; color: var(--from); }
+  to { left: calc(100% - 4px); color: var(--to); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .origin-transfer-track i { animation: none; }
+  .origin-transfer[data-direction="in"] .origin-transfer-track i { left: -4px; }
+}
 #origin-inbox nav { gap: 6px; padding: 0 22px 10px; overflow-x: auto; }
 #origin-inbox button { padding: 6px 10px; color: var(--fg-2); font-size: 13px; white-space: nowrap;
   border: 1px solid var(--line); border-radius: 7px; background: var(--card); }

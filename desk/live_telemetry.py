@@ -724,31 +724,44 @@ class LiveTelemetryCollector:
 
             used_5h = _safe_int(sub.get("used_5h_tokens") or win_5h.get("used"))
             used_7d = _safe_int(sub.get("used_7d_tokens") or win_7d.get("used"))
-            resets_in_s = _safe_int(win_5h.get("resets_in_s") or win_7d.get("resets_in_s"))
+            quota_window = None
+            resets_in_s = None
             remaining_pct: float | None = None
             used_pct: float | None = None
             quota_mode = "usage_only"
             user_budget = budgets.get(aid)
 
             # Check allowance windows first for official remaining percentage.
-            for win in (win_5h, win_7d):
+            for label, win in (("5h", win_5h), ("7d", win_7d)):
+                deadline = _safe_float(win.get("resets_at"))
+                if win.get("expired") or 0 < deadline <= now:
+                    continue
                 rem = win.get("remaining_pct")
                 if isinstance(rem, (int, float)) and not isinstance(rem, bool) and 0.0 <= float(rem) <= 100.0:
                     remaining_pct = round(float(rem), 1)
                     used_pct = round(max(0.0, min(100.0, 100.0 - remaining_pct)), 1)
-                    quota_mode = "verified"
-                    break
-                pct = win.get("used_pct")
-                if isinstance(pct, (int, float)) and not isinstance(pct, bool) and 0.0 <= float(pct) <= 100.0:
+                else:
+                    pct = win.get("used_pct")
+                    if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not 0.0 <= float(pct) <= 100.0:
+                        continue
                     used_pct = round(float(pct), 1)
                     remaining_pct = round(max(0.0, min(100.0, 100.0 - used_pct)), 1)
-                    quota_mode = "verified"
-                    break
+                quota_mode = "verified"
+                quota_window = label
+                # The collector caches allowance snapshots. Keep the clock and
+                # the ring on the same window, even across a 5h -> 7d fallback.
+                if deadline > 0:
+                    resets_in_s = max(0, round(deadline - now))
+                else:
+                    resets_in_s = max(0, _safe_int(win.get("resets_in_s")))
+                break
 
             if remaining_pct is None and user_budget and user_budget > 0:
                 used_pct = round(min(100.0, (used_5h / float(user_budget)) * 100.0), 1)
                 remaining_pct = round(max(0.0, 100.0 - used_pct), 1)
                 quota_mode = "user_budget"
+                quota_window = "5h"
+                resets_in_s = max(0, _safe_int(win_5h.get("resets_in_s")))
 
             spark = self._record_sparkline(aid, now, current_tps)
             if not include_idle and not active:
@@ -772,6 +785,7 @@ class LiveTelemetryCollector:
                 "remaining_pct": remaining_pct,
                 "used_pct": used_pct,
                 "quota_mode": quota_mode,
+                "quota_window": quota_window,
                 **({"rate_limit_reported_at": sub["rate_limit_reported_at"]}
                    if aid == "codex" and quota_mode == "verified" and "rate_limit_reported_at" in sub else {}),
                 "budget_5h_tokens": user_budget,

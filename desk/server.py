@@ -603,11 +603,15 @@ class Relay(ExclusiveTCPServerMixin, RelayAuthMixin, ThreadingHTTPServer):
                 self.store.set_sync_hook(self._on_store_sync_mutation)
         super().__init__(address, Handler)
         self._origin_watcher = None
+        self._origin_active = None
         if is_main_relay and os.name == "nt" and _is_loopback_hostname(self._bind_host):
             try:
                 from .pages_origin import watch_inbox
-                self._origin_watcher = watch_inbox(
-                    Path(self.state).absolute() / "origin-return-v1", self.event_bus, self._stop_event)
+                from .pages_workbench import ActiveChecks
+                root = Path(self.state).absolute() / "origin-return-v1"
+                if (root / "active-checks-v1").is_file():
+                    self._origin_active = ActiveChecks(root, self.event_bus, self._stop_event)
+                self._origin_watcher = watch_inbox(root, self.event_bus, self._stop_event, self._origin_active)
             except (OSError, ImportError, AttributeError):
                 pass  # An unsupported desktop signal must never prevent the relay from starting.
         if is_main_relay and self._peer_runtime_enabled:
@@ -1726,6 +1730,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise Fault(403, "请使用本机工作台")
                 from .pages_workbench import invoke
                 try:
+                    if self.server._origin_active and data.get("action") in ("follow", "pause"):
+                        return self.reply(200, self.server._origin_active.control(data))
                     result = invoke(Path(self.server.state).absolute() / "origin-return-v1", data)
                 except (ValueError, KeyError, TypeError):
                     raise Fault(400, "请核对单号，正文不超过 1600 字，勿包含凭据或私人标识") from None
@@ -1742,6 +1748,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 result = desktop_inbox(Path(self.server.state).absolute() / "origin-return-v1",
                                        keys[0] if keys else None)
+                if self.server._origin_active:
+                    for item in result["items"]:
+                        item["following"] = self.server._origin_active.state(item["key"])
             except (ValueError, OSError, KeyError, TypeError, sqlite3.Error, RecursionError):
                 raise Fault(503, "本机交接记录暂时无法核验") from None
             return self.reply(200, result)

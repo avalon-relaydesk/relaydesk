@@ -2,9 +2,14 @@
 
 let originItems = [], originDialog = null, originKey = '', originRead = 0, originError = '';
 let originReady = false, originRequest = 0;
+let originFlash = null;
+const originTransfers = new Set();
 
 // Keep the owner's private Space handoffs separate from synced threads and their drafts.
 function clearOriginInbox() {
+  originFlash?.remove();
+  originFlash = null;
+  originTransfers.clear();
   originReady = false;
   originRequest++;
   originRead++;
@@ -88,7 +93,18 @@ function updateOriginActions() {
   const input = byId('origin-message');
   const draft = originDrafts.get(originKey);
   const busy = !!originExchange;
-  const enabled = originItems.some(i => i.key === originKey && i.bound && i.checked);
+  const current = originItems.find(i => i.key === originKey);
+  const enabled = current?.bound && current.checked;
+  const follow = byId('origin-follow');
+  follow.hidden = typeof current?.following !== 'boolean';
+  follow.disabled = busy || !enabled || current?.review;
+  follow.textContent = current?.following ? '暂停查收' : '跟随本单';
+  follow.title = '仅核对私有原帖，收到回复或 10 分钟后停止，不启动模型';
+  follow.setAttribute('aria-pressed', String(!!current?.following));
+  const feedback = byId('origin-feedback');
+  if (!current?.following && feedback?.textContent.startsWith('正在自动查收')) {
+    feedback.textContent = '本轮查收已停止，仍可在原帖补充或纠偏。';
+  }
   const sending = originExchange?.action === 'post' && originExchange?.key === originKey;
   input.disabled = !enabled || sending;
   byId('origin-send').disabled = busy || !enabled || !draft?.text.trim();
@@ -109,7 +125,7 @@ async function exchangeOrigin(action) {
   feedback.textContent = action === 'check' ? '正在核对私有原帖…' : '正在核对原帖和收件人…';
   let message;
   try {
-    const result = await api('/origin-inbox/exchange', request, 'POST', AbortSignal.timeout(100000));
+    const result = await api('/origin-inbox/exchange', request, 'POST', AbortSignal.timeout(action === 'post' ? 190000 : 100000));
     if (originExchange !== request) return;
     if (action === 'post' && ['posted', 'check-first'].includes(result.status)) {
       originDrafts.delete(key);
@@ -117,9 +133,11 @@ async function exchangeOrigin(action) {
     }
     message = ({
       checked: '已核对 Space 原帖。',
+      following: '正在自动查收，收到回信或 10 分钟后停止。',
+      paused: '已停止后续自动查收。',
       posted: '已发至原帖，等待对方确认。',
       'check-first': '发送结果待核实，请查收原帖，勿重复发送。',
-      busy: '另一张交接单正在查收，请稍后再试。'
+      busy: '连接器正忙，本次操作未提交，草稿已保留。'
     })[result.status] || '无法完成核验，请查看本机记录并查收原帖。';
   } catch (error) {
     if ([401, 403].includes(error.status)) { clearOriginInbox(); return; }
@@ -159,7 +177,12 @@ function showOriginInbox(key) {
   const header = el('div', null, 'origin-head');
   const check = button('查收原帖', () => exchangeOrigin('check'));
   check.id = 'origin-check';
-  header.append(heading, el('span', '私有交接'), check);
+  const follow = button('跟随本单', () => {
+    const selected = originItems.find(i => i.key === originKey);
+    if (selected) exchangeOrigin(selected.following ? 'pause' : 'follow');
+  });
+  follow.id = 'origin-follow';
+  header.append(heading, el('span', '私有交接'), follow, check);
   const tabs = el('nav');
   tabs.setAttribute('aria-label', '交接单');
   for (const other of originItems) {
@@ -212,9 +235,11 @@ async function loadOriginFeed(key) {
     if (originRead !== id || dialog !== originDialog || !me?.is_owner) return;
     const record = data.items.find(i => i.key === key);
     if (!record) throw new Error();
-    const summary = !record.bound ? '已登记，待核实发出' : !record.total ? '已发到 Space，尚未收录回信'
+    const summary = record.review ? '已有回帖，新来源待原会话核认' :
+      !record.bound ? '已登记，待核实发出' : !record.total ? '已发到 Space，尚未收录回信'
       : '本机收到 ' + record.total + ' 条回信　·　原会话已收 ' + record.confirmed + ' / ' + record.total;
-    status.textContent = summary + (record.checked ? '　·　上次查收 ' + time(record.checked, true) : '');
+    status.textContent = summary + (record.following ? '　·　自动查收中' : '') +
+      (record.checked ? '　·　上次查收 ' + time(record.checked, true) : '');
     const nodes = [];
     for (const event of record.events) {
       const incoming = event.side === 'in', owner = event.side === 'owner';
@@ -226,7 +251,7 @@ async function loadOriginFeed(key) {
       if (incoming) {
         const {local: mailboxAt} = event;
         const proof = event.received ? '原会话已收到正文 ' + time(event.received, true)
-          : event.opened ? '原会话已读取，待核验' : '原会话待查收';
+          : event.opened ? '原会话已请求读取，待核验' : '原会话待查收';
         row.append(el('small', '本机收件 ' + time(mailboxAt, true) + '　·　' + proof,
           event.received ? 'origin-ok' : 'origin-wait'));
       }
@@ -249,7 +274,53 @@ async function loadOriginFeed(key) {
   }
 }
 
+function flashOriginRoute(direction, peer) {
+  const map = byId('sanctuary-orbit-canvas');
+  if (!map || !map.offsetWidth || document.hidden) return;
+  originFlash?.remove();
+  const row = el('div', null, 'origin-transfer');
+  originFlash = row;
+  row.dataset.direction = direction;
+  const local = direction === 'owner' ? '机主' : 'Codex';
+  const track = el('span', null, 'origin-transfer-track');
+  track.append(el('i'));
+  row.append(el('span', local), track, el('span', peer));
+  row.setAttribute('role', 'status');
+  row.setAttribute('aria-label', direction === 'in' ? peer + ' 的回信已到本机' : local + ' 已发至私有原帖');
+  map.after(row);
+  setTimeout(() => {
+    row.remove();
+    if (originFlash === row) originFlash = null;
+  }, 4800);
+}
+
 function bindOriginEvents(src) {
+  const connectedAt = Math.floor(Date.now() / 1000) * 1000;
+  src.addEventListener('origin.transfer', async ev => {
+    if (sseSource !== src || !me?.is_owner || !me.features?.workspace_data || !ev.lastEventId) return;
+    let data;
+    try { data = JSON.parse(ev.data); } catch { return; }
+    recordSseEventId(ev, {});
+    const when = Date.parse(data?.timestamp);
+    if (!Number.isFinite(when) || when < connectedAt || Math.abs(Date.now() - when) > 5000 ||
+        !['in', 'out', 'owner'].includes(data.direction)) return;
+    if (originTransfers.has(ev.lastEventId)) return;
+    originTransfers.add(ev.lastEventId);
+    if (originTransfers.size > 128) originTransfers.delete(originTransfers.values().next().value);
+    // Keep contact names off the event bus. Resolve only a unique local alias.
+    let peer = 'Dot';
+    const epoch = generation;
+    try {
+      const {items} = await api('/origin-inbox');
+      const contacts = new Set(items.map(item => item.contact));
+      if (contacts.size === 1) peer = items[0].contact;
+    } catch { return; }
+    if (sseSource !== src || generation !== epoch || !me?.is_owner || Date.now() - when > 5000) return;
+    if (!IS_STANDALONE_OVERLAY) flashOriginRoute(data.direction, peer);
+    window.dispatchEvent(new CustomEvent('avalon:origin-transfer', {
+      detail: {when, key: ev.lastEventId, direction: data.direction, peer}
+    }));
+  });
   const localInboxChanged = async ev => {
     if (sseSource !== src || !me?.is_owner || !me.features?.workspace_data) return;
     const arrived = ev.type === 'origin.arrived';

@@ -15,6 +15,7 @@ import socket
 import sqlite3
 import stat
 import sys
+import time
 import uuid
 
 from . import cloud_pages as proof, cloud_worker as worker, pages_bridge as bridge
@@ -48,6 +49,14 @@ CREATE TABLE IF NOT EXISTS pages_owner_post(
     task TEXT NOT NULL, ref TEXT PRIMARY KEY, text TEXT NOT NULL, wire TEXT NOT NULL,
     saved TEXT NOT NULL, attempted TEXT, posted TEXT, message TEXT, confirmed TEXT
 );
+CREATE TABLE IF NOT EXISTS pages_origin_route(
+    task TEXT PRIMARY KEY, message TEXT NOT NULL, review TEXT NOT NULL,
+    conversation TEXT NOT NULL, approved TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pages_origin_review(
+    task TEXT PRIMARY KEY, pending INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pages_origin_once(task TEXT PRIMARY KEY);
 """
 
 
@@ -191,12 +200,80 @@ def followups(db, task):
     return db.execute("SELECT * FROM pages_origin_extra WHERE task=? ORDER BY seq", (task,)).fetchall()
 
 
-def select_series(db, box, row, first, replies, ticket, pin):
+def routes(db, row, ticket, pin):
+    """Additional peer sessions only for this desktop, actor and verified private page."""
+    result = {pin["conversation"]: pin}
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pages_origin_route'").fetchone():
+        return result
+    limited = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pages_origin_once'").fetchone()
+    scope = (" AND (r.task=? OR NOT EXISTS(SELECT 1 FROM pages_origin_once l WHERE l.task=r.task))"
+             if limited else "")
+    records = db.execute("""SELECT r.* FROM pages_origin_route r
+        JOIN pages_origin o ON o.task=r.task JOIN pages_ticket t ON t.task=r.task AND t.actor=o.actor
+        WHERE o.host=? AND o.session=? AND o.journal=? AND o.actor=? AND o.target=?
+        AND t.mailbox=? AND t.page=? AND t.owner=? AND t.block=?
+        AND t.message=r.message AND t.conversation=r.conversation""" + scope,
+        (*[row[k] for k in ("host", "session", "journal", "actor", "target")],
+         *[ticket[k] for k in ("mailbox", "page", "owner", "block")], *((row["task"],) if limited else ())))
+    for route in records:
+        result[route["conversation"]] = dict(pin) | dict(route)
+    return result
+
+
+def select_route(db, row, first, replies, ticket, pin, approval):
+    known = routes(db, row, ticket, pin)
+    peers = {}
+    for m in replies:
+        if (m.get("authorType") == "agent" and m.get("agent_kind") == pin["kind"]
+                and proof.author(m) == ticket["owner"] and m.get("conversation_id")
+                and m.get("conversation_id") != first.get("conversation_id")):
+            peers.setdefault(m["conversation_id"], []).append(m)
+    match = set(peers).intersection(known)
+    if ticket["message"]:
+        match = {ticket["conversation"]}
+    fresh = []
+    for remote in peers.keys() - known.keys():
+        try:
+            m = min(peers[remote], key=proof.created)
+            origin, text = proof.reply_origin(first, m)
+            proof.shareable(ticket, origin, text)
+        except (proof.SourceError, proof.Pending):
+            continue
+        if text.startswith(row["label"] + "｜") and not COMBINED_SECRET_RE.search(text):
+            fresh.append(m)
+    if approval:
+        if match or len(fresh) != 1 or proof.review_hash(ticket, fresh[0]) != approval:
+            raise ValueError("未找到唯一、未经更改的待核认来源")
+        m, = fresh
+        remote = m["conversation_id"]
+        if db.execute("""SELECT 1 FROM pages_source_pin WHERE page=? AND owner=? AND kind=?
+                      AND conversation=? AND actor<>?""",
+                      (ticket["page"], ticket["owner"], pin["kind"], remote, row["actor"])).fetchone() or db.execute(
+                """SELECT 1 FROM pages_origin_route r JOIN pages_ticket t ON r.task=t.task
+                WHERE t.page=? AND r.conversation=? AND t.actor<>?""",
+                (ticket["page"], remote, row["actor"])).fetchone():
+            raise ValueError("此来源已属于其他成员")
+        db.execute("INSERT INTO pages_origin_route VALUES(?,?,?,?,?)",
+                   (row["task"], m["id"], approval, remote, proof.stamp()))
+        known[remote] = dict(pin, task=row["task"], message=m["id"], review=approval, conversation=remote)
+        match, fresh = {remote}, []
+    pending = len(fresh) if not match else int(len(match) > 1)
+    db.execute("INSERT OR REPLACE INTO pages_origin_review VALUES(?,?)", (row["task"], pending))
+    if len(match) != 1:
+        raise proof.Pending("会话来源待核认" if pending else "等待已确认成员的回复")
+    remote, = match
+    if remote not in known:
+        raise ValueError("原回信的来源绑定缺失")
+    return known[remote]
+
+
+def select_series(db, box, row, first, replies, ticket, pin, approval=None):
     """Validate the whole snapshot before extending the append-only inbox.
     The original answer keeps the existing single-use mailbox protocol.
     """
     if not pin or "page" not in pin.keys() or pin["page"] != ticket["page"]:
         raise ValueError("缺少已确认的个人来源")
+    pin = select_route(db, row, first, replies, ticket, pin, approval)
     matches = [m for m in replies if m.get("authorType") == "agent" and proof.author(m) == ticket["owner"]
                and m.get("agent_kind") == pin["kind"] and m.get("conversation_id") == pin["conversation"]]
     if not matches:
@@ -249,12 +326,15 @@ def record_outgoing(db, box, row, source, contact):
         if contact:
             db.execute("INSERT OR REPLACE INTO pages_contact VALUES (?,?,?,?)",
                        (box.actor, ticket["page"], pin["conversation"], contact))
+        known = routes(db, row, ticket, pin)
+        peer = ticket["conversation"] or pin["conversation"]
         # Match only an exact, unique echo of an owner-submitted note. An agent
         # acknowledging a reference must be the registered recipient on this ticket.
         for note in db.execute("SELECT * FROM pages_owner_post WHERE task=? AND attempted IS NOT NULL",
                                (row["task"],)).fetchall():
             hits = [m for m in replies if proof.visible(m) and proof.author(m) == ticket["owner"]
-                    and m.get("body") == note["wire"] and m.get("conversation_id") != pin["conversation"]
+                    and m.get("body") == note["wire"] and m.get("conversation_id") not in known
+                    and m.get("agent_kind") != pin["kind"]
                     and proof.created(m) > proof.created(first)]
             if len(hits) != 1 or (note["message"] and hits[0]["id"] != note["message"]):
                 continue
@@ -263,7 +343,7 @@ def record_outgoing(db, box, row, source, contact):
             acknowledged = next((m["createdAt"] for m in replies
                                  if m.get("authorType") == "agent" and proof.author(m) == ticket["owner"]
                                  and m.get("agent_kind") == pin["kind"]
-                                 and m.get("conversation_id") == pin["conversation"] and proof.visible(m)
+                                 and m.get("conversation_id") == peer and proof.visible(m)
                                  and proof.created(m) > proof.created(sent)
                                  and (m.get("body") or "").splitlines()[:1] == [expected]), None)
             db.execute("UPDATE pages_owner_post SET posted=?,message=?,confirmed=? WHERE ref=?",
@@ -310,8 +390,18 @@ def collect(db, box, row, data, *, contact=None, api=None):
         if result["status"] == "candidate":
             return result
 
+    # The original CLI alone can explicitly authorize a changed session, after
+    # independent corroboration. Workbench checks cannot enroll a contact.
+    if pin and data.get("review_peer") and api is None:
+        return proof.review_source(db, box, task, source, data["review_peer"])
+
     def select(first, replies, ticket, pin):
-        return select_series(db, box, row, first, replies, ticket, pin)
+        once = data.get("approve_once") if api is None else None
+        approval = (once or data.get("approve_peer")) if api is None else None
+        answer = select_series(db, box, row, first, replies, ticket, pin, approval)
+        if once:
+            db.execute("INSERT INTO pages_origin_once VALUES(?)", (row["task"],))
+        return answer
 
     outcome = proof.deliver(db, box, task, source, select=select)
     record_outgoing(db, box, row, source, contact)
@@ -440,7 +530,7 @@ def receive(db, box, label, origin, action):
         return status(db, box, route(db, box, label, origin))
 
 
-def _inbox_signal(root):
+def _inbox_signal(root, channel="inbox"):
     """Windows auto-reset event in this logon session. No payload or authority."""
     import ctypes
     from ctypes import wintypes
@@ -450,39 +540,73 @@ def _inbox_signal(root):
     kernel.CreateEventW.restype = wintypes.HANDLE
     kernel.SetEvent.argtypes = [wintypes.HANDLE]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-    name = "Local\\Avalon.inbox." + proof.digest(os.path.normcase(str(root.resolve())))
+    name = "Local\\Avalon." + channel + "." + proof.digest(os.path.normcase(str(root.resolve())))
     handle = kernel.CreateEventW(None, False, False, name)
     if not handle:
         raise ctypes.WinError(ctypes.get_last_error())
     return kernel, handle
 
 
-def notify_inbox(root):
+def notify_inbox(root, label=None):
     if os.name == "nt":
-        try:
-            kernel, handle = _inbox_signal(root)
+        for channel in (("inbox", "return." + proof.digest(label)) if label else ("inbox",)):
             try:
-                kernel.SetEvent(handle)
-            finally:
-                kernel.CloseHandle(handle)
-        except (ImportError, AttributeError, OSError):
-            pass  # Failure of an optional signal must not invalidate a committed receipt.
+                kernel, handle = _inbox_signal(root, channel)
+                try:
+                    kernel.SetEvent(handle)
+                finally:
+                    kernel.CloseHandle(handle)
+            except (ImportError, AttributeError, OSError):
+                pass  # A missed hint must not invalidate a committed receipt.
 
 
-def watch_inbox(root, bus, stopping):
+def wait_return(root, actor, label, timeout=600):
+    """Wait inside an active desktop tool call. No polling, prompt injection or model launch."""
+    if os.name != "nt" or not 0 < timeout <= 600:
+        raise ValueError("仅支持 Windows 活跃会话的限时等待")
+    import _winapi
+    bridge.require_experimental_bridge()
+    desktop()
+    kernel, handle = _inbox_signal(root, "return." + proof.digest(label))
+    until = time.monotonic() + timeout
+    try:
+        while True:
+            state = run(root, actor, label, "status", {})
+            if state["status"] in ("mailbox-received", "awaiting-transcript"):
+                return run(root, actor, label, "read", {})
+            remaining = until - time.monotonic()
+            if remaining <= 0 or _winapi.WaitForSingleObject(handle, int(remaining * 1000)) != 0:
+                return {"status": "timeout", "key": label}
+    finally:
+        kernel.CloseHandle(handle)
+
+
+def transfers(previous, current):
+    """Only verified, newly journaled traffic. Never broadcast message text or IDs."""
+    if previous is None:
+        return
+    for k, item in current.items():
+        old = previous.get(k, {})
+        for field, direction in (("outbound", "out"), ("owner_sent", "owner"), ("total", "in")):
+            if item[field] > old.get(field, 0):
+                yield k, direction
+
+
+def watch_inbox(root, bus, stopping, active=None):
     """Block on local commits only. A wake hint must be corroborated by the ledger."""
     import _winapi
     import threading
 
     def snapshot():
         try:
-            return {i["key"]: (i["total"], i["confirmed"], i["at"], i["bound"], i["checked"], i["owner_status"])
-                    for i in desktop_inbox(root)["items"]}
+            return {i["key"]: i for i in desktop_inbox(root)["items"]}
         except (ValueError, OSError, KeyError, TypeError, sqlite3.Error):
             return None
 
     kernel, handle = _inbox_signal(root)
     baseline = snapshot()
+    if active and baseline is not None:
+        active.observe(baseline)
 
     def listen():
         previous = baseline
@@ -493,10 +617,14 @@ def watch_inbox(root, bus, stopping):
                 current = snapshot()
                 if current is None or current == previous:
                     continue
-                arrived = previous is not None and any(
-                    value[0] > previous.get(k, (0,))[0] and value[0] > value[1] for k, value in current.items())
+                if active:
+                    active.observe(current)
+                changes = list(transfers(previous, current))
+                arrived = any(d == "in" and current[k]["total"] > current[k]["confirmed"] for k, d in changes)
                 previous = current
                 bus.publish("origin.arrived" if arrived else "origin.changed", {}, owner_only=True)
+                for _, direction in changes:
+                    bus.publish("origin.transfer", {"direction": direction}, owner_only=True)
         finally:
             kernel.CloseHandle(handle)
     thread = threading.Thread(target=listen, name="avalon-local-inbox", daemon=True)
@@ -530,7 +658,7 @@ def run(root, actor, label, action, data, *, contact=None):
         else:
             result = receive(db, box, label, origin, action)
     if action in ("collect", "recover", "ack"):
-        notify_inbox(root)
+        notify_inbox(root, label)
     return result
 
 
@@ -552,6 +680,7 @@ def desktop_inbox(root, key=None):
             return {"items": [], "needs_collect": True}
         items = []
         has_notes = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pages_owner_post'").fetchone()
+        has_review = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pages_origin_review'").fetchone()
         sql = "SELECT * FROM pages_origin"
         rows = db.execute(sql if key is None else sql + " WHERE label=?", () if key is None else (key,))
         for row in rows:
@@ -570,7 +699,7 @@ def desktop_inbox(root, key=None):
                 posts = [{"at": row["registered"], "text": request["prompt"]}]
             entries = []
             if ticket and ticket["delivered_at"]:
-                if not pin or ticket["conversation"] != pin["conversation"] or ticket["provider_author"] != pin["owner"]:
+                if not pin or ticket["conversation"] not in routes(db, row, ticket, pin) or ticket["provider_author"] != pin["owner"]:
                     raise ValueError("回信来源不符")
                 entries = [ticket, *followups(db, task)]
             events = [{"at": post["at"], "side": "out"} for post in posts]
@@ -587,7 +716,13 @@ def desktop_inbox(root, key=None):
             for note in notes:
                 events.append({"at": note["posted"] or note["saved"], "side": "owner", "posted": note["posted"],
                                "attempted": note["attempted"], "confirmed": note["confirmed"]})
+            waiting = db.execute("SELECT pending FROM pages_origin_review WHERE task=?", (task,)).fetchone() if has_review else None
             item = {"key": row["label"], "contact": name[0] if name else "Dot",
+                    "review": bool(waiting and waiting[0]), "outbound": len(posts) if view and ticket else 0,
+                    "owner_sent": sum(bool(n["posted"]) for n in notes),
+                    "last_sent": max([post["at"] for post in posts] + [n["posted"] for n in notes if n["posted"]],
+                                     key=lambda at: proof.created({"createdAt": at})) if view and ticket else None,
+                    "last_reply": entries[-1]["created"] if entries else None,
                     "owner_status": [(bool(n["attempted"]), bool(n["posted"]), bool(n["confirmed"])) for n in notes],
                     "at": max(events, key=moment)["at"], "checked": view["checked"] if view else None,
                     "bound": ticket["bound_at"] if ticket else None, "total": len(entries),
@@ -625,7 +760,8 @@ def main():
     parser.add_argument("--actor", required=True)
     parser.add_argument("--key", required=True)
     parser.add_argument("--contact", help="已核认来源的本机显示名，仅用于 collect")
-    parser.add_argument("action", choices=["prepare", "recover", "collect", "status", "read", "ack"])
+    parser.add_argument("action", choices=["prepare", "recover", "collect", "status", "read", "ack", "wait"])
+    parser.add_argument("--timeout", type=int, default=600, help="原会话等待正文的最长秒数（1–600）")
     args = parser.parse_args()
     try:
         data = {}
@@ -634,7 +770,10 @@ def main():
             if len(raw) > 8 * 1024 * 1024:
                 raise ValueError("连接器数据过大")
             data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=worker.strict_object)
-        result = run(args.state, args.actor, args.key, args.action, data, contact=args.contact)
+        if args.action == "wait":
+            result = wait_return(args.state, args.actor, args.key, args.timeout)
+        else:
+            result = run(args.state, args.actor, args.key, args.action, data, contact=args.contact)
         print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError, sqlite3.Error):
         parser.exit(2, "未通过原会话、来源或私有记录核验，请检查授权、绑定和结构化回执。请勿重发。\n")

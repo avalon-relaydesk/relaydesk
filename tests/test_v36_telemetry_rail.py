@@ -40,6 +40,31 @@ def _http_json(url: str, token: str, method: str = "GET", payload: dict | None =
 
 
 class TestLiveTelemetryCollectorAndHttp(unittest.TestCase):
+    def test_quota_window_and_reset_stay_together(self):
+        class Allowances:
+            def snapshot(self):
+                return {"subscriptions": [{"id": "codex", "detected": True, "windows": windows}]}
+
+        with tempfile.TemporaryDirectory() as td:
+            def read():
+                c = live_telemetry.LiveTelemetryCollector(
+                    home_dir=Path(td), env={}, allowances_engine=Allowances())
+                agent = next(a for a in c.snapshot(now_epoch=1000000)["agents"] if a["id"] == "codex")
+                return agent["quota_window"], agent["remaining_pct"], agent["resets_in_s"]
+
+            short = {"label": "5h", "remaining_pct": None, "resets_in_s": 1773}
+            long = {"label": "7d", "remaining_pct": 15, "resets_at": 1456329}
+            windows = [short, long]
+            self.assertEqual(read(), ("7d", 15, 456329))
+            short.update(used_pct=100)
+            self.assertEqual(read(), ("5h", 0, 1773))
+            short.update(expired=True)
+            self.assertEqual(read(), ("7d", 15, 456329))
+            long.update(resets_at=999999)
+            self.assertEqual(read(), (None, None, None))
+            short.update(expired=False, remaining_pct=100, resets_in_s=None)
+            self.assertEqual(read(), ("5h", 100, None))
+
     def test_multi_agent_log_parsing_budgets_and_http_endpoints(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -426,6 +451,38 @@ function makeDom(search, withTauri, initialStorage = {}) {
   if (deskOverlay.win.localStorage.getItem(orbitKey) !== savedOrbit) throw new Error('Quota or size changed the orbit mode');
   find('tr-close')[0].dispatch('click');
   if (displayed() !== 'antigravity,claude' || find('tr-quota-entry').length) throw new Error('Close leaked idle tools');
+  // Real SVG lengths (pathLength is unreliable in some GTK WebKit builds).
+  for (const pct of [0, 1, 23, 50, 75, 99, 100, 0]) {
+    deskOverlay.win.fetch = async () => ({ok:true, json:async()=>({agents:[
+      {id:'codex', short:'X', name:'Codex', active:true, tps:9, remaining_pct:pct, quota_mode:'verified'}
+    ]})});
+    await deskOverlay.win.__AVALON_TELEMETRY_RAIL__.refresh();
+    const arc = find('tr-ring-arc')[0], track = find('tr-ring-track')[0];
+    const length = 2 * Math.PI * Number(arc.getAttribute('r'));
+    const dashes = arc.getAttribute('stroke-dasharray');
+    const fraction = dashes === 'none' ? 1 : Number(dashes.split(' ')[0]) / length;
+    if (Math.abs(fraction - pct / 100) > 1e-8 || (arc.getAttribute('visibility') === 'hidden') !== (pct === 0))
+      throw new Error('Wrong quota length: ' + pct);
+    if (arc.getAttribute('transform') !== 'rotate(-90 14 14)' || arc.getAttribute('pathLength') != null ||
+        ['cx','cy','r','transform'].some(k => arc.getAttribute(k) !== track.getAttribute(k)) ||
+        !find('has-ring-x').length || !find('tr-ring-x').length) throw new Error('Misaligned Codex ring');
+  }
+  let legacyCount = 0;
+  deskOverlay.win.fetch = async url => ({ok:true, json:async () => {
+    if (url === '/api/allowances') {
+      legacyCount++;
+      return {subscriptions:[{id:'codex',rate_limit_reported_at:111,windows:[
+        {label:'5h', remaining_pct:null, resets_at:1900}, {label:'7d', remaining_pct:15, resets_at:460000}
+      ]}]};
+    }
+    return {ts:1000,agents:[{id:'codex',name:'Codex',short:'X',active:true,tps:1,remaining_pct:15,
+      quota_mode:'verified',rate_limit_reported_at:111,resets_in_s:900}]};
+  }});
+  await deskOverlay.win.__AVALON_TELEMETRY_RAIL__.refresh();
+  await deskOverlay.win.__AVALON_TELEMETRY_RAIL__.refresh();
+  const aligned = deskOverlay.win.__AVALON_TELEMETRY_RAIL__.getState().agents[0];
+  if (aligned.quota_window !== '7d' || aligned.resets_in_s !== 459000 || legacyCount !== 1 ||
+      !find('tr-row')[0].title.includes('7天剩余 15%')) throw new Error('Legacy window mismatch');
   deskOverlay.win.fetch = async () => ({ok: true, json: async () => ({agents: []})});
   await deskOverlay.win.__AVALON_TELEMETRY_RAIL__.refresh();
   if (displayed() || !find('tr-orbit').length) throw new Error('Empty overlay must keep a details entry without fake rates');

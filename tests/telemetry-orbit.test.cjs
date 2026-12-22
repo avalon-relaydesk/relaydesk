@@ -86,6 +86,41 @@ function setup({graphics = true, reduced = false} = {}) {
   return env;
 }
 
+test('private handoffs travel in both directions without inventing online members', async () => {
+  const x = setup();
+  x.me.is_owner = true;
+  const orbit = x.mount();
+  await loaded();
+  const fire = (key, direction, when = x.now) => {
+    const e = new Event('avalon:origin-transfer');
+    e.detail = {key, direction, when};
+    x.window.dispatchEvent(e);
+  };
+  fire('a', 'out');
+  fire('a', 'out');
+  fire('b', 'in', x.now - 7000);
+  assert.equal(orbit.getSnapshot().rows.length, 1);
+  x.paint(750);
+  const packet = () => x.arcs.find(a => a[2] === 1.55)[0];
+  assert.ok(packet() < 54);
+  x.paint(1400);
+  assert.ok(packet() > 54);
+  x.paint(1400);
+  fire('c', 'in');
+  x.paint(750);
+  assert.ok(packet() > 54);
+  x.paint(1400);
+  assert.ok(packet() < 54);
+  assert.deepEqual(nodeIds(orbit), ['a', 'b']);
+  fire('d', 'owner');
+  assert.equal(orbit.getSnapshot().rows[0].a.name, '机主');
+  x.me.is_owner = false;
+  fire('other', 'in');
+  assert.equal(orbit.getSnapshot().rows.length, 3);
+  orbit.destroy();
+  assert.equal(x.frames.size, 0);
+});
+
 test('only authenticated local online agents appear, with 09 frame geometry and scaled picking', async () => {
   const e = setup();
   e.response = ok(roster([

@@ -1699,6 +1699,36 @@ async function run() {
   // 1. Initial idle: docked on composer rim, actor hidden, mascot NOT deployed
   const stInit = dir.getState();
 
+  // Open/paused rooms count in the room list but must not start an animation.
+  const room = {id:'still-open',status:'open',executor_status:{running:false}};
+  ctx.me = {id:'owner'};
+  ctx.testRooms = [room, {id:'paused',status:'paused',executor_status:{running:true}},
+                   {id:'old',status:'open'}, {id:'closed',status:'closed',executor_status:{running:true}}];
+  vm.runInContext(fs.readFileSync(path.join(webDir, 'roundtable.js'), 'utf8')
+    .replace('let cachedRts = [];', 'let cachedRts = window.testRooms;'), ctx);
+  const rt = ctx.avalonRoundtable.getSnapshot();
+  if (rt.openRoundtables !== 3 || rt.runningRoundtables !== 0 || dir.evaluateNow().deployed)
+    throw new Error('Dormant rooms appeared busy');
+  room.executor_status.running = true;
+  dir.evaluateNow();
+  advanceTime(350);
+  if (!dir.getState().deployed || !dir.getState().caption.includes('1 场')) throw new Error('Live room missing');
+  toggleBtn.dispatchEvent({type:'click'});
+  for (const topic of ['sync.updated', 'sync.applied', 'allowance.updated', 'saber.updated', 'refresh', 'ui.layout']) {
+    dir.emitSignal({topic, payload:{kind:'heartbeat'}});
+    advanceTime(100);
+    dir.evaluateNow();
+  }
+  advanceTime(4000);
+  if (dir.getState().deployed || dir.getState().scenario !== 'idle' || !actorEl.hidden)
+    throw new Error('Background event undid manual return');
+  room.executor_status.running = false;
+  dir.emitSignal({topic:'roundtable.signoff_requested', payload:{}});
+  if (!dir.getState().deployed) throw new Error('Real owner gate suppressed');
+  toggleBtn.dispatchEvent({type:'click'});
+  advanceTime(450);
+  ctx.testRooms.length = 0;
+
   // 2. Typing stands Saber up above composer in note (quill-writing) pose + live semantic bubble, then docks after hold + cooldown
   dir.emitSignal({ kind: 'user.typing', length: 6 });
   const stTypingRise = dir.getState();

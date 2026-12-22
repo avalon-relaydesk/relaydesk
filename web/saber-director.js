@@ -285,7 +285,7 @@
       try {
         const sum = window.avalonRoundtable?.getSnapshot?.() || window.avalonRoundtable?.getSummary?.();
         if (!sum || typeof sum !== 'object') return {open: 0, pendingGate: 0};
-        const open = Math.max(0, Number(sum.openRoundtables || 0));
+        const open = Math.max(0, Number(sum.runningRoundtables || 0));
         const pendingGate = Math.max(0, Number(sum.pendingSignoffs || 0) + Number(sum.pendingDrafts || 0));
         return {open, pendingGate};
       } catch {
@@ -456,6 +456,10 @@
     function resolveDesiredDecision(ts = nowMs(), stageSuppressed = false) {
       pruneExpired(ts);
       const activeTasks = collectLiveActiveTaskIds();
+      if (state.dismissedUntilSignal) {
+        const rest = !document.hidden && ts - state.lastInteractionAt >= NAP_IDLE_MS ? 'nap' : 'idle';
+        return {scenario: rest, caption: SCENARIOS[rest].caption, bubble: '', sustained: false, activeTaskCount: activeTasks.size};
+      }
       const cmd = readCommanderSnapshot();
       const rt = readRoundtableSnapshot();
 
@@ -918,6 +922,7 @@
     }
 
     function addPulse(scenarioId, durationMs, caption = '', bubble = '') {
+      if (state.dismissedUntilSignal) return;
       const ts = nowMs();
       const prev = state.pulses.get(scenarioId);
       const nextExp = ts + Math.max(200, Number(durationMs) || 2000);
@@ -968,8 +973,24 @@
         return;
       }
 
-      // Any new real work signal clears user's temporary dismiss latch
-      if (kind !== 'refresh' && kind !== 'ui.layout') {
+      // Background SSE, layout, progress and sync receipts must not undo 回窗.
+      const effectiveTopic = topic || kind;
+      const taskId = String(payload.task_id || payload.id || '');
+      const taskStatus = String(payload.status || payload.state || '').toLowerCase();
+      const newTask = (effectiveTopic === 'task.created' || effectiveTopic === 'task.retried'
+        || effectiveTopic === 'task.claimed') && (!taskId || !state.activeTaskIds.has(taskId));
+      const newWork = newTask || (kind === 'request.start' && !state.inFlight.has(detail.key))
+        || (kind === 'commander.busy' && detail.busy && !state.commanderBusy)
+        || effectiveTopic === 'envelope.ready' || effectiveTopic === 'handoff.created'
+        || effectiveTopic === 'roundtable.command_discuss' || effectiveTopic === 'roundtable.orchestrated';
+      const needsOwner = ['task.decided', 'task.failed', 'task.disputed', 'pairing.requested',
+        'pair.request', 'pairing.sas', 'pair.sas', 'allowance.critical', 'roundtable.signoff_requested',
+        'roundtable.draft_proposed', 'roundtable.turn_pending', 'roundtable.pending_turn',
+        'roundtable.mention_pending_confirm'].includes(effectiveTopic)
+        || (effectiveTopic === 'roundtable.turn' && payload.approval_state === 'pending_principal')
+        || (['task.updated', 'saber.updated'].includes(effectiveTopic)
+          && ['failed', 'awaiting_human_gate', 'clarification', 'decision'].includes(taskStatus));
+      if (newWork || needsOwner) {
         state.dismissedUntilSignal = false;
         state.napActive = false;
       }
@@ -1021,10 +1042,6 @@
       }
 
       // 4. Unified SSE topic routing (exact activity signal table)
-      const effectiveTopic = topic || kind;
-      const taskId = String(payload.task_id || payload.id || '');
-      const taskStatus = String(payload.status || payload.state || '').toLowerCase();
-
       if (effectiveTopic === 'task.created' || effectiveTopic === 'task.retried') {
         if (taskId) state.activeTaskIds.add(taskId);
         addPulse('command', 2400, '星环调度 · 新任务已派发');
@@ -1083,8 +1100,10 @@
           addPulse('gate', 3600, 'Saber 统筹等待机主拍板');
         } else if (sub.includes('memory') || sub.includes('reflection')) {
           addPulse('note', 2400, '正在整理并归档长期记忆…', '整理归档记忆中…');
-        } else if (sub.includes('command') || sub.includes('heartbeat')) {
-          addPulse('command', 2400, '星环指令与心跳同步中…', '星环指令同步中…');
+        } else if (sub.includes('heartbeat')) {
+          // A presence heartbeat is not a command.
+        } else if (sub.includes('command')) {
+          addPulse('command', 2400, '星环指令同步中…', '星环指令同步中…');
         } else {
           addPulse('read', 2200, 'Saber 统筹状态更新中…', '研判统筹状态中…');
         }
@@ -1167,8 +1186,13 @@
     function setPinned(nextPinned) {
       const flag = Boolean(nextPinned);
       state.pinned = flag;
-      state.dismissedUntilSignal = !flag && state.deployed;
-      if (!flag) {
+      if (flag) state.dismissedUntilSignal = false;
+      else if (state.deployed) {
+        state.dismissedUntilSignal = true;
+        state.pulses.clear();
+        state.manualScenario = null;
+        state.typingUntil = 0;
+        clearTimer('manualTimer');
         clearTimer('cooldownTimer');
       }
       return evaluate();
@@ -1283,13 +1307,7 @@
         state.toggleBtn.addEventListener('click', ev => {
           ev.stopPropagation();
           markInteraction();
-          if (state.pinned) {
-            setPinned(false);
-          } else {
-            state.dismissedUntilSignal = true;
-            clearTimer('cooldownTimer');
-            evaluate();
-          }
+          setPinned(false);
         }, sig);
       }
 

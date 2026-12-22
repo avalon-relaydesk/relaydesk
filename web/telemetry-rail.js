@@ -128,7 +128,7 @@
       roster = next;
       if (changed) {
         for (let i = rows.length - 1; i >= 0; i--) {
-          if (!next.byAddress.has(rows[i].a.id) || !next.byAddress.has(rows[i].b.id)) rows.splice(i, 1);
+          if (!rows[i].privateRoute && (!next.byAddress.has(rows[i].a.id) || !next.byAddress.has(rows[i].b.id))) rows.splice(i, 1);
         }
         view.arrange(next.nodes, next.layout, fadeOffline);
       }
@@ -225,6 +225,28 @@
       if (!request && Date.now() >= nextRead) refresh();
       if (connected() !== lastOnline) notify();
     }
+    function privateTransfer(event) {
+      if (destroyed || !window.avalonAppBridge?.getMe?.()?.is_owner) return;
+      if (epoch !== generation() || account !== user() || awake !== active()) tick();
+      const {direction, key, when} = event.detail || {};
+      if (!awake || !key || known.has('private:' + key) || !Number.isFinite(when) || when < since ||
+          Math.abs(Date.now() - when) > 5000 || !['in', 'out', 'owner'].includes(direction)) return;
+      known.add('private:' + key);
+      if (known.size > 512) known.delete(known.values().next().value);
+      // Temporary handoff endpoints are distinct from online CLI/worker identities.
+      const left = {id: ':desktop', x: 6, y: 15, name: direction === 'owner' ? '机主' : '桌面 Codex',
+        color: nightColor('#2474cc', '#7ddaff')};
+      const right = {id: ':dot', x: 102, y: 15, name: event.detail.peer || 'Dot · Space', color: nightColor('#c47010', '#ffce79')};
+      const [a, b] = direction === 'in' ? [right, left] : [left, right];
+      const row = {a, b, kind: direction, when, privateRoute: true};
+      rows.unshift(row);
+      if (rows.length > 60) rows.pop();
+      view.enqueue(row);
+      notify();
+      function nightColor(day, night) {
+        return document.documentElement?.dataset?.colorScheme === 'dark' ? night : day;
+      }
+    }
     function signal(event) {
       if (destroyed) return;
       if (epoch !== generation() || account !== user() || awake !== active()) tick();
@@ -251,6 +273,7 @@
       themeObserver?.disconnect();
       clearInterval(timer);
       window.removeEventListener('avalon:saber-signal', signal);
+      window.removeEventListener('avalon:origin-transfer', privateTransfer);
       document.removeEventListener('visibilitychange', tick);
       stopRead();
       clearData();
@@ -264,6 +287,7 @@
     const api = {destroy, getSnapshot, setPreferences, focus: view.focus, pick: view.pick};
     mounts.set(canvas, api);
     window.addEventListener('avalon:saber-signal', signal);
+    window.addEventListener('avalon:origin-transfer', privateTransfer);
     document.addEventListener('visibilitychange', tick);
     // Native overlay visibility can change independently of document.hidden.
     const timer = setInterval(tick, 2000);
@@ -377,10 +401,19 @@
           continue;
         }
         if (f < 0) continue;
-        const a = places.get(e.a), b = places.get(e.b);
-        const strength = focusId && focusId !== e.a && focusId !== e.b ? .16 : 1;
+        const a = e.from || places.get(e.a), b = e.to || places.get(e.b);
+        const strength = !e.from && focusId && focusId !== e.a && focusId !== e.b ? .16 : 1;
         const alpha = unit(f * 14) * unit((1 - f) * 5) * strength;
-        trace(a, b, e.level, alpha * .39, .76);
+        trace(a, b, e.level, alpha * (e.from ? .75 : .39), e.from ? 1.12 : .76);
+        if (e.from) {
+          for (const end of [a, b]) {
+            const pulse = reduce?.matches ? .5 : unit(1 - Math.abs(f - (end === a ? .13 : .8)) * 5);
+            dot(end.x, end.y, 4 + pulse * 1.7, end.color, .28 * alpha);
+            dot(end.x, end.y, 3.1, night ? '#0b1431' : '#fff', alpha);
+            dot(end.x, end.y, 2.4, end.color, alpha);
+            dot(end.x, end.y, 1, '#fff', alpha);
+          }
+        }
         if (!reduce?.matches) {
           const w = unit((f - .035) / .765);
           const p = w * .55 + (3 * w * w - 2 * w * w * w) * .45;
@@ -414,15 +447,16 @@
       paint(now);
       if ((tracks.length || fading.length) && !document.hidden) raf = requestAnimationFrame(step);
     }
-    function enqueue({a, b}) {
-      if (!ctx || document.hidden || !places.has(a.id) || !places.has(b.id)) return;
+    function enqueue({a, b, privateRoute}) {
+      if (!ctx || document.hidden || (!privateRoute && (!places.has(a.id) || !places.has(b.id)))) return;
       const sentAt = performance.now();
       if (tracks.some(e => e.a === a.id && e.b === b.id && sentAt - e.sentAt < 150)) return;
       if (tracks.length >= 8) tracks.shift();
-      const from = places.get(a.id), to = places.get(b.id);
+      const from = privateRoute ? a : places.get(a.id), to = privateRoute ? b : places.get(b.id);
       tracks.push({
         a: a.id, b: b.id, sentAt, ...route(from, to, tracks, sentAt),
-        life: Math.min(1650, 1000 + Math.abs(to.x - from.x) * 9),
+        ...(privateRoute ? {from, to} : {}),
+        life: privateRoute ? 3400 : Math.min(1650, 1000 + Math.abs(to.x - from.x) * 9),
       });
       if (!raf) raf = requestAnimationFrame(step);
     }
@@ -454,6 +488,7 @@
       });
       if (!places.has(focusId)) focusId = '';
       for (const e of tracks.splice(0)) {
+        if (e.from && now < e.start + e.life) { tracks.push(e); continue; }
         const a = places.get(e.a), b = places.get(e.b);
         if (a && b && now < e.start + e.life) tracks.push({...e, ...route(a, b, tracks, e.sentAt)});
       }
@@ -602,6 +637,7 @@
     if (!Number.isFinite(s) || s <= 0) return '—';
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
+    if (h >= 24) return `${Math.floor(h / 24)}天${h % 24}时`;
     if (h > 0) return `${h}h${m}m`;
     return `${Math.max(1, m)}m`;
   }
@@ -872,24 +908,52 @@
     if (isStandaloneRail) reportNativeHitRect();
   }
 
+  // Use SVG user units directly. GTK WebKit versions differ on whether
+  // pathLength normalizes the dash array of a circle.
+  function updateQuotaArc(ref, agent) {
+    const measured = hasQuota(agent);
+    const remaining = measured ? agent.remaining_pct : 0;
+    const budget = measured && agent.quota_mode === 'user_budget';
+    const segment = RING_C / 16;
+    const length = RING_C * remaining / 100;
+    const arc = ref.arc;
+    ref.track.setAttribute('stroke-dasharray', budget ? `${segment / 2} ${segment / 2}` : 'none');
+    ref.btn.classList.toggle('is-budget', budget);
+    ref.btn.classList.toggle('has-ring-x', measured && agent.id === 'codex' && agent.short === 'X');
+    arc.setAttribute('visibility', remaining > 0 ? 'visible' : 'hidden');
+    arc.setAttribute('stroke-dashoffset', '0');
+    if (budget) {
+      const dashes = [];
+      for (let i = 0; i < 16 && i * segment < length; i++) {
+        dashes.push(Math.min(segment / 2, length - i * segment), segment / 2);
+      }
+      if (dashes.length) dashes[dashes.length - 1] = RING_C;
+      arc.setAttribute('stroke-dasharray', dashes.join(' ') || 'none');
+    } else {
+      arc.setAttribute('stroke-dasharray', remaining === 100 ? 'none' : `${length} ${RING_C}`);
+    }
+  }
+
   function createAgentRow(agent) {
     const btn = el('button', 'tr-row');
     btn.type = 'button';
     btn.dataset.agentId = agent.id;
 
     const ringWrap = el('span', 'tr-ring-wrap');
-    const svg = svgEl('svg', {class: 'tr-ring-svg', viewBox: '0 0 28 28', 'aria-hidden': 'true', focusable: 'false'});
+    const svg = svgEl('svg', {class: 'tr-ring-svg', viewBox: isStandaloneRail ? '2 2 24 24' : '0 0 28 28',
+      preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true', focusable: 'false'});
     const sweep = svgEl('circle', {class: 'tr-ring-sweep', cx: 14, cy: 14, r: SWEEP_R});
-    const track = svgEl('circle', {class: 'tr-ring-track', cx: 14, cy: 14, r: RING_R});
+    const track = svgEl('circle', {class: 'tr-ring-track', cx: 14, cy: 14, r: RING_R, transform: 'rotate(-90 14 14)'});
     const arc = svgEl('circle', {
       class: 'tr-ring-arc tone-neutral',
       cx: 14,
       cy: 14,
       r: RING_R,
-      'stroke-dasharray': RING_C.toFixed(2),
-      'stroke-dashoffset': RING_C.toFixed(2),
+      transform: 'rotate(-90 14 14)',
+      visibility: 'hidden',
     });
-    svg.append(sweep, track, arc);
+    const xMark = svgEl('path', {class: 'tr-ring-x', d: 'M10.8 10 L17.2 18 M17.2 10 L10.8 18'});
+    svg.append(sweep, track, arc, xMark);
 
     const glyph = el('span', 'tr-glyph', agent.short || '?');
     ringWrap.append(svg, glyph);
@@ -927,16 +991,7 @@
     ref.btn.classList.toggle('is-selected', state.selectedId === agent.id);
 
     const rem = agent.remaining_pct;
-    let fillFraction = 0.22;
-    if (typeof rem === 'number' && Number.isFinite(rem)) {
-      fillFraction = Math.max(0.04, Math.min(1.0, rem / 100));
-    } else if (active) {
-      fillFraction = 0.68;
-    } else if (Number(agent.used_5h_tokens || 0) > 0) {
-      fillFraction = 0.38;
-    }
-    const offset = RING_C * (1 - fillFraction);
-    ref.arc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    updateQuotaArc(ref, agent);
     ref.arc.setAttribute('class', `tr-ring-arc tone-${agent.tone || 'neutral'}`);
 
     ref.glyph.textContent = agent.short || '?';
@@ -966,12 +1021,19 @@
       && agent.remaining_pct <= 100 && agent.quota_mode !== 'usage_only';
   }
 
+  function quotaTitle(agent) {
+    if (agent.quota_mode === 'user_budget') return '预算剩余';
+    if (agent.quota_window === '7d') return '7天剩余';
+    if (agent.quota_window === '5h') return '5h 剩余';
+    return '剩余额度';
+  }
+
   function quotaLabel(agent) {
     if (!hasQuota(agent)) {
       return Number.isFinite(agent.used_5h_tokens)
         ? '近 5 小时 ' + formatTokensShort(agent.used_5h_tokens) + ' tokens' : '暂无额度数据';
     }
-    return (agent.quota_mode === 'user_budget' ? '预算剩余 ' : '剩余 ') + agent.remaining_pct + '%';
+    return quotaTitle(agent) + ' ' + agent.remaining_pct + '%';
   }
 
   function makeIdleSwitch() {
@@ -1089,13 +1151,15 @@
     const {nodes = [], rows = [], online = false, devices = [], layout = 'local'} = snapshot || {};
     const groupName = node => devices.find(d => d.id === node.host)?.name || '';
     const summary = online ? nodes.length + ' 个 Agent 在线' : '实时连接暂不可用';
-    const routes = rows.slice(0, 3).map(({a, b}) => a.host === b.host ? a.name + ' → ' + b.name :
+    const routes = rows.slice(0, 3).map(({a, b, kind, privateRoute}) => privateRoute ?
+      a.name + ' → ' + b.name + (kind === 'in' ? ' · 到本机' : ' · 已发原帖') :
+      a.host === b.host ? a.name + ' → ' + b.name :
       groupName(a) + ' · ' + a.name + ' → ' + groupName(b) + ' · ' + b.name);
     orbitTitle = [summary, ...routes, '点击查看额度与协作详情'].join('\n');
     orbitBtn.title = orbitTitle;
     memberTitles = new Map(nodes.map(n => [n.id, groupName(n) + ' · ' + n.name]));
     orbitBtn.setAttribute('aria-label', summary + '，查看额度与协作详情');
-    emptyLabel.hidden = nodes.length > 0;
+    emptyLabel.hidden = nodes.length > 0 || rows.some(row => row.privateRoute);
     orbitCanvas.hidden = !emptyLabel.hidden;
     emptyLabel.textContent = online ? '暂无在线 Agent · 详情' : '查看详情';
     if (!overviewLinks || !orbitControls) return;
@@ -1220,26 +1284,16 @@
   function updateFloatingRow(ref, agent) {
     const active = generating(agent);
     const metered = hasQuota(agent);
-    const budget = metered && agent.quota_mode === 'user_budget';
     const rem = metered ? agent.remaining_pct : 0;
     ref.btn.classList.toggle('is-active', active);
     ref.btn.classList.toggle('is-selected', state.selectedId === agent.id);
     ref.btn.classList.toggle('is-unmetered', !metered);
-    ref.btn.classList.toggle('is-budget', budget);
     ref.btn.classList.toggle('is-low', metered && rem <= 25);
     ref.btn.classList.toggle('is-critical', metered && rem <= 10);
     ref.glyph.textContent = agent.short || '?';
-    ref.arc.setAttribute('stroke-dashoffset', '0');
-    ref.arc.setAttribute('pathLength', '100');
-    const dashes = [];
-    if (budget) {
-      for (let n = 0; n < rem; n += 6.25) dashes.push(Math.min(3, rem - n), 3.25);
-      if (dashes.length) dashes[dashes.length - 1] = 100;
-    }
-    ref.arc.setAttribute('stroke-dasharray', dashes.length ? dashes.join(' ') : rem + ' 100');
-    ref.arc.setAttribute('visibility', rem > 0 ? 'visible' : 'hidden');
+    updateQuotaArc(ref, agent);
     const rate = agent.tps > 0 ? (agent.tps < 10 ? Number(agent.tps.toFixed(1)) : Math.round(agent.tps)) : null;
-    ref.numEl.textContent = active ? (rate == null ? '输出中' : String(rate)) : Math.round(rem) + '%';
+    ref.numEl.textContent = active ? (rate == null ? '输出中' : String(rate)) : rem + '%';
     ref.unitEl.hidden = !active || rate == null;
     ref.btn.classList.toggle('is-pending', active && rate == null);
     const speed = active ? (rate == null ? '输出中' : rate + ' tok/s') + ' · ' : '';
@@ -1337,7 +1391,7 @@
     const quotaVal = hasQuota(agent)
       ? `${agent.remaining_pct}%`
       : formatTokensShort(agent.used_5h_tokens);
-    m2.append(el('small', '', hasQuota(agent) ? (agent.quota_mode === 'user_budget' ? '预算剩余' : '剩余额度') : '5h 已用'), el('strong', '', quotaVal));
+    m2.append(el('small', '', hasQuota(agent) ? quotaTitle(agent) : '5h 已用'), el('strong', '', quotaVal));
     const m3 = el('div', 'tr-metric');
     m3.append(
       el('small', '', agent.resets_in_s ? '窗口重置' : '上步输出'),
@@ -1652,9 +1706,45 @@
   }
 
   // A delayed refresh cannot revive an expired session, including in a standalone rail.
+  // An already-running pre-upgrade relay can return a weekly percentage
+  // with a 5h reset. Resolve it once per changed sample until it restarts.
+  let legacyWindow = null;
+  async function alignLegacyCodex(data, epoch) {
+    const agent = Array.isArray(data?.agents) && data.agents.find(a => a.id === 'codex');
+    if (!agent || agent.quota_mode !== 'verified' || 'quota_window' in agent || !hasQuota(agent)) return;
+    agent.resets_in_s = null;
+    if (!Number.isFinite(data.ts) || !agent.rate_limit_reported_at) return;
+    const key = [agent.remaining_pct, agent.rate_limit_reported_at].join('/');
+    if (key !== legacyWindow?.key) {
+      const sample = {key};
+      try {
+        const detail = await apiJson('/api/allowances');
+        const cx = detail?.subscriptions?.find(s => s.id === 'codex');
+        if (epoch !== telemetryEpoch) return;
+        const windows = cx?.rate_limit_reported_at === agent.rate_limit_reported_at &&
+          Array.isArray(cx.windows) ? cx.windows : [];
+        const chosen = ['5h', '7d'].map(label => windows.find(w => w.label === label &&
+          !w.expired && w.remaining_pct === agent.remaining_pct)).find(Boolean);
+        if (chosen) {
+          sample.window = chosen.label;
+          sample.deadline = chosen.resets_at;
+        }
+      } catch (error) {
+        if ([401, 403].includes(error?.status)) throw error;
+      }
+      if (epoch !== telemetryEpoch) return;
+      legacyWindow = sample;
+    }
+    agent.quota_window = legacyWindow.window;
+    if (Number.isFinite(legacyWindow.deadline)) {
+      agent.resets_in_s = Math.max(0, Math.round(legacyWindow.deadline - data.ts));
+    }
+  }
+
   let telemetryEpoch = 0;
   function clearTelemetry() {
     telemetryEpoch++;
+    legacyWindow = null;
     state.authenticated = false;
     state.agents = [];
     state.overview = false;
@@ -1678,6 +1768,8 @@
         return;
       }
       const data = await apiJson('/api/telemetry/live');
+      if (epoch !== telemetryEpoch || generation !== bridge?.getGeneration?.()) return;
+      await alignLegacyCodex(data, epoch);
       if (epoch !== telemetryEpoch || generation !== bridge?.getGeneration?.()) return;
       state.authenticated = true;
       state.agents = Array.isArray(data?.agents) ? data.agents : [];

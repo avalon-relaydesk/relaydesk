@@ -3141,9 +3141,12 @@
 
     getSnapshot() {
       const openRoundtables = cachedRts.filter(rt => rt.status === 'open' || rt.status === 'paused').length;
+      // A saved room can stay open for weeks. Only its executor signals live work.
+      const runningRoundtables = cachedRts.filter(rt =>
+        rt.status === 'open' && rt.executor_status?.running === true).length;
       const activeHandoffs = cachedHandoffs.filter(h => h.status !== 'completed' && h.status !== 'cancelled').length;
       const alerts = computeMultiHumanAlerts();
-      return {openRoundtables, activeHandoffs, ...alerts};
+      return {openRoundtables, runningRoundtables, activeHandoffs, ...alerts};
     },
 
     reset() {

@@ -37,7 +37,10 @@ html[data-telemetry-rail-standalone="1"] body > *:not(#avalon-telemetry-rail) { 
 .tr-ring-wrap { position: relative; width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .tr-ring-svg { width: 28px; height: 28px; display: block; overflow: visible; }
 .tr-ring-track { fill: none; stroke: currentColor; stroke-opacity: 0.14; stroke-width: 2.2; }
-.tr-ring-arc { fill: none; stroke-width: 2.2; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 14px 14px; transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1), stroke 240ms ease; }
+.tr-ring-arc { fill: none; stroke-width: 2.2; stroke-linecap: butt; transition: stroke 240ms ease; }
+.tr-ring-x { display: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.tr-row.has-ring-x .tr-ring-x { display: block; }
+.tr-row.has-ring-x .tr-glyph { display: none; }
 .tr-ring-arc.tone-ok { stroke: #52c4a0; } .tr-ring-arc.tone-warn { stroke: #e09f3e; } .tr-ring-arc.tone-danger { stroke: #e05a6d; }
 .tr-ring-arc.tone-neutral { stroke: currentColor; stroke-opacity: 0.42; } .tr-row.is-active .tr-ring-arc.tone-neutral { stroke: #7dd3fc; stroke-opacity: 0.88; }
 :is(html[data-color-scheme="light"], :root[data-theme="light"]) .tr-ring-arc.tone-ok { stroke: #128567; }
@@ -197,9 +200,8 @@ html[data-brand-assets-mode="full"] .tr-mascot:is(.is-ready, :not(:has(.tr-still
 .tr-panel .tr-row.is-low { --tr-tint: #b06b16; } .tr-panel .tr-row.is-critical { --tr-tint: #c43d51; }
 .tr-panel .tr-ring-wrap,.tr-initial { width: 21px; height: 21px; color: var(--tr-tint); border-radius: 50%; justify-content: center; }
 html[data-color-scheme="dark"] :is(.tr-panel .tr-ring-wrap,.tr-initial) { color: color-mix(in srgb,var(--tr-tint) 52%,white); }
-.tr-panel .tr-ring-svg { flex: none; width: 116%; height: 116%; } .tr-panel .tr-ring-track { stroke: var(--tr-faint); stroke-opacity: 1; }
+.tr-panel .tr-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; } .tr-panel .tr-ring-track { stroke: var(--tr-faint); stroke-opacity: 1; }
 .tr-panel .tr-ring-svg .tr-ring-arc { stroke: currentColor; stroke-opacity: 1; transition: none; }
-.tr-panel .is-budget .tr-ring-track { stroke-dasharray: 2 2.12; }
 .tr-panel .tr-glyph { font: 600 11px/1 var(--tr-numbers); opacity: 1; }
 .tr-panel .tr-ring-sweep,.tr-panel .is-unmetered svg { display: none; }
 .tr-panel .is-unmetered .tr-ring-wrap,.tr-initial { background: color-mix(in srgb,currentColor 10%,transparent); }
