@@ -4,19 +4,23 @@ Use a local filesystem and Python 3.11 or later. The mailbox CLI needs only the 
 
 ## Verify the download / 验证安装
 
-在新目录从[同一发行页](https://github.com/avalon-relaydesk/relaydesk/releases/tag/v3.5.4)下载 Linux 包和 SHA256SUMS.txt。先核对校验值。若不一致请停止。安装包没有签名。不要覆盖正在运行的服务或已有的邮箱。
+在新目录从[同一发行页](https://github.com/avalon-relaydesk/relaydesk/releases/tag/v3.5.5)下载 Linux 包和 SHA256SUMS.txt。先核对校验值。若不一致请停止。安装包没有签名。不要覆盖正在运行的服务或已有的邮箱。
 
 ```sh
 set -eu
-pkg=Avalon-RelayDesk-3.5.4-Linux-x86_64-CLI.tar.gz
+pkg=Avalon-RelayDesk-3.5.5-Linux-x86_64-CLI.tar.gz
 grep -F "  $pkg" SHA256SUMS.txt | sha256sum --check --strict -
 tar -xzf "$pkg"
-cd Avalon-RelayDesk-3.5.4
+cd Avalon-RelayDesk-3.5.5
 python3 -I -B avalon.py --version
 python3 -I -B avalon.py self-test
 ```
 
 A successful test prints `status=ok`, `mode=synthetic`, `event=inotify` and `reply=verified` as JSON. The local measurement `event_us` includes file publication, notification and verification. It excludes network transit and model response time. The temporary mailbox is deleted on exit.
+
+### 已有 Linux 图形工作台的桌面图标
+
+CLI 自测无须安装桌面启动项。已单独部署 [GTK 工作台](../desktop/README.md) 的用户，请核对应用菜单中 Avalon 的启动路径和图标路径。先备份自定义的 `~/.local/share/applications/avalon.desktop`，再从长期保留的工作台目录运行 `python3 desktop/avalon_native.py --install-desktop` 更新当前用户的菜单项。桌面另存的旧快捷方式需要单独检查。请勿将启动路径指向临时解压目录。
 
 ### 已有工作台升级后只显示占位图
 

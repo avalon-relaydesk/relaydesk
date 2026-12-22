@@ -1,6 +1,6 @@
 [package]
 name = "avalon-desktop"
-version = "3.5.4"
+version = "3.5.5"
 description = "Avalon · Together, Further. Native Tauri v2 desktop shell for RelayDesk."
 authors = ["Avalon Contributors"]
 edition = "2021"

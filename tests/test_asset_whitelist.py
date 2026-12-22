@@ -690,10 +690,10 @@ class SyncScriptAndPortableBundleTests(unittest.TestCase):
 
     def test_portable_bundle_includes_avalon_ico_and_verifies_required_brand_sha256(self) -> None:
         with tempfile.TemporaryDirectory(prefix="avalon-bundle-ico-") as tmp:
-            out_zip = Path(tmp) / "Avalon-Windows-Portable-v3.5.4.zip"
+            out_zip = Path(tmp) / "Avalon-Windows-Portable-v3.5.5.zip"
             meta = windows_avalon_bundle.build_portable_bundle(out_zip, root=REPO_ROOT, default_form="traveler")
             self.assertTrue(meta["ok"])
-            self.assertEqual(meta["version"], "3.5.4")
+            self.assertEqual(meta["version"], "3.5.5")
 
             verified = windows_avalon_bundle.verify_bundle_zip(out_zip)
             self.assertTrue(verified["ok"], verified["issues"])

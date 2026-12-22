@@ -1,6 +1,6 @@
 # Avalon Desktop (`desktop/`)
 
-Native desktop client for **Avalon RelayDesk** (`io.relaydesk.desktop`, v3.5.4) — built on **Tauri v2** (Rust + WKWebView on macOS / WebKitGTK on Linux / WebView2 on Windows, zero Electron overhead), plus a **zero-compile native Linux launcher** (`avalon_native.py`) for immediate GTK 3 + WebKit2 4.1 use.
+Native desktop client for **Avalon RelayDesk** (`io.relaydesk.desktop`, v3.5.5) — built on **Tauri v2** (Rust + WKWebView on macOS / WebKitGTK on Linux / WebView2 on Windows, zero Electron overhead), plus a **zero-compile native Linux launcher** (`avalon_native.py`) for immediate GTK 3 + WebKit2 4.1 use.
 
 ## Features
 
@@ -160,7 +160,7 @@ Available to bundled splash and `http://127.0.0.1:*` via `window.__TAURI__.core.
 | Command | Arguments | Returns |
 | --- | --- | --- |
 | `check_relay_health` | `{ port?: number }` | `{ ok, reachable, authenticated, host, port, url, status_code, latency_ms, state, message }` |
-| `get_desktop_info` | `{}` | `{ runtime: "tauri-v2", os, arch, version: "3.5.4", relay_port, relay_url, frameless, theme, island_supported, pet_supported, minimize_to_island }` |
+| `get_desktop_info` | `{}` | `{ runtime: "tauri-v2", os, arch, version: "3.5.5", relay_port, relay_url, frameless, theme, island_supported, pet_supported, minimize_to_island }` |
 | `set_relay_port` | `{ port: number }` | Updated `DesktopInfo` (loopback `127.0.0.1` only) |
 | `start_local_relay` | `{}` | `{ started, method, port, message }` |
 | `open_quick_panel` | `{}` | `boolean` (shows and focuses 420x620 quick panel) |

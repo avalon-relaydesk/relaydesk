@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import closing
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sqlite3
 import subprocess
 import sys
@@ -182,14 +182,15 @@ class WindowsSchedulerResilienceTests(unittest.TestCase):
 
 class WindowsAdaptersAndDiscussionTests(unittest.TestCase):
     def test_probe_env_preserves_windows_essentials_and_strips_secrets(self):
+        profile = PureWindowsPath(tempfile.gettempdir()) / "Sample Profile"
         fake_env = {
             "PATH": r"C:\Windows\System32",
             "SystemRoot": r"C:\Windows",
             "COMSPEC": r"C:\Windows\System32\cmd.exe",
             "PATHEXT": ".COM;.EXE;.BAT;.CMD",
-            "USERPROFILE": r"C:\Users\alice",
-            "APPDATA": r"C:\Users\alice\AppData\Roaming",
-            "LOCALAPPDATA": r"C:\Users\alice\AppData\Local",
+            "USERPROFILE": str(profile),
+            "APPDATA": str(profile / "AppData" / "Roaming"),
+            "LOCALAPPDATA": str(profile / "AppData" / "Local"),
             "OPENAI_API_KEY": "fixture-placeholder-api-key-value",
             "RELAY_TOKEN": "fixture-placeholder-relay-token",
         }
@@ -255,6 +256,7 @@ class WindowsAdaptersAndDiscussionTests(unittest.TestCase):
         self.assertIn("plan", captured["cmd"])
 
         # On Windows, antigravity must pass prompt via stdin (`-p -`) instead of unsafe `-p=<prompt>`.
+        shim = PureWindowsPath(tempfile.gettempdir()) / "Sample Profile" / "AppData" / "Roaming" / "npm" / "agy.cmd"
         win_seen = {}
 
         def fake_win_agy(cmd, **kwargs):
@@ -268,7 +270,7 @@ class WindowsAdaptersAndDiscussionTests(unittest.TestCase):
             patch.object(discussion.os, "name", "nt"),
             patch.object(discussion, "Path", HOST_PATH),
             patch.object(fs_compat, "Path", HOST_PATH),
-            patch("desk.discussion.shutil.which", return_value=r"C:\Users\Alice Smith\AppData\Roaming\npm\agy.cmd"),
+            patch("desk.discussion.shutil.which", return_value=str(shim)),
             patch.dict(os.environ, {"COMSPEC": r"C:\Windows\System32\cmd.exe"}),
             patch("desk.discussion.subprocess.run", side_effect=fake_win_agy),
         ):
@@ -496,7 +498,7 @@ class OpsAndPortableBundleTests(unittest.TestCase):
 
     def test_windows_avalon_bundle_build_integrity_and_zero_secrets(self):
         with tempfile.TemporaryDirectory(prefix="v31-bundle-") as tmp:
-            out_zip = Path(tmp) / "Avalon-Windows-Portable-v3.5.4.zip"
+            out_zip = Path(tmp) / "Avalon-Windows-Portable-v3.5.5.zip"
             meta = windows_avalon_bundle.build_portable_bundle(
                 out_zip,
                 root=REPO_ROOT,
@@ -600,10 +602,10 @@ class OpsAndPortableBundleTests(unittest.TestCase):
         cargo = (tauri_dir / "Cargo.toml").read_text(encoding="utf-8")
         relay_rs = (tauri_dir / "src" / "relay.rs").read_text(encoding="utf-8")
 
-        self.assertEqual(conf["version"], "3.5.4")
-        self.assertEqual(pkg["version"], "3.5.4")
-        self.assertIn('version = "3.5.4"', cargo)
-        self.assertIn('APP_VERSION: &str = "3.5.4"', relay_rs)
+        self.assertEqual(conf["version"], "3.5.5")
+        self.assertEqual(pkg["version"], "3.5.5")
+        self.assertIn('version = "3.5.5"', cargo)
+        self.assertIn('APP_VERSION: &str = "3.5.5"', relay_rs)
         self.assertNotIn("python3", conf["build"]["beforeBuildCommand"])
         self.assertIn("desk.service", relay_rs)
         self.assertIn("--auto-discover-agents", relay_rs)

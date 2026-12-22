@@ -317,7 +317,7 @@ def build_signed_local_agent_card(
     state_dir: str | Path | None = None,
     *,
     ed25519_priv: Any = None,
-    version: str = "3.5.4",
+    version: str = "3.5.5",
 ) -> dict[str, Any]:
     """Build and sign a compact, privacy-scrubbed AgentCard for heartbeat & pairing exchange."""
     tags: list[str] = ["avalon", local_node.form_id]
@@ -356,7 +356,7 @@ def build_signed_local_agent_card(
         "display_name": display[:80],
         "role_title": role_title[:80],
         "os_family": str(local_node.os_family or "")[:32],
-        "version": str(version or "3.5.4")[:32],
+        "version": str(version or "3.5.5")[:32],
         "local_agents": agent_ids,
         "skills": [
             {

@@ -1,6 +1,6 @@
 # Building the Windows x64 packages
 
-The source for the Windows 3.5.4 release is the [v3.5.4 tag](https://github.com/avalon-relaydesk/relaydesk/tree/v3.5.4). See [Windows downloads](windows-download.md) for end-user instructions. A rebuild can differ in timestamps and compiler metadata. This guide describes the standalone packaging route. The separate cross-platform release workflows stay gated.
+The source for the Windows 3.5.5 release is the [v3.5.5 tag](https://github.com/avalon-relaydesk/relaydesk/tree/v3.5.5). See [Windows downloads](windows-download.md) for end-user instructions. A rebuild can differ in timestamps and compiler metadata. This guide describes the standalone packaging route. The separate cross-platform release workflows stay gated.
 
 ## Inputs
 

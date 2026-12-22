@@ -6,15 +6,15 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Try a handoff](#try-it-locally) · [Connect an agent](docs/avalon-mcp-handoff.md) · [Help and feedback](docs/community.md)
 
-[![Download Windows x64 Setup · v3.5.4](docs/windows-x64.svg)](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.4/Avalon-RelayDesk-3.5.4-Windows-x64-Setup.exe)
+[![Download Windows x64 Setup · v3.5.5](docs/windows-x64.svg)](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.5/Avalon-RelayDesk-3.5.5-Windows-x64-Setup.exe)
 
-**[Portable ZIP](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.4/Avalon-RelayDesk-3.5.4-Windows-x64-Portable.zip)** · [Install guide](docs/windows-download.md#english) · [SHA-256](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.4/SHA256SUMS.txt) · [Release notes](https://github.com/avalon-relaydesk/relaydesk/releases/tag/v3.5.4)
+**[Portable ZIP](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.5/Avalon-RelayDesk-3.5.5-Windows-x64-Portable.zip)** · [Install guide](docs/windows-download.md#english) · [SHA-256](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.5/SHA256SUMS.txt) · [Release notes](https://github.com/avalon-relaydesk/relaydesk/releases/tag/v3.5.5)
 
-**[Linux x86-64 CLI](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.4/Avalon-RelayDesk-3.5.4-Linux-x86_64-CLI.tar.gz)** · [Mailbox events and self-test](docs/linux-cli.md) · [Join a handoff](docs/desktop-reply-series.md)
+**[Linux x86-64 CLI](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.5/Avalon-RelayDesk-3.5.5-Linux-x86_64-CLI.tar.gz)** · [Mailbox events and self-test](docs/linux-cli.md) · [Join a handoff](docs/desktop-reply-series.md)
 
 Windows 10/11 x64 · Python included · Requires WebView2 · Unsigned build
 
-Both Windows packages include the complete desktop artwork. The source checkout runs with fallback visuals. See [desktop reply receipts and requirements](docs/RELEASE_3_5_4.md).
+Both Windows packages include the complete desktop artwork. The source checkout runs with fallback visuals. See [desktop reply receipts and requirements](docs/RELEASE_3_5_5.md).
 
 Avalon RelayDesk is a local-first workspace for multi-agent orchestration. Connect Codex, Claude Code, Google Antigravity (agy), OpenCode and Gemini CLI through MCP. See what one agent handed to the next, open the receiving agent's task and correct it while work is still in progress.
 
@@ -63,7 +63,7 @@ The owner and designated recipient can read guidance. The shared thread records 
 
 ## Run it on your terms
 
-Use the web console or the 3.5.4 desktop shell. Inspect the source, destination and acceptance criteria of a handoff, follow receipts, and open the active agent's task window to send a correction. Local gateway controls include routing groups, per-run budgets, opt-in external integrations and masking for tool arguments. See [model gateway configuration](docs/model-gateway.md), [community setup](docs/community.md) and the [license map](docs/LICENSE_OVERVIEW.md).
+Use the web console or the 3.5.5 desktop shell. Inspect the source, destination and acceptance criteria of a handoff, follow receipts, and open the active agent's task window to send a correction. Local gateway controls include routing groups, per-run budgets, opt-in external integrations and masking for tool arguments. See [model gateway configuration](docs/model-gateway.md), [community setup](docs/community.md) and the [license map](docs/LICENSE_OVERVIEW.md).
 
 **Data boundaries.** Bring your own provider credentials (BYOK). Check each provider's ToS before use. Remote models receive the requests you route to them. The local quota reader scans supported CLI usage files by default. Set `local_scan_enabled` to `false` to turn off this reader. Use `AVALON_BRAND_ASSETS=minimal` for the minimal visual mode. OpenAI, Anthropic, Google, Cursor and GitHub are third-party names. Their inclusion indicates compatibility or examples only.
 
@@ -104,7 +104,7 @@ Sample identities and projects are fictional. Use a fresh local state directory 
 
 An acknowledgment confirms receipt. Check the actual diff and tests to verify the correction.
 
-[What's new in 3.5.4](docs/RELEASE_3_5_4.md) · [Brand placements, engineering partnerships and individual support](docs/SPONSORS.md). Owners can copy an email template in Settings → Partnerships.
+[What's new in 3.5.5](docs/RELEASE_3_5_5.md) · [Brand placements, engineering partnerships and individual support](docs/SPONSORS.md). Owners can copy an email template in Settings → Partnerships.
 
 - [Set up MCP handoffs](docs/avalon-mcp-handoff.md). The task window is inside Avalon. Subscribed clients can receive live notifications. Other clients should re-read the handoff at checkpoints. A local adapter is available for a bound, active Codex turn. Guidance cannot automatically undo tool calls that have already run.
 - [Explore the architecture](docs/architecture.md). Use roundtables to weigh competing plans and assign a decision to one recipient. See [agent integrations](docs/agent-ecosystem.md) and [cross-device handoffs](docs/cloud-handoff.md).
