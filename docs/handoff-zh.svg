@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="316" viewBox="0 0 1080 316" role="img" aria-labelledby="title description">
+  <title id="title">Atlas · 在任务交接后纠偏</title>
+  <desc id="description">后端把布局任务交给前端。机主补充窄屏条件并要求保留接口，接手方确认收到。</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".35"><stop stop-color="#101e38"/><stop offset="1" stop-color="#0b101c"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#335bba" stop-opacity=".43"/><stop offset="1" stop-color="#294675" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#f0f5ff}
+    .caption{font-size:18px;fill:#b1c4e4}.body{font-size:22px;font-weight:500}.head{font-size:23px;font-weight:650}
+    .ok{font-size:18px;fill:#76e7cf;font-weight:600}.pending{opacity:0}.trace{stroke-dasharray:6 8}
+    @media (prefers-reduced-motion:no-preference){
+      .trace{animation:move 2s linear 4}
+      .change{animation:send 8s ease both}
+      .confirmed{animation:ack 8s ease both}
+      .pending{animation:wait 8s ease both}
+    }
+    @keyframes move{to{stroke-dashoffset:-56}}
+    @keyframes send{0%{opacity:.9;transform:translateY(6px)}12%,100%{opacity:1;transform:translateY(0)}}
+    @keyframes ack{0%,34%{opacity:0}40%,100%{opacity:1}}
+    @keyframes wait{0%,29%{opacity:1}34%,100%{opacity:0}}
+  </style>
+  <rect width="1080" height="316" rx="19" fill="url(#night)"/>
+  <ellipse cx="207" cy="163" rx="267" ry="153" fill="url(#halo)"/>
+  <g fill="none" stroke="#7299df" stroke-opacity=".23">
+    <ellipse cx="213" cy="151" rx="174" ry="65" transform="rotate(-13 213 151)"/>
+    <ellipse cx="213" cy="151" rx="163" ry="83" transform="rotate(12 213 151)"/>
+  </g>
+  <text x="32" y="42" class="head">Atlas</text>
+  <text x="102" y="41" class="caption">/　本地模拟</text>
+  <circle cx="88" cy="151" r="30" fill="#1c3763" stroke="#7baaff"/>
+  <circle cx="338" cy="151" r="30" fill="#133f44" stroke="#71ddc1"/>
+  <g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke="#acccff" d="m77 143 9 8-9 8m12 0h10"/>
+    <path stroke="#8bedcf" d="M326 141h24v20h-24zM326 147h24m-16 0v14"/>
+    <path stroke="#90b5ff" d="M122 151h178" class="trace"/>
+    <path stroke="#90b5ff" d="m291 143 10 8-10 8"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="214" y="132" class="caption">交接</text>
+    <text x="88" y="222" class="body">后端</text><text x="338" y="222" class="body">前端</text>
+    <text x="214" y="277" class="body">修复按钮错位</text>
+  </g>
+  <rect x="427" y="23" width="630" height="270" rx="14" fill="#171f2e" stroke="#384762"/>
+  <text x="454" y="64" class="head">执行窗口</text>
+  <text x="1028" y="63" text-anchor="end" class="caption">前端 · 已接手</text>
+  <path stroke="#36445c" d="M453 84H1030M453 181H1030"/>
+  <text class="caption" x="454" y="117">补充信息</text>
+  <text class="body" x="454" y="154">屏宽 390 像素、按钮文字较长时才会错位。</text>
+  <g class="change">
+    <text x="454" y="215" style="fill:#f3cb8c;font-weight:600;font-size:18px">纠正方向</text>
+    <text x="454" y="256" class="body">保留现有接口，只改工具栏的换行规则。</text>
+  </g>
+  <text x="1028" y="215" text-anchor="end" class="caption pending">待执行方确认</text>
+  <g class="confirmed">
+    <text x="1028" y="215" text-anchor="end" class="ok">执行方已收悉</text>
+    <path d="m896 207 6 6 12-14" fill="none" stroke="#76e7cf" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

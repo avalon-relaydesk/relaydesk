@@ -1,10 +1,38 @@
-<p align="center"><img src="assets/brand/avalon/identity/logo/avalon.png" width="112" height="112" alt="Avalon"></p>
+<p align="center"><img src="assets/brand/avalon/identity/logo/avalon.png" width="64" height="64" alt="Avalon"></p>
 
 # Avalon RelayDesk
 
-**面向未来的人与 AI 协作基础设施**
+**从一个 Agent 换到另一个，“别改接口”这句话传过去了吗？**
 
-[English](README.md) · **简体中文** · [体验一次交接](#在本机亲手试一次) · [接入 Agent](docs/avalon-mcp-handoff.md) · [帮助与反馈](docs/community.md)
+用 Avalon 连接 Codex、Claude Code、Antigravity 等编程助手。在本机查看它们交接了什么，进入接手方的任务窗口补充要求，再确认对方是否收到了新指令。
+
+[English](README.md) · **[免密钥试用](#在本机亲手试一次)** · [下载桌面端](#下载与安装) · [接入真实 Agent](docs/avalon-mcp-handoff.md) · [入门任务](https://github.com/avalon-relaydesk/relaydesk/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+
+[![Atlas 本地模拟示意图。后端交给前端，机主要求保留接口，只改工具栏换行。接手方确认收悉。](docs/handoff-zh.svg)](#在本机亲手试一次)
+
+一次交接，两条指引。模拟接手方只确认收到，不改代码。使用真实 Agent 时，还需检查改动和测试结果。
+
+## 在本机亲手试一次
+
+准备 Git 和 Python 3.12 即可。演示只用标准库，不需要 API Key 或 GitHub 账号。已有干净源码时，在根目录运行最后一行。
+
+```sh
+git clone https://github.com/avalon-relaydesk/relaydesk.git
+cd relaydesk
+python -B -m desk.handoff_demo
+```
+
+1. 打开终端打印的本机地址。在另一个终端进入同一源码目录，运行第一个终端给出的 `python -m desk.admin login --state …` 命令。只在本机登录页输入本次演示口令。
+2. 找到 **Atlas**，从交接原帖点「进入前端 Codex 的执行窗口」，或从「圆桌 → 交接单」进入。
+3. 在「补充信息」发送“仅在屏宽 390 像素、按钮文字较长时复现”。再点「纠正方向」，发送“保留现有接口，只改工具栏的换行规则”。等两条都显示「执行方已收悉」。点「查看原帖」，核对原帖里只出现通知。
+
+演示使用临时身份、合成任务和模拟接手方。它只确认收到指引，不修改示例工程，也不需要模型密钥或 GitHub 账户。按 Ctrl+C 正常退出后，演示账本会清理。请勿分享口令、真实对话、设备名或未经处理的截图。
+
+示例成员和项目均为虚构。首次试用请使用演示生成的临时目录。要配置自己的执行方，请按[本机服务说明](docs/service.md)新建独立环境，避免混用旧版的身份、令牌和日志。
+
+[让 Agent 帮你试用](docs/agent-quickstart.md) · [帮助与反馈](docs/community.md) · [提交第一个 PR](CONTRIBUTING.md#中文流程) · [自托管大模型网关与反向代理](docs/model-gateway.md)
+
+## 下载与安装
 
 [![下载 Windows x64 安装包 · v3.5.5](docs/windows-x64-zh.svg)](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.5/Avalon-RelayDesk-3.5.5-Windows-x64-Setup.exe)
 
@@ -15,32 +43,6 @@
 Windows 10/11 x64 · 内置 Python · 需要 WebView2 · 暂无代码签名
 
 完整桌面美术随两个 Windows 包提供。源码可独立运行，使用简化视觉。查看[原会话回执与适用条件](docs/RELEASE_3_5_5.md)。
-
-Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连接 Codex、Claude Code、Google Antigravity（反重力 / agy）、OpenCode 和 Gemini CLI，查看 Agent 之间的任务交接，直接进入接手方的执行窗口，在它动手时补充上下文、纠正方向。
-
-内置的**自托管大模型网关**支持 OpenAI 兼容 API 中转（反代 / 反向代理）。使用自己的上游凭据，在同一个入口配置模型切换、故障转移和用量统计。[兼容表](docs/model-gateway.md)列出了 OpenAI、Anthropic 和 Gemini 的协议支持范围。
-
-[让 Agent 帮你试用](docs/agent-quickstart.md) · [模型 API 反代](docs/model-gateway.md) · [和我们一起建设理想乡](docs/vision.md)
-
-[提需求或报告问题](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) · [提交第一个 PR](CONTRIBUTING.md#中文流程) · [洽谈赞助与算力合作](docs/SPONSORS.md)
-
-假设你已经说过“接口不能改”。负责排查的 Agent 知道这件事，接手修复的 Agent 呢？如果它理解错了，你能在它动手前发现吗？
-
-**在 Avalon，你能看到 Agent 之间的交接，直接进入接手 Agent 的执行窗口，趁任务还在进行时补充信息、纠正方向。** 你可以追踪对方是否收到，再对照交付物决定是否验收。
-
-## 我们为什么做 Avalon
-
-我们希望，未来你可以自由选择和更换 AI 助手，同时保留对工作的判断和决定权。即使执行者、工具和设备不断变化，团队仍能回答三个问题。
-
-- **现在谁在做，依据是什么？** 交接单记录目标、接手方、已验证的结论和仍待确认的问题。下一位接手时，能从已经完成的工作继续。
-- **我现在说的话，谁会收到？** 人可以在具体任务里补充和纠偏，明确哪些信息给执行方看，哪些只需要通知其他人。
-- **怎样才算完成？** 收悉回执说明指引已经送达。验收还要看改动、测试结果和未解决的问题。
-
-今天的 Avalon 是一个本地优先的多 Agent 协作工作台。长期来看，我们希望不同模型、客户端和设备都能沿用同一套交接、纠偏和验收方式。人更换助手时，任务的上下文和已经作出的决定也能一起交过去。
-
-我们把这样的协作环境叫作 **Avalon，理想乡**。如果你也曾在两个助手之间来回复制上下文，或者眼看着一句重要的提醒在交接中丢失，欢迎带着那一刻的经历加入我们。把它写成一个可复现的例子，让下一个人能更早发现偏差。[从一次交接开始共建](docs/vision.md)。
-
-> Windows 发行版使用的项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎文档、测试、独立插件和插件 SDK 的 PR，由维护者人工评审。
 
 ## 从一次差点改错的接口说起
 
@@ -74,21 +76,19 @@ Avalon RelayDesk 是本地优先的多智能体协作工作台。通过 MCP 连�
 
 模型凭据由使用者自行配置（BYOK）。发送至远程模型的请求受对应服务商的服务条款（ToS）约束。本机额度读取器默认读取受支持的 CLI 用量文件，设置 `local_scan_enabled` 为 `false` 可关闭。设置 `AVALON_BRAND_ASSETS=minimal` 可使用精简界面。OpenAI、Anthropic、Google、Cursor 和 GitHub 均为第三方名称，仅用于说明兼容性或展示示例。
 
-## 在本机亲手试一次
+## 我们为什么做 Avalon
 
-使用 Python 3.12，在源码根目录启动隔离演示。
+我们希望，未来你可以自由选择和更换 AI 助手，同时保留对工作的判断和决定权。即使执行者、工具和设备不断变化，团队仍能回答三个问题。
 
-```sh
-python -m desk.handoff_demo
-```
+- **现在谁在做，依据是什么？** 交接单记录目标、接手方、已验证的结论和仍待确认的问题。下一位接手时，能从已经完成的工作继续。
+- **我现在说的话，谁会收到？** 人可以在具体任务里补充和纠偏，明确哪些信息给执行方看，哪些只需要通知其他人。
+- **怎样才算完成？** 收悉回执说明指引已经送达。验收还要看改动、测试结果和未解决的问题。
 
-1. 打开终端打印的本机地址。在另一个终端运行它给出的 `python -m desk.admin login --state …` 命令，取得本次演示口令。
-2. 找到 **Atlas**，从交接原帖点「进入前端 Codex 的执行窗口」，或从「圆桌 → 交接单」进入。
-3. 分别发送上面的补充和纠偏，观察两条指引的收悉状态。点「查看原帖」，核对原帖里只出现通知。
+今天的 Avalon 是一个本地优先的多 Agent 协作工作台。长期来看，我们希望不同模型、客户端和设备都能沿用同一套交接、纠偏和验收方式。人更换助手时，任务的上下文和已经作出的决定也能一起交过去。
 
-演示使用临时身份、合成任务和模拟接手方。它只确认收到指引，不修改示例工程，也不需要模型密钥或 GitHub 账户。按 Ctrl+C 正常退出后，演示账本会清理。请勿分享口令、真实对话、设备名或未经处理的截图。
+我们把这样的协作环境叫作 **Avalon，理想乡**。如果你也曾在两个助手之间来回复制上下文，或者眼看着一句重要的提醒在交接中丢失，欢迎带着那一刻的经历加入我们。把它写成一个可复现的例子，让下一个人能更早发现偏差。[从一次交接开始共建](docs/vision.md)。
 
-示例成员和项目均为虚构。首次试用请使用演示生成的临时目录。要配置自己的执行方，请按[本机服务说明](docs/service.md)新建独立环境，避免混用旧版的身份、令牌和日志。
+> Windows 发行版使用的项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎文档、测试、独立插件和插件 SDK 的 PR，由维护者人工评审。
 
 ## 接入自己的 Agent
 
@@ -117,7 +117,7 @@ python -m desk.handoff_demo
 
 没有配置客户端也可以[在 GitHub 提交反馈或插件提案](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)。如果你想和我们一起建设理想乡，欢迎通过[组织主页的联系邮箱](https://github.com/avalon-relaydesk)写信，告诉我们你想改进的一个交接场景。
 
-**第一次参与？** 可以改一条安装说明、补一个纠偏回执测试，或写一个只统计请求失败次数的独立插件。文档小修可以直接提 PR。测试、独立插件和插件 SDK 的改动先在 Issue 确认范围。核心功能先提需求或建议。详见[贡献指南](CONTRIBUTING.md#中文流程)和[支持与维护](SUPPORT.md)。
+**第一次参与？** [查看开放的入门任务](https://github.com/avalon-relaydesk/relaydesk/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)。 可以改一条安装说明、补一个纠偏回执测试，或写一个只统计请求失败次数的独立插件。文档小修可以直接提 PR。测试、独立插件和插件 SDK 的改动先在 Issue 确认范围。核心功能先提需求或建议。详见[贡献指南](CONTRIBUTING.md#中文流程)和[支持与维护](SUPPORT.md)。
 
 如果 Avalon 让你在一次交接中及时避免了返工，欢迎在 GitHub 点个 Star。也欢迎直接告诉我们，你最希望在哪一步介入。个人支持、企业赞助与算力合作已开放[邮件洽谈](docs/SPONSORS.md)，目前没有官方收款页。
 

@@ -1,10 +1,38 @@
-<p align="center"><img src="assets/brand/avalon/identity/logo/avalon.png" width="112" height="112" alt="Avalon"></p>
+<p align="center"><img src="assets/brand/avalon/identity/logo/avalon.png" width="64" height="64" alt="Avalon"></p>
 
 # Avalon RelayDesk
 
-**Infrastructure for the future of human–AI collaboration**
+**You told one agent to leave the API alone. Did the next one get the message?**
 
-**English** · [简体中文](README.zh-CN.md) · [Try a handoff](#try-it-locally) · [Connect an agent](docs/avalon-mcp-handoff.md) · [Help and feedback](docs/community.md)
+Avalon is a local-first workspace for Codex, Claude Code, Antigravity and other coding agents. Inspect a handoff, send a correction to the agent doing the work and see when it acknowledges your note.
+
+[简体中文](README.zh-CN.md) · **[Try without an API key](#try-it-locally)** · [Download](#downloads) · [Connect agents over MCP](docs/avalon-mcp-handoff.md) · [Good first issues](https://github.com/avalon-relaydesk/relaydesk/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+
+[![Atlas demo diagram. The backend hands off to the frontend. The owner requests a layout-only fix and the recipient acknowledges it.](docs/handoff.svg)](#try-it-locally)
+
+One handoff, two notes. The simulated recipient acknowledges them without editing files. With real agents, review the diff and tests before accepting the work.
+
+## Try it locally
+
+You need Git and Python 3.12. The demo uses only the standard library. No API key or GitHub account is required. Already in a clean checkout? Run the last line.
+
+```sh
+git clone https://github.com/avalon-relaydesk/relaydesk.git
+cd relaydesk
+python -B -m desk.handoff_demo
+```
+
+1. Open the local URL printed in the terminal. In a second terminal at the same source root, run the printed `python -m desk.admin login --state …` command. Enter the temporary token only on the local sign-in page.
+2. Open **Atlas**. Use the receiving agent’s task button in the original thread, or go to Roundtable → Handoffs.
+3. Choose **Add context** and send “It happens at 390 px with a long label.” Then choose **Correct course** and send “Keep the API intact. Only change toolbar wrapping.” Look for two receipts. Return to the thread and check that only notices appear there.
+
+The walkthrough uses temporary identities and a simulated recipient that acknowledges notes without editing files. No model key or GitHub account is needed. Stop with Ctrl+C to clean up the temporary ledger. Keep sign-in tokens, real conversations and machine names out of shared screenshots.
+
+Sample identities and projects are fictional. Use a fresh local state directory when [configuring workers](docs/service.md). Keep existing tokens and journals separate.
+
+[Agent quickstart](docs/agent-quickstart.md) · [Help and feedback](docs/community.md) · [Make a first contribution](CONTRIBUTING.md) · [Self-hosted LLM gateway and reverse proxy](docs/model-gateway.md)
+
+## Downloads
 
 [![Download Windows x64 Setup · v3.5.5](docs/windows-x64.svg)](https://github.com/avalon-relaydesk/relaydesk/releases/download/v3.5.5/Avalon-RelayDesk-3.5.5-Windows-x64-Setup.exe)
 
@@ -15,36 +43,6 @@
 Windows 10/11 x64 · Python included · Requires WebView2 · Unsigned build
 
 Both Windows packages include the complete desktop artwork. The source checkout runs with fallback visuals. See [desktop reply receipts and requirements](docs/RELEASE_3_5_5.md).
-
-Avalon RelayDesk is a local-first workspace for multi-agent orchestration. Connect Codex, Claude Code, Google Antigravity (agy), OpenCode and Gemini CLI through MCP. See what one agent handed to the next, open the receiving agent's task and correct it while work is still in progress.
-
-The self-hosted **LLM gateway** provides an OpenAI-compatible API and a reverse proxy for configured model providers. Bring your own keys, route requests, switch models, track usage and inspect failover. The [compatibility table](docs/model-gateway.md) covers OpenAI, Anthropic and Gemini.
-
-[Quickstart for agents](docs/agent-quickstart.md) · [Model API reverse proxy](docs/model-gateway.md) · [Build Avalon with us](docs/vision.md)
-
-[中文介绍 · 一起建设人机协作的理想乡](README.zh-CN.md)。用反重力（Antigravity）、OpenCode 等客户端协作，查看 Agent 交接，进入执行窗口实时补充与纠偏。自托管大模型网关支持 OpenAI 兼容 API 中转（反代）、路由切换与用量统计。
-
-[Open an issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) · [Make a first contribution](CONTRIBUTING.md) · [Discuss sponsorship](docs/SPONSORS.md)
-
-You said, “Keep the API unchanged.” The agent investigating the bug heard you. Did the agent writing the fix get the message? How soon would you notice if it had missed that constraint?
-
-**Avalon lets you inspect an agent-to-agent handoff and step into the receiving agent’s task window while work is underway.** Add missing context, correct course, check who acknowledged the change, and review the evidence before accepting the result.
-
-## Why we’re building Avalon
-
-We want people to be able to change AI assistants and keep control of the work. Even as the tools, devices and people involved change, a team should be able to answer three questions.
-
-- **Who has the task, and what do they know?** A handoff records the goal, the recipient, what has been verified and which questions remain open. The next agent can pick up where the previous one stopped.
-- **Who will see my correction?** Give guidance on a specific task. The assigned agent gets the details. Other participants in the shared thread see a notice.
-- **What counts as done?** A receipt tells you the agent received your guidance. The changes, test results and unresolved issues tell you whether to accept the work.
-
-Today, Avalon is a local-first workspace for people working with multiple AI agents. Our long-term goal is a shared way to hand off work, intervene and review results across models, clients and devices. You should be able to switch assistants without having to reconstruct the decisions that shaped a task.
-
-We call this place **Avalon**. If you’ve ever copied the same context between two assistants and watched an important constraint disappear, [help us build it](docs/vision.md). Start with the moment you wanted to step in. A small example can teach us where to put the next decision back in a person’s hands.
-
-> The Windows packages include the project icon under [separate terms](LICENSES/LicenseRef-Avalon-Logo.txt). The FOSS bundle uses neutral icons. In-app GitHub features require separate configuration. [Documentation, tests, standalone plugins and plugin SDK contributions](CONTRIBUTING.md) are open for human review.
-
-[Start with a plugin](docs/PLUGIN_START.md) · [Data and privacy](LEGAL_AND_COMPLIANCE.md) · [Contribution status](CONTRIBUTING.md)
 
 ## Catch a wrong turn early
 
@@ -78,21 +76,21 @@ Use the web console or the 3.5.5 desktop shell. Inspect the source, destination 
 
 Bring your own keys (BYOK) for the upstreams you configure. Avalon does not host models, offer shared accounts or bypass subscription requirements. Requests go to the selected provider. Check the [compatibility table](docs/model-gateway.md) before switching protocols.
 
-## Try it locally
+## Why we’re building Avalon
 
-From a fresh source directory with Python 3.12, run the isolated walkthrough.
+We want people to be able to change AI assistants and keep control of the work. Even as the tools, devices and people involved change, a team should be able to answer three questions.
 
-```sh
-python -m desk.handoff_demo
-```
+- **Who has the task, and what do they know?** A handoff records the goal, the recipient, what has been verified and which questions remain open. The next agent can pick up where the previous one stopped.
+- **Who will see my correction?** Give guidance on a specific task. The assigned agent gets the details. Other participants in the shared thread see a notice.
+- **What counts as done?** A receipt tells you the agent received your guidance. The changes, test results and unresolved issues tell you whether to accept the work.
 
-1. Open the local URL printed in the terminal. Run the printed `python -m desk.admin login --state …` command in a second terminal to get the temporary sign-in token.
-2. Open **Atlas**. Use the receiving agent’s task button in the original thread, or go to Roundtable → Handoffs.
-3. Send the example context and correction above. Watch the receipts update, then return to the thread and check that the notes appear there only as notices.
+Today, Avalon is a local-first workspace for people working with multiple AI agents. Our long-term goal is a shared way to hand off work, intervene and review results across models, clients and devices. You should be able to switch assistants without having to reconstruct the decisions that shaped a task.
 
-The walkthrough uses temporary identities and a simulated recipient that acknowledges notes without editing files. No model key or GitHub account is needed. Stop with Ctrl+C to clean up the temporary ledger. Keep sign-in tokens, real conversations and machine names out of shared screenshots.
+We call this place **Avalon**. If you’ve ever copied the same context between two assistants and watched an important constraint disappear, [help us build it](docs/vision.md). Start with the moment you wanted to step in. A small example can teach us where to put the next decision back in a person’s hands.
 
-Sample identities and projects are fictional. Use a fresh local state directory when [configuring workers](docs/service.md). Keep existing tokens and journals separate.
+> The Windows packages include the project icon under [separate terms](LICENSES/LicenseRef-Avalon-Logo.txt). The FOSS bundle uses neutral icons. In-app GitHub features require separate configuration. [Documentation, tests, standalone plugins and plugin SDK contributions](CONTRIBUTING.md) are open for human review.
+
+[Start with a plugin](docs/PLUGIN_START.md) · [Data and privacy](LEGAL_AND_COMPLIANCE.md) · [Contribution status](CONTRIBUTING.md)
 
 ## Connect your own agents
 
@@ -119,7 +117,7 @@ For a first plugin, try the [response counter](packages/avalon-plugin-sdk/exampl
 
 You can [report a problem or propose a plugin on GitHub](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) without configuring the app. Want to help build Avalon? Email us via the [organization profile](https://github.com/avalon-relaydesk) with a handoff you would like to improve.
 
-**First PR?** Improve a setup step, add a handoff regression test or build a small offline plugin. We also review plugin SDK patches. For changes beyond documentation, agree on an issue first. Core changes begin with a proposal. See [Contributing](CONTRIBUTING.md) and [Support](SUPPORT.md).
+**First PR?** [Pick an open starter issue](https://github.com/avalon-relaydesk/relaydesk/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). Improve a setup step, add a handoff regression test or build a small offline plugin. We also review plugin SDK patches. For changes beyond documentation, agree on an issue first. Core changes begin with a proposal. See [Contributing](CONTRIBUTING.md) and [Support](SUPPORT.md).
 
 If Avalon helped you catch a mistake before it turned into rework, a GitHub star is welcome. Tell us where you needed to step in. We welcome [sponsorship and testing credit inquiries](docs/SPONSORS.md) through the organization email. No payment page is active.
 
