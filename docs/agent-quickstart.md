@@ -30,7 +30,17 @@ Expect exit code 0 and `OK`. This tests a disposable relay on loopback. If the e
 python -B -m desk.handoff_demo
 ```
 
-1. Open the printed `http://127.0.0.1` address with its assigned port. Keep the demo running. In a second terminal at the same source root, the owner can run the printed `python -m desk.admin login --state …` command and enter the temporary token locally. Never paste the token into chat or logs.
+1. **Terminal A** keeps the demo running. Open the local address it prints in your browser and find the line starting with `python -m desk.admin login --state`.
+
+   **Terminal B** uses the same checkout and Python environment. Run the full command printed by Terminal A, including its quoted path. Terminal B displays the temporary token. Enter it only in the local browser sign-in form.
+
+   If Terminal A closes, restart the demo, open the newly printed address, run the new login command in Terminal B, and sign in with the new token. Use placeholders in guides and keep tokens and local paths out of pull requests, chat, and logs. Do not stop Terminal A yet, because the demo and its temporary token live there.
+
+   **中文：** 终端 A 保持演示运行，在浏览器中打开它打印的本地地址，并找到以 `python -m desk.admin login --state` 开头的那一行。
+
+   终端 B 使用同一源码目录和 Python 环境，完整运行终端 A 打印的命令，包括带引号的路径。终端 B 会显示临时令牌，只在本地浏览器登录表单中输入该令牌。
+
+   如果终端 A 关闭，重启演示，打开新打印的地址，在终端 B 中运行新的登录命令，并使用新令牌登录。指南中使用占位符，不要把令牌或本地路径放入 PR、聊天或日志中。
 2. 打开 **Atlas → 圆桌 → 交接单**，检查 `backend` 交给 `frontend` 的目标与材料。进入接手方的执行窗口，补充“仅窄屏长标题会错位”，再纠偏“只改布局，保留接口”。
 3. Check both receipts in the receiving agent’s task window. The original thread shows notices. An acknowledgement means the note was received. It does not prove that a fix was made.
 4. Press Ctrl+C in the first terminal to stop and clean up. Report the Python version, test outcome and which steps you actually observed. Distinguish a passing test from a manual walkthrough.
