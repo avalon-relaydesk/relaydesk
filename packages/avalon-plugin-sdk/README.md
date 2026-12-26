@@ -69,9 +69,10 @@ from examples.response_counter import create_plugin
 plugin = create_plugin({})
 result = {"data": [1, 2]}
 print(plugin.status())  # {'after_response_calls': 0}
-plugin.after_response(None, result)
-print(result)  # {'data': [1, 2]}
-plugin.after_response(None, result)
+returned = plugin.after_response(None, result)
+print(returned is result, result)  # True {'data': [1, 2]}
+returned = plugin.after_response(None, result)
+print(returned is result, result)  # True {'data': [1, 2]}
 print(plugin.status())  # {'after_response_calls': 2}
 print(create_plugin({}).status())  # {'after_response_calls': 0}
 ```
