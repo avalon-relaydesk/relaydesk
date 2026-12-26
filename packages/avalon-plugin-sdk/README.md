@@ -55,3 +55,22 @@ add these fields to the existing gateway configuration.
 Plugins run inside the gateway. A module can access sensitive data, including
 upstream authorization headers. Never load unreviewed code. Use
 `--disable-external-plugins` to block external loading before module execution.
+
+
+## What the response counter counts
+
+The `examples/response_counter.py` example counts calls to its own `after_response` hook. Each call adds 1, whatever result object it receives. It does not count tokens, bytes, streamed chunks, retries, or requests that fail before `after_response` runs. The count lives in memory on the plugin instance, so it starts at 0 when the plugin is created and resets when the plugin is recreated.
+
+This synthetic example runs from the SDK package root and calls the hook twice:
+
+```python
+from examples.response_counter import create_plugin
+
+plugin = create_plugin({})
+print(plugin.status())  # {'responses': 0}
+plugin.after_response(None, object())
+plugin.after_response(None, object())
+print(plugin.status())  # {'responses': 2}
+```
+
+The second argument is not inspected by the example, which is why two different result objects still add 2. In the gateway, `after_response` receives the real response envelope. A production counter that must survive restarts, or that must count only successful responses, needs its own storage and its own success check.
