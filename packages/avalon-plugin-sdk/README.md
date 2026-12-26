@@ -67,10 +67,13 @@ This synthetic example runs from the SDK package root and calls the hook twice:
 from examples.response_counter import create_plugin
 
 plugin = create_plugin({})
-print(plugin.status())  # {'responses': 0}
-plugin.after_response(None, object())
-plugin.after_response(None, object())
-print(plugin.status())  # {'responses': 2}
+result = {"data": [1, 2]}
+print(plugin.status())  # {'after_response_calls': 0}
+plugin.after_response(None, result)
+print(result)  # {'data': [1, 2]}
+plugin.after_response(None, result)
+print(plugin.status())  # {'after_response_calls': 2}
+print(create_plugin({}).status())  # {'after_response_calls': 0}
 ```
 
-The second argument is not inspected by the example, which is why two different result objects still add 2. In the gateway, `after_response` receives the real response envelope. A production counter that must survive restarts, or that must count only successful responses, needs its own storage and its own success check.
+The second argument is not inspected by the example, which is why passing the same result object twice still adds 2 and leaves its contents intact. In the gateway, `after_response` receives the real response envelope. A production counter that must survive restarts, or that must count only successful responses, needs its own storage and its own success check.
