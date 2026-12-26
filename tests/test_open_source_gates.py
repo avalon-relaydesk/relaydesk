@@ -358,7 +358,6 @@ class WorkflowSupplyChainAndContainerTests(unittest.TestCase):
             "ci.yml",
             "cla-gate.yml",
             "codeql.yml",
-            "pr-intake.yml",
             "scorecard.yml",
             "windows-precheck.yml",
             "windows-release.yml",
@@ -420,10 +419,12 @@ class WorkflowSupplyChainAndContainerTests(unittest.TestCase):
                         i = j - 1
                 i += 1
 
-        # 4. Strict 0-checkout invariants on pull_request_target gates
-        for zero_co in ("pr-intake.yml", "cla-gate.yml"):
-            txt = (wf_dir / zero_co).read_text(encoding="utf-8")
-            self.assertNotIn("actions/checkout", txt, f"{zero_co} MUST have strictly 0 actions/checkout")
+        # 4. A disabled job still triggers event policy before its condition is evaluated.
+        workflows = [wf.read_text(encoding="utf-8") for wf in wf_dir.glob("*.y*ml")]
+        for text in workflows:
+            self.assertNotIn("pull_request_target", text)
+            self.assertNotIn("AVALON_INTAKE_ACTIVE", text)
+        self.assertEqual(sum(text.count("name: Avalon contribution scope") for text in workflows), 1)
 
         # 5. Windows release Firewall Default-Deny & zero v3.3 hardcoding
         win_rel = (wf_dir / "windows-release.yml").read_text(encoding="utf-8")

@@ -8,6 +8,8 @@
 
 [English](README.md) · **[免密钥试用](#在本机亲手试一次)** · [下载桌面端](#下载与安装) · [接入真实 Agent](docs/avalon-mcp-handoff.md) · [入门任务](https://github.com/avalon-relaydesk/relaydesk/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
 
+**[在 B 站看两分钟演示《AI 交接，少了一个「别」会怎样？》](https://www.bilibili.com/video/BV1PxS5zxEa9/)**　从 0:40 开始在本机跟做，或跳到 1:18 看怎样补发要求、核对两条回执。
+
 [![Atlas 本地模拟示意图。后端交给前端，机主要求保留接口，只改工具栏换行。接手方确认收悉。](docs/handoff-zh.svg)](#在本机亲手试一次)
 
 一次交接，两条指引。模拟接手方只确认收到，不改代码。使用真实 Agent 时，还需检查改动和测试结果。

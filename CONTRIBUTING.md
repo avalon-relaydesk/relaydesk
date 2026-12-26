@@ -13,7 +13,7 @@
 
 ## Submit a patch
 
-1. For a documentation fix, open a focused PR against `main`. For a test, plugin or SDK change, [open or find an issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) and agree on scope and expected results with a maintainer first. Link it in the PR description on its own line, such as `Refs #123`. Use the real number.
+1. Documentation fixes, including the [SDK README](packages/avalon-plugin-sdk/README.md), can go directly to a focused PR against `main`. If the patch includes tests, plugin code or SDK code, [open or find an issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose) and agree on scope and expected results with a maintainer first. Link it in the PR description on its own line, such as `Refs #123`. Use the real number.
 2. Work on a branch in your fork. Keep the change easy to review. Aim for one issue, at most five source files and 200 net source lines. Discuss larger changes in advance. The scope check reads at most 100 changed paths per PR.
 3. Use fictional examples. Keep tokens, device names, private conversations, personal paths, identifiable screenshots, employer records and signatures out of submissions. Check your public Git author and email settings before pushing. Report security issues [privately](SECURITY.md).
 4. Run the relevant checks below. Explain the results and remaining risks. For plugins, explain the data read and retained, file and network access, and how to disable the plugin. An external plugin runs with the gateway process's permissions.
@@ -50,7 +50,7 @@ The publication scan checks both the working tree and Git index. For documentati
 
 **现在可以提交文档、回归测试、独立插件示例和插件 SDK 的 PR。** 例如补充一个首次接入步骤，验证纠偏消息只交给指定执行者，或写一个不保存请求内容的错误计数插件。
 
-1. 文档小修可以直接向 `main` 提交 PR。其他开放项请先[登记或查找 Issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)，与维护者确认范围和验收方式。在 PR 正文单独写一行 `Refs #123`，将数字换成实际编号。
+1. 只改文档（包括 [SDK README](packages/avalon-plugin-sdk/README.md)）可以直接向 `main` 提交 PR。涉及测试、插件代码或 SDK 代码时，请先[登记或查找 Issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)，与维护者确认范围和验收方式。在 PR 正文单独写一行 `Refs #123`，将数字换成实际编号。
 2. 在自己的 Fork 上建分支，尽量一次只解决一个问题。用虚构数据复现，说明实际执行的测试、结果和未覆盖项。插件请列出读取、保留和传输的数据，以及关闭和回退方式。
 3. 只选一项 AI 辅助声明，确认本人读懂全部改动且有权提交。无需公开姓名、签名、合同或聊天原文。检查 Git 提交署名和邮箱。安全问题请走[私密通道](SECURITY.md)。
 4. 文档和测试按 AGPL-3.0-or-later 接收，独立插件 SDK 及其示例按 Apache-2.0 接收。作者保留版权。清单不授予额外的闭源商业再许可权，也不签署 CLA。自动检查通过后，维护者仍须核对来源、授权、隐私和验证结果，人工决定是否合入。
