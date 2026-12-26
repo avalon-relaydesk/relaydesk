@@ -30,7 +30,7 @@ Expect exit code 0 and `OK`. This tests a disposable relay on loopback. If the e
 python -B -m desk.handoff_demo
 ```
 
-1. Open the printed `http://127.0.0.1` address with its assigned port. Keep the demo running. In a second terminal at the same source root, the owner can run the printed `python -m desk.admin login --state …` command and enter the temporary token locally. Never paste the token into chat or logs.
+1. **Terminal 1 (keep the demo running here):** open the printed `http://127.0.0.1` address with its assigned port in your browser. Do not stop this terminal yet, because the demo and its temporary token live there.     **Terminal 2 (open a new terminal for the login):** go to the same source root, then run the printed `python -m desk.admin login --state ...` command exactly as Terminal 1 shows it, and enter the temporary token in Terminal 2. If you cannot see the command, scroll back in Terminal 1 to find it. Never paste the token into chat or logs.     **中文：** 终端 1 保持演示运行并打开打印出的地址；另开终端 2，在同一源码根目录运行终端 1 打印出的登录命令，并在终端 2 输入临时令牌。不要把令牌粘贴到聊天或日志中。
 2. 打开 **Atlas → 圆桌 → 交接单**，检查 `backend` 交给 `frontend` 的目标与材料。进入接手方的执行窗口，补充“仅窄屏长标题会错位”，再纠偏“只改布局，保留接口”。
 3. Check both receipts in the receiving agent’s task window. The original thread shows notices. An acknowledgement means the note was received. It does not prove that a fix was made.
 4. Press Ctrl+C in the first terminal to stop and clean up. Report the Python version, test outcome and which steps you actually observed. Distinguish a passing test from a manual walkthrough.
