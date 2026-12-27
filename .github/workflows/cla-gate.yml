@@ -1,6 +1,7 @@
 name: Community contributions
 
-# Read metadata only. Never interpret the PR body as code, fetch a patch or collect signatures.
+# Read metadata only. Do not check out a PR, execute its examples or collect signatures.
+# The branch rule requires this job name and an independent review.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
@@ -51,9 +52,12 @@ jobs:
               if (name === 'tests/community-scope.test.cjs' ||
                   /^tests\/test_(?:open_source_gates|compliance_and_branding)\.py$/.test(name)) return '';
               if (/^tests(?:_e2e)?\/(?:test_[a-z0-9_]+\.py|[a-z0-9_-]+\.test\.cjs)$/.test(name)) return 'tests';
-              if (/^packages\/avalon-plugin-sdk\/(?:README\.md|(?:examples|avalon_plugin_sdk)\/[a-zA-Z0-9_]+\.py)$/.test(name)) return 'sdk';
+              // Documentation for intake, but still Apache-2.0 for rename checks.
+              if (name === 'packages/avalon-plugin-sdk/README.md') return 'sdk-docs';
+              if (/^packages\/avalon-plugin-sdk\/(?:examples|avalon_plugin_sdk)\/[a-zA-Z0-9_]+\.py$/.test(name)) return 'sdk';
               return '';
             };
+            let docsOnly = true;
             for (const f of files) {
               const kind = scope(f.filename);
               if (!kind || !['added', 'modified', 'renamed', 'removed'].includes(f.status) ||
@@ -61,16 +65,31 @@ jobs:
                   (f.previous_filename && scope(f.previous_filename) !== kind)) {
                 return stop('Only documentation, tests and the standalone plugin SDK and examples are open. Propose other changes in an issue. The drafts in docs/CLA.md and docs/CCLA.md cannot be signed here.');
               }
+              if (kind !== 'docs' && kind !== 'sdk-docs') docsOnly = false;
             }
 
-            const body = (current.body || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '');
-            const checked = body.split('\n').filter(line => /^- \[[xX]\] /.test(line)).map(line => line.slice(6));
-            if (checked.filter(line => /^`AI-(None|Assisted|Generated)`(?:\s|$)/.test(line)).length !== 1 ||
-                !checked.some(line => line.startsWith('I have personally read and understood')) ||
-                !checked.some(line => line.startsWith('I can contribute this work under the applicable licenses'))) {
-              return stop('Complete the human review and license checklist and select one AI disclosure.');
+            // Examples in fenced code blocks and template comments are not declarations.
+            let fence = '';
+            const lines = (current.body || '').replace(/\r/g, '').replace(/<!--[\s\S]*?(?:-->|$)/g, '\n')
+              .split('\n').filter(line => {
+                const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+                if (!fence && marker) fence = marker;
+                else if (fence && marker?.startsWith(fence) && line.trim() === marker) fence = '';
+                return !fence && !marker;
+              });
+            const checked = lines.filter(line => /^- \[[xX]\] /.test(line)).map(line => line.slice(6));
+            const missing = [];
+            if (checked.filter(line => /^`AI-(None|Assisted|Generated)`(?:\s|$)/.test(line)).length !== 1) {
+              missing.push('exactly one AI disclosure');
             }
-            if (files.some(f => scope(f.filename) !== 'docs') && !/^(?:Refs|Closes|Fixes|Resolves)\s+#[1-9]\d*\b/im.test(body)) {
+            if (!checked.some(line => line.startsWith('I have personally read and understood the entire change, checked the result and removed private data.'))) {
+              missing.push('your human review confirmation');
+            }
+            if (!checked.some(line => line.startsWith('I can contribute this work under the applicable licenses and have identified third-party material.'))) {
+              missing.push('license and third-party confirmation');
+            }
+            if (missing.length) return stop('Missing from the PR template: ' + missing.join(', ') + '.');
+            if (!docsOnly && !lines.some(line => /^(?:Refs|Closes|Fixes|Resolves)\s+#[1-9]\d*\b/i.test(line))) {
               return stop('Link the agreed issue on a line such as Refs #123.');
             }
 

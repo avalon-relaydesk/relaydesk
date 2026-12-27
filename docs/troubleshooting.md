@@ -2,21 +2,21 @@
 
 ## The service does not start
 
-- On Linux, check `systemctl --user status relaydesk` and the journal for the unit.
-- On Windows, see `cloud-windows-setup.md` in this folder.
-- Check that no other process is using the configured port.
+- For the [local demo](agent-quickstart.md), keep the first terminal open and use the address it prints. A new session can use a different port.
+- For an installed Linux user service, run `systemctl --user status relaydesk.service` and inspect `journalctl --user -u relaydesk.service -n 40` locally. See [service setup](service.md).
+- On Windows, start with the [desktop guide](windows-download.md). If the desktop opens but a paired machine cannot collect tasks, check the [Windows receiver](windows-receiver.md).
+- If the error says the address is in use, check which instance already owns that port before starting another one.
 
 ## An agent does not receive a handoff
 
-- Confirm the agent is connected and that its MCP configuration points at this RelayDesk instance. See `external-mcp.md` and `cloud-mcp.md`.
-- Check the handoff was sent to the window you expected. See `pairing.md` if the window is not paired.
+Open the handoff in the roundtable. Check the project and recipient, then confirm that the receiving client connects to the same relay under the intended member identity. See [MCP setup](avalon-mcp-handoff.md) or [mailbox delivery](cloud-mcp.md), depending on your setup.
+
+A notice in the thread points to a task. Open its execution window to check the note and its receipt. If the client reconnected, refresh the handoff before sending the same correction again.
 
 ## The model gateway returns errors
 
-- Check the provider key is set for the model you selected. Never paste the key into an issue.
-- If failover is configured, check whether every provider in the chain is failing, not just the first.
-- See `model-gateway.md` in this folder for routing and usage details.
+Check the local gateway credential and the selected route's upstream authorization separately. If failover is enabled, check which route handled the request. See [model gateway setup](model-gateway.md). Keep keys and request bodies private.
 
-## Still stuck
+## Still stuck?
 
-See `../SUPPORT.md` for what to include in an issue. Remove keys, tokens and private conversation content from logs before sharing them.
+Follow the [support guide](../SUPPORT.md). Include the version, OS, steps, expected result and actual result. Use sample data and omit credentials, private messages and raw logs.

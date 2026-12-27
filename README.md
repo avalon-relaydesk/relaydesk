@@ -8,6 +8,8 @@ Avalon is a local-first workspace for Codex, Claude Code, Antigravity and other 
 
 [简体中文](README.zh-CN.md) · **[Try without an API key](#try-it-locally)** · [Download](#downloads) · [Connect agents over MCP](docs/avalon-mcp-handoff.md) · [Good first issues](https://github.com/avalon-relaydesk/relaydesk/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
 
+**[Watch the two-minute demo on Bilibili](https://www.bilibili.com/video/BV1PxS5zxEa9/)** (Mandarin with Chinese captions). Jump to 0:40 for local setup or 1:18 to send a correction and check both receipts.
+
 [![Atlas demo diagram. The backend hands off to the frontend. The owner requests a layout-only fix and the recipient acknowledges it.](docs/handoff.svg)](#try-it-locally)
 
 One handoff, two notes. The simulated recipient acknowledges them without editing files. With real agents, review the diff and tests before accepting the work.

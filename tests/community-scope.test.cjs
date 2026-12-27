@@ -65,11 +65,15 @@ async function check(files, overrides = {}) {
   return {pass: !failures.length, calls, error: failures[0] || ''};
 }
 
-test('read-only workflow never checks out a PR or accesses secrets', () => {
-  assert.match(workflow, /pull-requests: read/);
+test('the single required job runs on PRs without write access, secrets or a checkout', () => {
+  assert.match(workflow, /^on:\n  pull_request:\n    types: \[opened, edited, synchronize, reopened, ready_for_review\]\n\npermissions:/m);
+  assert.match(workflow, /^permissions:\n  contents: read\n  pull-requests: read\n\njobs:/m);
+  assert.equal(workflow.match(/^\s*permissions:/gm).length, 1);
+  assert.doesNotMatch(workflow, /^\s*if:|\bvars\.|\bcontinue-on-error:/m);
   assert.doesNotMatch(workflow, /pull_request_target:|issue_comment:|secrets\.|actions\/checkout|:\s*write\b|\$\{\{|^\s*run:/m);
   assert.match(workflow, /name: Avalon contribution scope/);
   assert.match(workflow, /actions\/github-script@[a-f0-9]{40}\b/);
+  assert.equal(workflow.match(/\buses:/g).length, 1);
 });
 for (const filename of ['README.zh-CN.md', 'docs/agent-quickstart.md', 'docs/guides/first-run.md',
   'docs/translations/zh-TW.md', 'docs/PLUGIN_START.md', 'tests/test_example.py', 'tests_e2e/test_smoke.py',
@@ -99,14 +103,53 @@ test('renaming cannot move closed paths into eligible directories', async () => 
 });
 test('documentation only may omit a linked issue, other paths require one', async () => {
   const body = complete.replace('Refs #42', '');
-  assert.ok((await check([file('README.md')], {pr: {body}})).pass);
-  assert.equal((await check([file('tests/test_new.py')], {pr: {body}})).pass, false);
+  const docs = ['README.md', 'docs/agent-quickstart.md', sdk + 'README.md'].map(name => file(name));
+  for (const doc of docs) assert.ok((await check([doc], {pr: {body}})).pass, doc.filename);
+  assert.ok((await check(docs, {pr: {body}})).pass);
+  for (const code of ['tests/test_new.py', sdk + 'examples/counter.py', sdk + 'avalon_plugin_sdk/sdk.py']) {
+    const mixed = [...docs, file(code)];
+    assert.match((await check(mixed, {pr: {body}})).error, /Link the agreed issue/);
+    assert.ok((await check(mixed)).pass);
+  }
+});
+test('the SDK README exemption is exact and cannot change license areas or hide a code rename', async () => {
+  for (const other of ['README.md', 'docs/guide.md', sdk + 'examples/old.py', sdk + 'avalon_plugin_sdk/core.py']) {
+    for (const [filename, previous_filename] of [[sdk + 'README.md', other], [other, sdk + 'README.md']]) {
+      assert.equal((await check([file(filename, {status: 'renamed', previous_filename})])).pass, false);
+    }
+  }
+  for (const name of ['README.en.md', 'examples/README.md', 'README.md.py', 'readme.md']) {
+    assert.equal((await check([file(sdk + name)])).pass, false);
+  }
+});
+test('a linked SDK guide or quickstart still needs both declarations from its author', async () => {
+  const aiOnly = '- [x] `AI-Generated`';
+  const noReview = complete.replace('[x] I have', '[ ] I have');
+  for (const [name, body, missingLicense] of [[sdk + 'README.md', noReview, false],
+    ['docs/agent-quickstart.md', 'Closes #42\n' + aiOnly, true]]) {
+    const res = await check([file(name)], {pr: {body}});
+    assert.match(res.error, /human review/i);
+    assert.equal(res.error.includes('license and third-party confirmation'), missingLicense);
+    assert.doesNotMatch(res.error, /AI disclosure/);
+    assert.deepEqual(res.calls, ['get', 'files']);
+  }
 });
 test('both human declarations and exactly one AI choice are required', async () => {
   for (const body of [template, '', complete.replace('[x] I have', '[ ] I have'),
     complete.replace('[x] I can', '[ ] I can'), complete.replace('[ ] `AI-Assisted`', '[x] `AI-Assisted`'),
+    complete.replace('the entire change, checked the result and removed private data.', 'the title.'),
+    complete.replace(' and have identified third-party material.', '.'),
     '<!-- ' + complete.replace(/<!--.*?-->/g, '') + ' -->']) {
     assert.equal((await check([file('README.md')], {pr: {body}})).pass, false);
+  }
+});
+test('examples cannot supply the checklist or an issue reference', async () => {
+  for (const marker of ['```', '~~~~']) {
+    const example = marker + 'markdown\n' + complete + '\n' + marker;
+    assert.match((await check([file('README.md')], {pr: {body: example}})).error, /human review/);
+    const body = example + '\n' + complete.replace('Refs #42', '');
+    assert.ok((await check([file(sdk + 'README.md')], {pr: {body}})).pass);
+    assert.match((await check([file('tests/test_new.py')], {pr: {body}})).error, /Link the agreed issue/);
   }
 });
 test('reject stale, partial, executable and non-file metadata', async () => {
