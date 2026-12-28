@@ -90,7 +90,7 @@ Windows 10/11 x64 · 内置 Python · 需要 WebView2 · 暂无代码签名
 
 我们把这样的协作环境叫作 **Avalon，理想乡**。如果你也曾在两个助手之间来回复制上下文，或者眼看着一句重要的提醒在交接中丢失，欢迎带着那一刻的经历加入我们。把它写成一个可复现的例子，让下一个人能更早发现偏差。[从一次交接开始共建](docs/vision.md)。
 
-> Windows 发行版使用的项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎文档、测试、独立插件和插件 SDK 的 PR，由维护者人工评审。
+> Windows 发行版使用的项目图标[单独保留权利](LICENSES/LicenseRef-Avalon-Logo.txt)，纯开源包用中性图标。客户端的 GitHub 功能需单独配置。欢迎[文档、测试、独立插件和插件 SDK 的 PR](CONTRIBUTING.md)。Warden 可代表维护者审核并合并符合条件的纯文档 PR，其他改动由维护者人工评审。
 
 ## 接入自己的 Agent
 

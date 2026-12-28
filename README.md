@@ -90,7 +90,7 @@ Today, Avalon is a local-first workspace for people working with multiple AI age
 
 We call this place **Avalon**. If you’ve ever copied the same context between two assistants and watched an important constraint disappear, [help us build it](docs/vision.md). Start with the moment you wanted to step in. A small example can teach us where to put the next decision back in a person’s hands.
 
-> The Windows packages include the project icon under [separate terms](LICENSES/LicenseRef-Avalon-Logo.txt). The FOSS bundle uses neutral icons. In-app GitHub features require separate configuration. [Documentation, tests, standalone plugins and plugin SDK contributions](CONTRIBUTING.md) are open for human review.
+> The Windows packages include the project icon under [separate terms](LICENSES/LicenseRef-Avalon-Logo.txt). The FOSS bundle uses neutral icons. In-app GitHub features require separate configuration. [Documentation, tests, standalone plugins and plugin SDK contributions](CONTRIBUTING.md) are welcome. Warden may review and merge eligible documentation-only PRs on behalf of maintainers. Other changes require human review.
 
 [Start with a plugin](docs/PLUGIN_START.md) · [Data and privacy](LEGAL_AND_COMPLIANCE.md) · [Contribution status](CONTRIBUTING.md)
 

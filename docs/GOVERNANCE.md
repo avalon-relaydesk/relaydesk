@@ -13,8 +13,8 @@
 1. 核实最新提交、关联 Issue 和授权范围。新增、移动、重命名和删除都要检查。不要依赖 PR 标题、文件扩展名或 AI 的自述。
 2. 核对作者是否有权提交、第三方声明及对应许可。个人和企业贡献协议仍为草案，不在 GitHub 收取签名。无法确认来源或权利的补丁暂缓处理。
 3. 阅读完整差异，复核隐私、依赖和行为。外部插件与测试都是可执行代码。在隔离环境复现，确认未引入敏感读取、网络访问、越权交接或绕过网关限制的行为。不要在带有密钥的维护环境运行陌生补丁。
-4. 外部 PR 须通过 `Avalon contribution scope` 并由维护者人工批准。检查只核对文件范围和声明。维护者仍要查看测试证据及实际内容。新提交需要重新复核。合入后核实主分支结果，在 Issue 说明验证和已知限制。
-5. 维护者与受控的组织发布应用保留直接发布路径。日常社区贡献走 PR。无人值守合并、自动签约和按赞助额排序均未启用。
+4. 外部 PR 须通过 `Avalon contribution scope` 并取得维护者批准。该检查仅核对文件范围和声明。维护者可委托 Warden 自动审核和合并普通纯文档 PR。Warden 必须核对完整差异、事实依据、来源、授权、隐私、验证记录及未解决的审阅意见，并在审核记录中表明身份。新版本需重新审核。存在争议、证据不足或涉及代码、测试、安全、许可、治理和发布的改动由维护者人工决定。
+5. 维护者与受控的组织发布应用保留直接发布路径。日常社区贡献走 PR。贡献者须自行确认声明。Warden 不代签协议，也不因文档合入而授予仓库权限。
 
 ## 授权与独立性
 
@@ -24,6 +24,6 @@
 
 ## English summary
 
-Anyone can submit an issue. External PRs are open for documentation, tests, standalone plugin examples and the plugin SDK. Please discuss core and protocol changes first. The scope check reads metadata only. A maintainer reviews provenance, privacy, the actual diff and test evidence before approving a merge. The owner and designated publisher retain a direct release path. No automatic merge or CLA signing is enabled.
+Anyone can submit an issue. External PRs are open for documentation, tests, standalone plugin examples and the plugin SDK. Please discuss core and protocol changes first. The scope check reads metadata only. Maintainers may authorize Warden to review and merge routine documentation-only PRs. Warden identifies itself in the review and checks the complete diff, sources, rights, privacy, evidence and unresolved feedback on the current revision. Each new revision requires another review. Other changes and uncertain cases require a human decision. Contributors must provide their own declarations. Merging a PR grants no repository permissions. The owner and designated publisher retain a direct release path.
 
 Contributors retain copyright. Each accepted path follows the license listed in [Contributing](../CONTRIBUTING.md). Alternative licensing requires a separate rights review. Sponsorship never buys review priority, approval, access or changes to provider routing.

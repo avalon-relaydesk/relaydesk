@@ -1,6 +1,6 @@
 # Contributing to Avalon · 参与开发
 
-**We review documentation, regression tests, independent plugin examples and plugin SDK patches.** Start with a small change you can explain and verify. A maintainer makes the merge decision. [中文流程](#中文流程) · [Why Avalon](docs/vision.md) · [Report a problem](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)
+**We review documentation, regression tests, independent plugin examples and plugin SDK patches.** Start with a small change you can explain and verify. Maintainers may delegate routine documentation reviews and merges to Warden. [中文流程](#中文流程) · [Why Avalon](docs/vision.md) · [Report a problem](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)
 
 ## Pick a first contribution
 
@@ -17,7 +17,7 @@
 2. Work on a branch in your fork. Keep the change easy to review. Aim for one issue, at most five source files and 200 net source lines. Discuss larger changes in advance. The scope check reads at most 100 changed paths per PR.
 3. Use fictional examples. Keep tokens, device names, private conversations, personal paths, identifiable screenshots, employer records and signatures out of submissions. Check your public Git author and email settings before pushing. Report security issues [privately](SECURITY.md).
 4. Run the relevant checks below. Explain the results and remaining risks. For plugins, explain the data read and retained, file and network access, and how to disable the plugin. An external plugin runs with the gateway process's permissions.
-5. Complete the PR template. Choose one AI disclosure and confirm your own review and the right to contribute. A human must understand all changes. No prompt transcripts are needed. A passing metadata check only establishes eligibility for review. A maintainer checks the diff, issue, rights, privacy and tests before any manual merge.
+5. Complete the PR template. Choose one AI disclosure and confirm your own review and the right to contribute. A human must understand all changes. No prompt transcripts are needed. A passing metadata check only establishes eligibility for review. For routine documentation-only PRs, Warden may review the full diff, verify the claims and merge on behalf of maintainers. Its GitHub review identifies the automation. Changes to code, tests, security, licenses or governance require human review. See [governance](docs/GOVERNANCE.md).
 
 ## Scope and licensing
 
@@ -53,5 +53,5 @@ The publication scan checks both the working tree and Git index. For documentati
 1. 只改文档（包括 [SDK README](packages/avalon-plugin-sdk/README.md)）可以直接向 `main` 提交 PR。涉及测试、插件代码或 SDK 代码时，请先[登记或查找 Issue](https://github.com/avalon-relaydesk/relaydesk/issues/new/choose)，与维护者确认范围和验收方式。在 PR 正文单独写一行 `Refs #123`，将数字换成实际编号。
 2. 在自己的 Fork 上建分支，尽量一次只解决一个问题。用虚构数据复现，说明实际执行的测试、结果和未覆盖项。插件请列出读取、保留和传输的数据，以及关闭和回退方式。
 3. 只选一项 AI 辅助声明，确认本人读懂全部改动且有权提交。无需公开姓名、签名、合同或聊天原文。检查 Git 提交署名和邮箱。安全问题请走[私密通道](SECURITY.md)。
-4. 文档和测试按 AGPL-3.0-or-later 接收，独立插件 SDK 及其示例按 Apache-2.0 接收。作者保留版权。清单不授予额外的闭源商业再许可权，也不签署 CLA。自动检查通过后，维护者仍须核对来源、授权、隐私和验证结果，人工决定是否合入。
+4. 文档和测试按 AGPL-3.0-or-later 接收，独立插件 SDK 及其示例按 Apache-2.0 接收。作者保留版权。清单不授予额外的闭源商业再许可权，也不签署 CLA。必需检查通过后，维护者可委托 Warden 核对普通纯文档 PR 的完整差异、来源、授权、隐私和验证结果，审核通过后自动合入。审核记录会注明由 Warden 代审。代码、测试、安全、许可和治理变更仍需人工审核。
 5. 核心功能和协议变更先提需求，等范围与额外授权确认后再开放代码合入。治理、发布、安全和品牌文件由维护者单独处理。赞助、Star 和组织成员资格不影响评审。
